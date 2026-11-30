@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Sparkles, 
   HardHat, 
@@ -6,15 +6,25 @@ import {
   Briefcase, 
   Package, 
   Wrench, 
-  Phone 
+  Truck,
+  Phone,
+  X,
+  Search,
+  CheckCircle2,
+  Calendar,
+  Clock,
+  ArrowRight,
+  ShieldCheck,
+  Star,
+  MapPin,
+  ExternalLink
 } from 'lucide-react';
 import { UserRole } from '../../types';
-import { PortalSearchBar } from './PortalSearchBar';
 
 interface InteriorSectionProps {
   currentRole: UserRole;
-  interiorSubTab: 'engineers' | 'labours' | 'vendors' | 'materials' | 'machines';
-  setInteriorSubTab: (tab: 'engineers' | 'labours' | 'vendors' | 'materials' | 'machines') => void;
+  interiorSubTab: 'engineers' | 'labours' | 'vendors' | 'materials' | 'machines' | 'vehicles';
+  setInteriorSubTab: (tab: 'engineers' | 'labours' | 'vendors' | 'materials' | 'machines' | 'vehicles') => void;
   interiorMaterialMode: 'new' | 'rented';
   setInteriorMaterialMode: (mode: 'new' | 'rented') => void;
   interiorMachineMode: 'new' | 'rented';
@@ -24,6 +34,7 @@ interface InteriorSectionProps {
   filteredInteriorVendors: any[];
   filteredInteriorMaterials: any[];
   filteredInteriorMachines: any[];
+  filteredInteriorVehicles?: any[];
   showFeedback: (msg: string, type: 'success' | 'info') => void;
   searchQuery: string;
   setSearchQuery: (q: string) => void;
@@ -44,344 +55,791 @@ export const InteriorSection: React.FC<InteriorSectionProps> = ({
   filteredInteriorVendors,
   filteredInteriorMaterials,
   filteredInteriorMachines,
+  filteredInteriorVehicles = [],
   showFeedback,
   searchQuery,
   setSearchQuery,
   appliedSearchQuery,
   setAppliedSearchQuery
 }) => {
-  const getSubTabLabel = () => {
-    switch (interiorSubTab) {
-      case 'engineers': return 'Engineers';
-      case 'labours': return 'Labours';
-      case 'vendors': return 'Vendors';
-      case 'materials': return 'Materials';
-      case 'machines': return 'Machines';
-      default: return 'All';
-    }
+  // Modal overlay state: opens full-screen overlay for the clicked service
+  const [activeModalTab, setActiveModalTab] = useState<'engineers' | 'labours' | 'vendors' | 'materials' | 'machines' | 'vehicles' | null>(null);
+
+  // Close modal on Escape key press
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveModalTab(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const openServiceModal = (tabId: 'engineers' | 'labours' | 'vendors' | 'materials' | 'machines' | 'vehicles') => {
+    setInteriorSubTab(tabId);
+    setActiveModalTab(tabId);
   };
+
+  const closeServiceModal = () => {
+    setActiveModalTab(null);
+    setSearchQuery('');
+    setAppliedSearchQuery('');
+  };
+
+  const CATEGORY_CARDS = [
+    { 
+      id: 'engineers' as const, 
+      roman: 'I)',
+      title: 'ENGINEER / STAFF', 
+      desc: 'Interior Architects, Fit-Out Leads, Acoustic & MEP Layout Engineers',
+      count: `${filteredInteriorEngineers.length} Available`,
+      icon: HardHat, 
+      accentColor: 'from-amber-500 to-orange-600',
+      badgeBg: 'bg-amber-50 text-amber-700 border-amber-200',
+      iconBg: 'bg-amber-100 text-amber-600'
+    },
+    { 
+      id: 'labours' as const, 
+      roman: 'II)',
+      title: 'LABOURS', 
+      desc: 'Carpenters, POP False Ceiling, Painters, Tile Masons & Fitters',
+      count: `${filteredInteriorLabours.length} Verified Crews`,
+      icon: Users, 
+      accentColor: 'from-teal-500 to-emerald-600',
+      badgeBg: 'bg-teal-50 text-teal-700 border-teal-200',
+      iconBg: 'bg-teal-100 text-teal-600'
+    },
+    { 
+      id: 'vendors' as const, 
+      roman: 'III)',
+      title: 'VENDORS', 
+      desc: 'Modular Kitchen Studios, Bespoke Furniture & Wallpaper Contractors',
+      count: `${filteredInteriorVendors.length} Studios`,
+      icon: Briefcase, 
+      accentColor: 'from-sky-500 to-blue-600',
+      badgeBg: 'bg-sky-50 text-sky-700 border-sky-200',
+      iconBg: 'bg-sky-100 text-sky-600'
+    },
+    { 
+      id: 'materials' as const, 
+      roman: 'IV)',
+      title: 'MATERIALS', 
+      desc: 'CenturyPly Plywood, Asian Paints, Gypsum Boards & Toughened Glass',
+      count: `${filteredInteriorMaterials.length} Items Listed`,
+      icon: Package, 
+      accentColor: 'from-yellow-500 to-amber-600',
+      badgeBg: 'bg-yellow-50 text-yellow-700 border-yellow-200',
+      iconBg: 'bg-yellow-100 text-yellow-600'
+    },
+    { 
+      id: 'machines' as const, 
+      roman: 'V)',
+      title: 'MACHINES', 
+      desc: 'Precision Impact Drills, Airless Sprayers, Sanders & Miter Saws',
+      count: `${filteredInteriorMachines.length} Precision Tools`,
+      icon: Wrench, 
+      accentColor: 'from-indigo-500 to-violet-600',
+      badgeBg: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+      iconBg: 'bg-indigo-100 text-indigo-600'
+    },
+    { 
+      id: 'vehicles' as const, 
+      roman: 'VI)',
+      title: 'VEHICLES', 
+      desc: 'Tata Ace Glass Carriers, Closed Container Trucks & Tail-Lift Vans',
+      count: `${filteredInteriorVehicles.length} Standby Units`,
+      icon: Truck, 
+      accentColor: 'from-rose-500 to-red-600',
+      badgeBg: 'bg-rose-50 text-rose-700 border-rose-200',
+      iconBg: 'bg-rose-100 text-rose-600'
+    }
+  ];
 
   return (
     <div className="space-y-6 pt-1">
-      {/* Search Bar for Interior Services */}
-      <PortalSearchBar 
-        segmentTitle="Interior"
-        subTabLabel={getSubTabLabel()}
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        appliedSearchQuery={appliedSearchQuery}
-        setAppliedSearchQuery={setAppliedSearchQuery}
-      />
-
-      <div className="flex items-center justify-between">
-        <h3 className="text-md font-bold text-gray-800 flex items-center gap-2">
-          <Sparkles size={16} className="text-amber-500" />
-          Interior Services Catalog & Dispatch
-        </h3>
-        <span className="text-[10px] font-bold text-gray-400 uppercase">5 Sub-types Available</span>
+      {/* Header Info */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-amber-500/10 p-4 rounded-2xl border border-amber-500/20">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 rounded-xl bg-amber-500 text-white shadow-xs">
+            <Sparkles size={22} />
+          </div>
+          <div>
+            <h3 className="text-sm sm:text-base font-black text-gray-900 tracking-tight flex items-center gap-2">
+              Interior Services Catalog & Dispatch
+              <span className="text-[10px] font-black bg-amber-600 text-white px-2 py-0.5 rounded-full uppercase tracking-wider">
+                Marketplace
+              </span>
+            </h3>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Select a service category card below to open its dedicated full catalog overlay.
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] font-bold text-amber-800 bg-amber-100/70 border border-amber-300/60 px-3 py-1 rounded-lg">
+            6 Specialized Categories
+          </span>
+        </div>
       </div>
 
-      {/* Sub-types Nav Bar for Interior Works */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-        {[
-          { id: 'engineers', label: 'i) engineer/ staff', icon: HardHat, color: 'text-orange-600 bg-orange-50' },
-          { id: 'labours', label: 'ii) Labours', icon: Users, color: 'text-teal-600 bg-teal-50' },
-          { id: 'vendors', label: 'iii) Vendors', icon: Briefcase, color: 'text-sky-600 bg-sky-50' },
-          { id: 'materials', label: 'iv) Materials', icon: Package, color: 'text-yellow-600 bg-yellow-50' },
-          { id: 'machines', label: 'v) Machines', icon: Wrench, color: 'text-indigo-600 bg-indigo-50' },
-        ].map(tab => {
-          const Icon = tab.icon;
+      {/* 6 SERVICE CARDS - MODAL TRIGGER GRID (NO EMPTY GAPS) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {CATEGORY_CARDS.map((card) => {
+          const Icon = card.icon;
           return (
             <button
-              key={tab.id}
-              onClick={() => setInteriorSubTab(tab.id as any)}
-              className={`flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all ${
-                interiorSubTab === tab.id 
-                  ? 'border-amber-400 ring-2 ring-amber-400/20 bg-amber-50/50 font-extrabold text-amber-900' 
-                  : 'border-gray-200 hover:border-gray-350 bg-white text-gray-500'
-              }`}
+              key={card.id}
+              onClick={() => openServiceModal(card.id)}
+              className="group bg-white hover:bg-amber-50/20 border border-gray-200 hover:border-amber-400 rounded-2xl p-5 text-left transition-all duration-200 shadow-xs hover:shadow-lg flex flex-col justify-between relative overflow-hidden cursor-pointer"
             >
-              <span className={`p-1.5 rounded-lg ${tab.color}`}>
-                <Icon size={14} />
-              </span>
-              <span className="text-xs uppercase font-bold tracking-wider">{tab.label}</span>
+              <div className="w-full">
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className={`p-2.5 rounded-xl ${card.iconBg} group-hover:scale-110 transition-transform`}>
+                      <Icon size={20} />
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest block">
+                        {card.roman}
+                      </span>
+                      <h4 className="text-sm font-black text-gray-900 group-hover:text-amber-600 transition-colors">
+                        {card.title}
+                      </h4>
+                    </div>
+                  </div>
+                  <span className={`text-[11px] font-black px-2.5 py-1 rounded-full border ${card.badgeBg}`}>
+                    {card.count}
+                  </span>
+                </div>
+                <p className="text-xs text-gray-500 leading-relaxed line-clamp-2">
+                  {card.desc}
+                </p>
+              </div>
+
+              <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs font-black text-amber-600 group-hover:text-amber-700">
+                <span className="flex items-center gap-1">Open Full Catalog</span>
+                <div className="w-7 h-7 rounded-lg bg-amber-50 group-hover:bg-amber-600 group-hover:text-white flex items-center justify-center transition-colors">
+                  <ArrowRight size={14} />
+                </div>
+              </div>
             </button>
           );
         })}
       </div>
 
-      {/* Interactive display area based on interior sub tab selection */}
-      <div className="bg-gray-50/60 p-5 rounded-2xl border border-gray-150">
-        {interiorSubTab === 'engineers' && (
-          <div className="space-y-4">
-            <div className="flex justify-between items-center pb-2">
-              <h4 className="text-xs font-bold uppercase text-gray-400 tracking-widest">Available Interior Engineers & Consultants</h4>
-              <span className="text-xs font-extrabold text-amber-600 bg-white px-2 py-1 rounded-lg border">Day Rate / Consulting Reference</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {filteredInteriorEngineers.length > 0 ? (
-                filteredInteriorEngineers.map(eng => (
-                  <div key={eng.id} className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex flex-col justify-between hover:shadow transition-shadow">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <p className="font-bold text-gray-800 text-sm">{eng.name}</p>
-                        <p className="text-[11px] font-semibold text-amber-700 bg-amber-55 px-1.5 py-0.5 rounded mt-1 inline-block">{eng.specialty}</p>
-                        <div className="text-[11px] text-gray-400 mt-2">Exp: {eng.experience} | Rating: ⭐ {eng.rating}</div>
-                      </div>
-                      <span className="text-md font-black text-gray-900 font-mono">₹{eng.dailyRate}/day</span>
-                    </div>
-                    <div className="mt-4 pt-3 border-t border-gray-100 flex gap-2">
-                      <button 
-                        onClick={() => showFeedback(`Successfully booked consultation call with ${eng.name}!`, 'success')}
-                        className="flex-1 text-[11px] font-black text-center py-2 text-white bg-gray-900 hover:bg-black rounded-lg transition-colors"
-                      >
-                        Book Consultant
-                      </button>
-                      <a href="tel:+919876543210" className="p-2 border border-gray-200 hover:bg-gray-100 rounded-lg text-gray-500">
-                        <Phone size={13} />
-                      </a>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="col-span-full py-8 text-center text-gray-400 text-xs font-bold bg-white rounded-xl border border-dashed">
-                  No matching interior engineers found. Try clearing your search.
+      {/* FULL-SCREEN / HIGH Z-INDEX MODAL OVERLAY */}
+      {activeModalTab !== null && (
+        <div 
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeServiceModal();
+          }}
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-hidden animate-in fade-in duration-200"
+        >
+          <div className="bg-slate-50 w-full max-w-6xl rounded-3xl shadow-2xl border border-gray-200 flex flex-col max-h-[92vh] overflow-hidden animate-in zoom-in-95 duration-150">
+            
+            {/* Modal Top Header Bar */}
+            <div className="px-5 py-4 bg-gradient-to-r from-stone-950 via-neutral-900 to-amber-950 text-white flex items-center justify-between sticky top-0 z-20 shadow-md">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="p-2.5 bg-amber-600 rounded-xl text-white shrink-0 shadow-sm">
+                  {activeModalTab === 'engineers' && <HardHat size={22} />}
+                  {activeModalTab === 'labours' && <Users size={22} />}
+                  {activeModalTab === 'vendors' && <Briefcase size={22} />}
+                  {activeModalTab === 'materials' && <Package size={22} />}
+                  {activeModalTab === 'machines' && <Wrench size={22} />}
+                  {activeModalTab === 'vehicles' && <Truck size={22} />}
                 </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {interiorSubTab === 'labours' && (
-          <div className="space-y-4">
-            <div className="flex justify-between items-center pb-2">
-              <h4 className="text-xs font-bold uppercase text-gray-400 tracking-widest">Available Interior Artisans & Labours</h4>
-              <span className="text-xs font-extrabold text-amber-600 bg-white px-2 py-1 rounded-lg border">Daily wage reference</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {filteredInteriorLabours.length > 0 ? (
-                filteredInteriorLabours.map(lab => (
-                  <div key={lab.id} className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex flex-col justify-between hover:shadow transition-shadow">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <p className="font-bold text-gray-800 text-sm">{lab.name}</p>
-                        <p className="text-[11px] font-semibold text-amber-700 bg-amber-55 px-1.5 py-0.5 rounded mt-1 inline-block">{lab.specialty}</p>
-                        <div className="text-[11px] text-gray-400 mt-2">Exp: {lab.experience} | Rating: ⭐ {lab.rating}</div>
-                      </div>
-                      <span className="text-md font-black text-gray-900 font-mono">₹{lab.dailyRate}/day</span>
-                    </div>
-                    <div className="mt-4 pt-3 border-t border-gray-100 flex gap-2">
-                      <button 
-                        onClick={() => showFeedback(`Successfully requested direct quote check from ${lab.name}!`, 'success')}
-                        className="flex-1 text-[11px] font-black text-center py-2 text-white bg-gray-900 hover:bg-black rounded-lg transition-colors"
-                      >
-                        Book / Request Quote
-                      </button>
-                      <a href="tel:+919876543210" className="p-2 border border-gray-200 hover:bg-gray-100 rounded-lg text-gray-500">
-                        <Phone size={13} />
-                      </a>
-                    </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="text-sm sm:text-base md:text-lg font-black tracking-tight text-white uppercase truncate">
+                      {activeModalTab === 'engineers' && 'AVAILABLE INTERIOR FIT-OUT ENGINEERS & DESIGNERS'}
+                      {activeModalTab === 'labours' && 'AVAILABLE ARTISANS & INTERIOR SPECIALIST CREWS'}
+                      {activeModalTab === 'vendors' && 'VERIFIED INTERIOR STUDIOS & TURNKEY VENDORS'}
+                      {activeModalTab === 'materials' && 'INTERIOR MATERIALS, PLYWOOD & FIXTURES'}
+                      {activeModalTab === 'machines' && 'PRECISION TOOLS & INTERIOR MACHINERY'}
+                      {activeModalTab === 'vehicles' && 'INTERIOR LOGISTICS & SAFE CARGO VEHICLES'}
+                    </h2>
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-600 text-white shadow-sm shrink-0">
+                      {activeModalTab === 'engineers' && `${filteredInteriorEngineers.length} Engineers Available`}
+                      {activeModalTab === 'labours' && `${filteredInteriorLabours.length} Verified Crews`}
+                      {activeModalTab === 'vendors' && `${filteredInteriorVendors.length} Registered Studios`}
+                      {activeModalTab === 'materials' && `${filteredInteriorMaterials.length} Items Listed`}
+                      {activeModalTab === 'machines' && `${filteredInteriorMachines.length} Units Available`}
+                      {activeModalTab === 'vehicles' && `${filteredInteriorVehicles.length} Standby Units`}
+                    </span>
                   </div>
-                ))
-              ) : (
-                <div className="col-span-full py-8 text-center text-gray-400 text-xs font-bold bg-white rounded-xl border border-dashed">
-                  No matching interior artisans found. Try clearing your search.
+                  <p className="text-[11px] text-neutral-300 truncate">
+                    {activeModalTab === 'engineers' && 'Verified profiles with current CTC, expected CTC, designation, experience & joining period.'}
+                    {activeModalTab === 'labours' && 'Carpenters, POP artisans, painters and modular kitchen specialists with transparent daily rates.'}
+                    {activeModalTab === 'vendors' && 'Verified interior turnkey studios and architectural execution agencies.'}
+                    {activeModalTab === 'materials' && 'Waterproof plywood, designer emulsions, gypsum boards & tempered glass with bulk dispatch.'}
+                    {activeModalTab === 'machines' && 'Certified impact drills, orbital sanders, miter saws & airless sprayers.'}
+                    {activeModalTab === 'vehicles' && 'Closed container logistics dispatch for delicate glass, furniture & interior panels.'}
+                  </p>
                 </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {interiorSubTab === 'vendors' && (
-          <div className="space-y-4">
-            <div className="flex justify-between items-center pb-2">
-              <h4 className="text-xs font-bold uppercase text-gray-400 tracking-widest">Verified Multi-Service Interior Vendors</h4>
-            </div>
-            <div className="space-y-3">
-              {filteredInteriorVendors.length > 0 ? (
-                filteredInteriorVendors.map(v => (
-                  <div key={v.id} className="bg-white p-4 rounded-xl border border-gray-200 hover:border-gray-300 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                      <h5 className="font-bold text-gray-800 text-sm flex items-center gap-2">
-                        {v.name}
-                        <span className="text-[10px] bg-green-50 text-green-700 font-extrabold px-1.5 py-0.5 rounded">Verified Vendor</span>
-                      </h5>
-                      <p className="text-xs text-gray-500 mt-1">Specialists in: {v.specialist}</p>
-                      <p className="text-[11px] text-gray-400 mt-1">Location: {v.location} | Successfully Completed: {v.completed} Projects</p>
-                    </div>
-                    <button 
-                      onClick={() => showFeedback(`Inquiry forwarded to ${v.name}. They will view and reach out soon!`, 'success')}
-                      className="py-2 px-4 bg-amber-500 text-white font-bold text-xs rounded-lg hover:bg-amber-600 transition-colors whitespace-nowrap self-start sm:self-auto"
-                    >
-                      Request Interior Quote
-                    </button>
-                  </div>
-                ))
-              ) : (
-                <div className="py-8 text-center text-gray-400 text-xs font-bold bg-white rounded-xl border border-dashed">
-                  No matching interior vendors found. Try clearing your search.
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {interiorSubTab === 'materials' && (
-          <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-2 border-b border-gray-150">
-              <div>
-                <h4 className="text-xs font-bold uppercase text-gray-400 tracking-widest">Interior Materials & Fixtures</h4>
-                <span className="text-xs font-bold text-green-600">Bulk delivery is supported across all zones</span>
               </div>
-              {/* Mode switcher */}
-              <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200">
-                <button
-                  onClick={() => setInteriorMaterialMode('new')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
-                    interiorMaterialMode === 'new'
-                      ? 'bg-amber-500 text-white shadow'
-                      : 'text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  <span>🛒</span> Buy New
-                </button>
-                <button
-                  onClick={() => setInteriorMaterialMode('rented')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
-                    interiorMaterialMode === 'rented'
-                      ? 'bg-amber-500 text-white shadow'
-                      : 'text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  <span>🔑</span> Rented / Scaffolding
-                </button>
-              </div>
+
+              {/* Close Button */}
+              <button
+                onClick={closeServiceModal}
+                className="p-2 bg-white/10 hover:bg-white/20 text-white rounded-xl transition-all active:scale-95 cursor-pointer shrink-0 ml-3"
+                title="Close Modal"
+              >
+                <X size={22} />
+              </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-              {filteredInteriorMaterials.length > 0 ? (
-                filteredInteriorMaterials.map(m => (
-                  <div key={m.id} className="bg-white p-3.5 rounded-xl border border-gray-200 flex flex-col justify-between hover:scale-[1.01] hover:border-amber-300 transition-all">
-                    <div>
-                      <span className="text-[9px] font-black text-amber-600 uppercase tracking-widest">
-                        {interiorMaterialMode === 'new' ? '✨ Brand New' : '🛠️ Rental Material'}
-                      </span>
-                      <h5 className="font-bold text-gray-800 text-xs mt-1 h-9 line-clamp-2">{m.name}</h5>
-                      <div className="flex justify-between items-center mt-3">
-                        <p className="text-xs text-gray-400">Unit: {m.unit}</p>
-                        <span className="text-[10px] bg-green-50 text-green-700 font-bold px-1.5 py-0.5 rounded">{m.stock}</span>
-                      </div>
-                    </div>
-                    <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between gap-1">
-                      <div>
-                        <span className="font-mono text-sm font-black text-gray-800">₹{m.price}</span>
-                        <span className="text-[10px] text-gray-400 block -mt-1">per {m.unit}</span>
-                      </div>
-                      <button 
-                        onClick={() => showFeedback(
-                          currentRole === UserRole.CLIENT 
-                            ? `Inquiry for ${interiorMaterialMode === 'new' ? 'purchasing' : 'renting'} ${m.name} submitted!`
-                            : `Bid proposal initiated for supply of ${m.name} to municipal projects!`, 
-                          'success'
-                        )}
-                        className="bg-amber-500 hover:bg-amber-600 text-white font-extrabold px-3 py-2 rounded-lg text-xs tracking-tight transition-colors shadow-sm"
-                      >
-                        {currentRole === UserRole.CLIENT 
-                          ? (interiorMaterialMode === 'new' ? 'Buy Now' : 'Rent Now')
-                          : 'Supply B2B'
-                        }
-                      </button>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="col-span-full py-8 text-center text-gray-400 text-xs font-bold bg-white rounded-xl border border-dashed">
-                  No matching materials found. Try clearing your search.
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {interiorSubTab === 'machines' && (
-          <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-2 border-b border-gray-150">
-              <div>
-                <h4 className="text-xs font-bold uppercase text-gray-400 tracking-widest">Precision Tools & Machineries</h4>
-                <span className="text-xs text-gray-400">Tested and certified precision instruments</span>
-              </div>
-              {/* Mode switcher */}
-              <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200">
-                <button
-                  onClick={() => setInteriorMachineMode('new')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
-                    interiorMachineMode === 'new'
-                      ? 'bg-indigo-600 text-white shadow'
-                      : 'text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  <span>🛒</span> Buy New Machine
-                </button>
-                <button
-                  onClick={() => setInteriorMachineMode('rented')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
-                    interiorMachineMode === 'rented'
-                      ? 'bg-indigo-600 text-white shadow'
-                      : 'text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  <span>🔑</span> Rented Machines
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-              {filteredInteriorMachines.length > 0 ? (
-                filteredInteriorMachines.map(mac => (
-                  <div key={mac.id} className="bg-white p-4 rounded-xl border border-gray-200 hover:border-indigo-400 transition-colors flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <div className="p-1.5 bg-indigo-50 text-indigo-600 rounded">
-                          <Wrench size={14} />
-                        </div>
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                          interiorMachineMode === 'new' ? 'text-green-700 bg-green-50' : 'text-indigo-700 bg-indigo-50'
-                        }`}>
-                          {interiorMachineMode === 'new' ? 'New Purchase' : 'Rental'}
-                        </span>
-                      </div>
-                      <h5 className="font-bold text-gray-800 text-xs h-10 line-clamp-2">{mac.name}</h5>
-                      <p className="font-mono text-xs font-extrabold text-gray-700 mt-2">
-                        ₹{mac.price.toLocaleString()} {interiorMachineMode === 'new' ? '' : `/ ${mac.unit}`}
-                      </p>
-                    </div>
-                    <button 
-                      onClick={() => showFeedback(
-                        currentRole === UserRole.CLIENT
-                          ? `Added ${mac.name} ${interiorMachineMode === 'new' ? 'purchase order' : 'rental request'} to cart!`
-                          : `Registered model ${mac.name} into commercial supply chain.`,
-                        'success'
-                      )}
-                      className={`w-full mt-4 text-[11px] font-bold py-2 rounded-lg text-center text-white transition-all ${
-                        interiorMachineMode === 'new' ? 'bg-green-600 hover:bg-green-700' : 'bg-indigo-600 hover:bg-indigo-700'
+            {/* Modal Controls / Toolbar INSIDE Modal */}
+            <div className="p-4 bg-white border-b border-gray-200 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 shadow-xs">
+              {/* Left Side: Mode Toggle if applicable */}
+              <div className="flex items-center gap-2 flex-wrap">
+                {/* Materials Mode Toggle */}
+                {activeModalTab === 'materials' && (
+                  <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200">
+                    <button
+                      onClick={() => setInteriorMaterialMode('new')}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-black flex items-center gap-1 transition-all cursor-pointer ${
+                        interiorMaterialMode === 'new'
+                          ? 'bg-amber-600 text-white shadow-xs'
+                          : 'text-gray-600 hover:text-gray-900'
                       }`}
                     >
-                      {currentRole === UserRole.CLIENT 
-                        ? (interiorMachineMode === 'new' ? 'Buy Tool Now' : 'Rent This Tool')
-                        : 'Manage Equipment'
-                      }
+                      <span>🛒</span> Buy New
+                    </button>
+                    <button
+                      onClick={() => setInteriorMaterialMode('rented')}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-black flex items-center gap-1 transition-all cursor-pointer ${
+                        interiorMaterialMode === 'rented'
+                          ? 'bg-amber-600 text-white shadow-xs'
+                          : 'text-gray-600 hover:text-gray-900'
+                      }`}
+                    >
+                      <span>🔑</span> Rented / Scaffolding
                     </button>
                   </div>
-                ))
-              ) : (
-                <div className="col-span-full py-8 text-center text-gray-400 text-xs font-bold bg-white rounded-xl border border-dashed">
-                  No matching tools or machines found. Try clearing your search.
+                )}
+
+                {/* Machines Mode Toggle */}
+                {activeModalTab === 'machines' && (
+                  <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200">
+                    <button
+                      onClick={() => setInteriorMachineMode('new')}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-black flex items-center gap-1 transition-all cursor-pointer ${
+                        interiorMachineMode === 'new'
+                          ? 'bg-indigo-600 text-white shadow-xs'
+                          : 'text-gray-600 hover:text-gray-900'
+                      }`}
+                    >
+                      <span>🛒</span> Buy Tool
+                    </button>
+                    <button
+                      onClick={() => setInteriorMachineMode('rented')}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-black flex items-center gap-1 transition-all cursor-pointer ${
+                        interiorMachineMode === 'rented'
+                          ? 'bg-indigo-600 text-white shadow-xs'
+                          : 'text-gray-600 hover:text-gray-900'
+                      }`}
+                    >
+                      <span>🔑</span> Rented Tools
+                    </button>
+                  </div>
+                )}
+
+                {/* Sub-header badge for Engineers */}
+                {activeModalTab === 'engineers' && (
+                  <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-extrabold text-amber-800 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
+                    <Sparkles size={13} className="text-amber-600" />
+                    Day Rate / Consulting Reference & Full-Time Recruitment
+                  </span>
+                )}
+
+                {/* Sub-header badge for Labours */}
+                {activeModalTab === 'labours' && (
+                  <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-extrabold text-teal-800 bg-teal-50 px-3 py-1.5 rounded-xl border border-teal-200">
+                    <CheckCircle2 size={13} className="text-teal-600" />
+                    Verified Skilled Artisans with Direct Wage Rate
+                  </span>
+                )}
+              </div>
+
+              {/* Search Bar specific to this service inside the modal */}
+              <div className="flex items-center gap-2 flex-1 max-w-md">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={15} />
+                  <input
+                    type="text"
+                    placeholder={
+                      activeModalTab === 'engineers' 
+                        ? 'Search in Interior Engineers (name, designation, CTC, exp)...' 
+                        : `Search in ${activeModalTab}...`
+                    }
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setAppliedSearchQuery(e.target.value);
+                    }}
+                    className="w-full pl-9 pr-8 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition-all text-gray-800"
+                  />
+                  {searchQuery && (
+                    <button 
+                      onClick={() => {
+                        setSearchQuery('');
+                        setAppliedSearchQuery('');
+                      }}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Scrollable List of Candidate Cards - Full Height Scrollable */}
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 custom-scrollbar">
+              
+              {/* 1. ENGINEERS MODAL VIEW */}
+              {activeModalTab === 'engineers' && (
+                <div className="space-y-4">
+                  {filteredInteriorEngineers.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {filteredInteriorEngineers.map((eng: any) => (
+                        <div 
+                          key={eng.id} 
+                          className="bg-white p-5 rounded-2xl shadow-xs hover:shadow-lg border border-gray-200 hover:border-amber-400 transition-all flex flex-col justify-between group"
+                        >
+                          <div>
+                            {/* Card Top: Name + Rating + Location */}
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <h4 className="font-black text-gray-900 text-sm group-hover:text-amber-600 transition-colors">
+                                    {eng.name}
+                                  </h4>
+                                  <span className="inline-flex items-center gap-0.5 text-[9px] font-black bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded border border-emerald-200">
+                                    <ShieldCheck size={11} /> Verified
+                                  </span>
+                                </div>
+                                {eng.location && (
+                                  <p className="text-[11px] text-gray-400 flex items-center gap-1 mt-0.5">
+                                    <MapPin size={11} /> {eng.location}
+                                  </p>
+                                )}
+                              </div>
+                              <span className="flex items-center gap-1 text-xs font-black text-amber-700 bg-amber-50 px-2 py-1 rounded-lg border border-amber-200 shrink-0">
+                                <Star size={12} className="fill-amber-500 text-amber-500" />
+                                {eng.rating || 4.9}
+                              </span>
+                            </div>
+
+                            {/* DESIGNATION BADGE */}
+                            <div className="mt-3 p-2 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-xl">
+                              <span className="text-[9px] font-black uppercase tracking-wider text-amber-700 block">
+                                DESIGNATION
+                              </span>
+                              <p className="text-xs font-black text-gray-900 mt-0.5">
+                                {eng.designation || 'Interior Design & Fit-Out Specialist'}
+                              </p>
+                            </div>
+
+                            {/* Specialty description */}
+                            <p className="text-[11px] text-gray-600 font-medium mt-2.5 leading-relaxed">
+                              {eng.specialty}
+                            </p>
+
+                            {/* Metrics Grid: Current CTC, Expected CTC, Experience, Joining Period */}
+                            <div className="grid grid-cols-2 gap-2 mt-3 p-3 bg-gray-50 rounded-xl border border-gray-200 text-[11px]">
+                              <div>
+                                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wide block">Current CTC</span>
+                                <span className="font-mono font-black text-gray-900 text-xs">
+                                  {eng.currentCtc || '₹10.5 LPA'}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wide block">Expected CTC</span>
+                                <span className="font-mono font-black text-emerald-700 text-xs">
+                                  {eng.expectedCtc || '₹13.5 LPA'}
+                                </span>
+                              </div>
+                              <div className="pt-1.5 border-t border-gray-200">
+                                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wide block">Experience</span>
+                                <span className="font-black text-gray-900 text-xs">
+                                  {eng.experience}
+                                </span>
+                              </div>
+                              <div className="pt-1.5 border-t border-gray-200">
+                                <span className="text-[10px] font-bold text-orange-600 uppercase tracking-wide block">Joining Period</span>
+                                <span className="font-black text-orange-700 text-xs">
+                                  {eng.joiningPeriod || 'Immediate'}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Card Footer: Day Rate & Action Buttons */}
+                          <div className="mt-4 pt-3 border-t border-gray-100">
+                            <div className="flex items-center justify-between mb-3">
+                              <span className="text-[11px] text-gray-400 font-bold">Consulting / Day Rate:</span>
+                              <span className="text-sm font-black text-gray-900 font-mono">
+                                ₹{eng.dailyRate}/day
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <button
+                                onClick={() => showFeedback(`Successfully scheduled an interview / booking with ${eng.name}!`, 'success')}
+                                className="flex-1 text-xs font-black py-2.5 px-3 bg-amber-600 hover:bg-amber-700 active:scale-98 text-white rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                              >
+                                <span>Book Consultant / Hire</span>
+                              </button>
+                              <a
+                                href={`tel:${eng.phone || '+919820112345'}`}
+                                className="p-2.5 bg-gray-100 hover:bg-amber-50 text-gray-700 hover:text-amber-700 rounded-xl border border-gray-200 transition-all flex items-center justify-center"
+                                title="Call Engineer"
+                              >
+                                <Phone size={15} />
+                              </a>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="py-16 text-center bg-white rounded-2xl border border-dashed border-gray-300 p-8">
+                      <HardHat size={36} className="mx-auto text-gray-300 mb-2" />
+                      <p className="text-sm font-bold text-gray-600">No matching interior engineers found</p>
+                      <p className="text-xs text-gray-400 mt-1">Try clearing your search query to see all candidates.</p>
+                      <button
+                        onClick={() => {
+                          setSearchQuery('');
+                          setAppliedSearchQuery('');
+                        }}
+                        className="mt-4 px-4 py-2 bg-amber-50 text-amber-700 hover:bg-amber-100 text-xs font-black rounded-xl border border-amber-200 transition-all"
+                      >
+                        Clear Search Filter
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
+
+              {/* 2. LABOURS MODAL VIEW */}
+              {activeModalTab === 'labours' && (
+                <div className="space-y-4">
+                  {filteredInteriorLabours.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {filteredInteriorLabours.map((lab: any) => (
+                        <div 
+                          key={lab.id} 
+                          className="bg-white p-5 rounded-2xl shadow-xs hover:shadow-lg border border-gray-200 hover:border-teal-400 transition-all flex flex-col justify-between group"
+                        >
+                          <div>
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <h4 className="font-black text-gray-900 text-sm group-hover:text-teal-600 transition-colors">
+                                  {lab.name}
+                                </h4>
+                                <span className="inline-block mt-1 text-[11px] font-black text-teal-700 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-lg">
+                                  {lab.specialty}
+                                </span>
+                              </div>
+                              <span className="flex items-center gap-1 text-xs font-black text-amber-700 bg-amber-50 px-2 py-1 rounded-lg border border-amber-200 shrink-0">
+                                <Star size={12} className="fill-amber-500 text-amber-500" />
+                                {lab.rating || 4.8}
+                              </span>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-2 mt-3 p-2.5 bg-gray-50 rounded-xl border border-gray-150 text-[11px]">
+                              <div>
+                                <span className="text-[10px] font-bold text-gray-400 uppercase block">Experience</span>
+                                <span className="font-bold text-gray-800">{lab.experience}</span>
+                              </div>
+                              <div>
+                                <span className="text-[10px] font-bold text-gray-400 uppercase block">Daily Shift Rate</span>
+                                <span className="font-mono font-black text-gray-900">₹{lab.dailyRate}/day</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="mt-4 pt-3 border-t border-gray-100 flex items-center gap-2">
+                            <button
+                              onClick={() => showFeedback(`Deployment request sent for ${lab.name}! Team dispatched.`, 'success')}
+                              className="flex-1 text-xs font-black py-2.5 px-3 bg-teal-600 hover:bg-teal-700 active:scale-98 text-white rounded-xl shadow-xs transition-all cursor-pointer text-center"
+                            >
+                              Book / Request Quote
+                            </button>
+                            <a
+                              href={`tel:${lab.phone || '+919811100001'}`}
+                              className="p-2.5 bg-gray-100 hover:bg-teal-50 text-gray-700 hover:text-teal-700 rounded-xl border border-gray-200 transition-all flex items-center justify-center"
+                              title="Call Crew Lead"
+                            >
+                              <Phone size={15} />
+                            </a>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="py-16 text-center bg-white rounded-2xl border border-dashed border-gray-300 p-8">
+                      <Users size={36} className="mx-auto text-gray-300 mb-2" />
+                      <p className="text-sm font-bold text-gray-600">No matching interior artisans found</p>
+                      <button
+                        onClick={() => {
+                          setSearchQuery('');
+                          setAppliedSearchQuery('');
+                        }}
+                        className="mt-4 px-4 py-2 bg-teal-50 text-teal-700 hover:bg-teal-100 text-xs font-black rounded-xl border border-teal-200 transition-all"
+                      >
+                        Clear Search Filter
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* 3. VENDORS MODAL VIEW */}
+              {activeModalTab === 'vendors' && (
+                <div className="space-y-4">
+                  {filteredInteriorVendors.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {filteredInteriorVendors.map((v: any) => (
+                        <div 
+                          key={v.id} 
+                          className="bg-white p-5 rounded-2xl shadow-xs hover:shadow-lg border border-gray-200 hover:border-sky-400 transition-all flex flex-col justify-between"
+                        >
+                          <div>
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <h4 className="font-black text-gray-900 text-sm flex items-center gap-2">
+                                  {v.name}
+                                  <span className="text-[10px] bg-green-50 text-green-700 border border-green-200 font-black px-2 py-0.5 rounded">
+                                    Verified Studio
+                                  </span>
+                                </h4>
+                                <p className="text-xs text-gray-600 font-medium mt-1">Specialist in: {v.specialist}</p>
+                              </div>
+                              <span className="flex items-center gap-1 text-xs font-black text-amber-700 bg-amber-50 px-2 py-1 rounded-lg border border-amber-200 shrink-0">
+                                <Star size={12} className="fill-amber-500 text-amber-500" />
+                                {v.rating || 4.8}
+                              </span>
+                            </div>
+
+                            <div className="flex items-center gap-4 mt-3 text-xs text-gray-500">
+                              <span className="flex items-center gap-1"><MapPin size={12} /> {v.location}</span>
+                              <span>Completed: <strong>{v.completed} Projects</strong></span>
+                            </div>
+                          </div>
+
+                          <div className="mt-4 pt-3 border-t border-gray-100 flex items-center gap-2">
+                            <button
+                              onClick={() => showFeedback(`Inquiry forwarded to ${v.name}. They will view and reach out!`, 'success')}
+                              className="flex-1 text-xs font-black py-2.5 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-xl shadow-xs transition-all cursor-pointer text-center"
+                            >
+                              Request Interior Quote
+                            </button>
+                            <a
+                              href={`tel:${v.phone || '+919822211101'}`}
+                              className="p-2.5 bg-gray-100 hover:bg-sky-50 text-gray-700 hover:text-sky-700 rounded-xl border border-gray-200 transition-all flex items-center justify-center"
+                              title="Call Vendor"
+                            >
+                              <Phone size={15} />
+                            </a>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="py-16 text-center bg-white rounded-2xl border border-dashed border-gray-300 p-8">
+                      <Briefcase size={36} className="mx-auto text-gray-300 mb-2" />
+                      <p className="text-sm font-bold text-gray-600">No matching interior vendors found</p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* 4. MATERIALS MODAL VIEW */}
+              {activeModalTab === 'materials' && (
+                <div className="space-y-4">
+                  {filteredInteriorMaterials.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                      {filteredInteriorMaterials.map((m: any) => (
+                        <div 
+                          key={m.id} 
+                          className="bg-white p-4 rounded-2xl shadow-xs hover:shadow-lg border border-gray-200 hover:border-amber-400 transition-all flex flex-col justify-between"
+                        >
+                          <div>
+                            <span className="text-[9px] font-black text-amber-600 uppercase tracking-widest block mb-1">
+                              {interiorMaterialMode === 'new' ? '✨ Brand New' : '🛠️ Rental Material'}
+                            </span>
+                            <h5 className="font-bold text-gray-900 text-xs h-9 line-clamp-2">{m.name}</h5>
+                            <div className="flex justify-between items-center mt-3 text-xs">
+                              <span className="text-gray-400">Unit: {m.unit}</span>
+                              <span className="text-[10px] bg-green-50 text-green-700 font-bold px-1.5 py-0.5 rounded border border-green-200">
+                                {m.stock}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between gap-1">
+                            <div>
+                              <span className="font-mono text-sm font-black text-gray-900">₹{m.price}</span>
+                              <span className="text-[10px] text-gray-400 block -mt-1">per {m.unit}</span>
+                            </div>
+                            <button
+                              onClick={() => showFeedback(
+                                currentRole === UserRole.CLIENT 
+                                  ? `Inquiry for ${interiorMaterialMode === 'new' ? 'purchasing' : 'renting'} ${m.name} submitted!`
+                                  : `Commercial proposal initiated for ${m.name}!`, 
+                                'success'
+                              )}
+                              className="bg-amber-600 hover:bg-amber-700 text-white font-black px-3 py-2 rounded-xl text-xs transition-colors shadow-xs cursor-pointer"
+                            >
+                              {currentRole === UserRole.CLIENT 
+                                ? (interiorMaterialMode === 'new' ? 'Buy Now' : 'Rent Now')
+                                : 'Supply B2B'
+                              }
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="py-16 text-center bg-white rounded-2xl border border-dashed border-gray-300 p-8">
+                      <Package size={36} className="mx-auto text-gray-300 mb-2" />
+                      <p className="text-sm font-bold text-gray-600">No matching interior materials found</p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* 5. MACHINES MODAL VIEW */}
+              {activeModalTab === 'machines' && (
+                <div className="space-y-4">
+                  {filteredInteriorMachines.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                      {filteredInteriorMachines.map((mac: any) => (
+                        <div 
+                          key={mac.id} 
+                          className="bg-white p-4 rounded-2xl shadow-xs hover:shadow-lg border border-gray-200 hover:border-indigo-400 transition-all flex flex-col justify-between"
+                        >
+                          <div>
+                            <div className="flex items-center justify-between gap-2 mb-2">
+                              <div className="p-1.5 bg-indigo-50 text-indigo-600 rounded-lg">
+                                <Wrench size={14} />
+                              </div>
+                              <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+                                interiorMachineMode === 'new' ? 'text-green-700 bg-green-50 border border-green-200' : 'text-indigo-700 bg-indigo-50 border border-indigo-200'
+                              }`}>
+                                {interiorMachineMode === 'new' ? 'New Purchase' : 'Tool Rental'}
+                              </span>
+                            </div>
+                            <h5 className="font-bold text-gray-900 text-xs h-10 line-clamp-2">{mac.name}</h5>
+                            <p className="font-mono text-xs font-black text-gray-800 mt-2">
+                              ₹{mac.price.toLocaleString()} {interiorMachineMode === 'new' ? '' : `/ ${mac.unit}`}
+                            </p>
+                          </div>
+
+                          <button 
+                            onClick={() => showFeedback(
+                              currentRole === UserRole.CLIENT
+                                ? `Added ${mac.name} ${interiorMachineMode === 'new' ? 'purchase' : 'rental'} to order!`
+                                : `Registered tool ${mac.name} into commercial supply chain.`,
+                              'success'
+                            )}
+                            className={`w-full mt-4 text-xs font-black py-2.5 rounded-xl text-center text-white transition-all cursor-pointer ${
+                              interiorMachineMode === 'new' ? 'bg-green-600 hover:bg-green-700' : 'bg-indigo-600 hover:bg-indigo-700'
+                            }`}
+                          >
+                            {currentRole === UserRole.CLIENT 
+                              ? (interiorMachineMode === 'new' ? 'Buy Tool Now' : 'Rent This Tool')
+                              : 'Manage Equipment'
+                            }
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="py-16 text-center bg-white rounded-2xl border border-dashed border-gray-300 p-8">
+                      <Wrench size={36} className="mx-auto text-gray-300 mb-2" />
+                      <p className="text-sm font-bold text-gray-600">No matching interior tools found</p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* 6. VEHICLES MODAL VIEW */}
+              {activeModalTab === 'vehicles' && (
+                <div className="space-y-4">
+                  {filteredInteriorVehicles.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {filteredInteriorVehicles.map((veh: any) => (
+                        <div 
+                          key={veh.id} 
+                          className="bg-white p-5 rounded-2xl shadow-xs hover:shadow-lg border border-gray-200 hover:border-rose-400 transition-all flex flex-col justify-between group"
+                        >
+                          <div>
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <h4 className="font-black text-gray-900 text-sm group-hover:text-rose-600 transition-colors">
+                                  {veh.name}
+                                </h4>
+                                <span className="inline-block mt-1 text-[10px] font-black text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-lg">
+                                  {veh.availability}
+                                </span>
+                              </div>
+                              <span className="p-2 bg-rose-50 text-rose-600 rounded-xl">
+                                <Truck size={18} />
+                              </span>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-2 mt-3 p-2.5 bg-gray-50 rounded-xl border border-gray-150 text-[11px]">
+                              <div>
+                                <span className="text-[10px] font-bold text-gray-400 uppercase block">Capacity</span>
+                                <span className="font-black text-gray-800">{veh.capacity || 'Delicate Cargo'}</span>
+                              </div>
+                              <div>
+                                <span className="text-[10px] font-bold text-gray-400 uppercase block">Standby Location</span>
+                                <span className="font-bold text-gray-800">{veh.location || 'Mumbai West'}</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
+                            <div>
+                              <span className="font-mono text-sm font-black text-gray-900">₹{veh.rate}</span>
+                              <span className="text-[10px] text-gray-400 block -mt-1">per {veh.unit}</span>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                onClick={() => showFeedback(`Vehicle dispatch booking initiated for ${veh.name}! Driver assigned.`, 'success')}
+                                className="text-xs font-black py-2 px-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-xs transition-all cursor-pointer"
+                              >
+                                Book Dispatch
+                              </button>
+                              <a
+                                href={`tel:${veh.phone || '+919930110001'}`}
+                                className="p-2 bg-gray-100 hover:bg-rose-50 text-gray-700 hover:text-rose-700 rounded-xl border border-gray-200 transition-all flex items-center justify-center"
+                                title="Call Logistics Hub"
+                              >
+                                <Phone size={14} />
+                              </a>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="py-16 text-center bg-white rounded-2xl border border-dashed border-gray-300 p-8">
+                      <Truck size={36} className="mx-auto text-gray-300 mb-2" />
+                      <p className="text-sm font-bold text-gray-600">No matching interior vehicles found</p>
+                    </div>
+                  )}
+                </div>
+              )}
+
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };

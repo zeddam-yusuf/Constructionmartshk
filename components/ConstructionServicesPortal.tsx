@@ -40,30 +40,97 @@ interface ConstructionServicesPortalProps {
 // --- MOCK DATA FOR SUB-TYPES ---
 const INTERIOR_DATA = {
   engineers: [
-    { id: 'ie1', name: 'Er. Sandeep Mehta', specialty: 'Interior Structure & Layout Engineer', experience: '10 Years', dailyRate: 2500, rating: 4.9 },
-    { id: 'ie2', name: 'Er. Priya Patel', specialty: 'Acoustic & Lighting Engineer', experience: '8 Years', dailyRate: 2200, rating: 4.8 },
-    { id: 'ie3', name: 'Er. Rajesh Iyer', specialty: 'HVAC & Ventilation Consultant', experience: '12 Years', dailyRate: 3000, rating: 4.9 }
+    { 
+      id: 'ie1', 
+      name: 'Er. Sandeep Mehta', 
+      designation: 'Senior Interior Fit-Out & Layout Engineer',
+      currentCtc: '₹10.5 LPA',
+      expectedCtc: '₹13.5 LPA',
+      specialty: 'Interior Structure, Modular Frameworks & Layouts', 
+      experience: '10 Years', 
+      joiningPeriod: 'Immediate',
+      dailyRate: 2500, 
+      rating: 4.9,
+      location: 'Mumbai Central',
+      phone: '+91 98201 12345'
+    },
+    { 
+      id: 'ie2', 
+      name: 'Er. Priya Patel', 
+      designation: 'Acoustic & Lighting Electrical Consultant',
+      currentCtc: '₹8.5 LPA',
+      expectedCtc: '₹11.0 LPA',
+      specialty: 'Acoustic Insulation & Modern Architectural Lighting', 
+      experience: '8 Years', 
+      joiningPeriod: '15 Days',
+      dailyRate: 2200, 
+      rating: 4.8,
+      location: 'Thane West',
+      phone: '+91 98202 23456'
+    },
+    { 
+      id: 'ie3', 
+      name: 'Er. Rajesh Iyer', 
+      designation: 'HVAC & Air Distribution Systems Engineer',
+      currentCtc: '₹14.0 LPA',
+      expectedCtc: '₹18.0 LPA',
+      specialty: 'HVAC Ducting, Chilled Water Systems & Ventilation', 
+      experience: '12 Years', 
+      joiningPeriod: '30 Days',
+      dailyRate: 3000, 
+      rating: 4.9,
+      location: 'Navi Mumbai',
+      phone: '+91 98203 34567'
+    },
+    { 
+      id: 'ie4', 
+      name: 'Er. Ananya Sen', 
+      designation: 'Lead Interior Architect & Spatial Planner',
+      currentCtc: '₹15.5 LPA',
+      expectedCtc: '₹20.0 LPA',
+      specialty: 'Luxury Residential, High-Rise Penthouse Fit-Outs & 3D BIM', 
+      experience: '11 Years', 
+      joiningPeriod: '15 Days',
+      dailyRate: 3500, 
+      rating: 5.0,
+      location: 'Bandra West',
+      phone: '+91 98204 45678'
+    },
+    { 
+      id: 'ie5', 
+      name: 'Er. Kartik Deshmukh', 
+      designation: 'Commercial Office MEP & False Ceiling Specialist',
+      currentCtc: '₹9.8 LPA',
+      expectedCtc: '₹12.5 LPA',
+      specialty: 'Corporate IT Parks, Fire Sprinklers & Gypsum Framing', 
+      experience: '7 Years', 
+      joiningPeriod: 'Immediate',
+      dailyRate: 2700, 
+      rating: 4.8,
+      location: 'Powai, Mumbai',
+      phone: '+91 98205 56789'
+    }
   ],
   labours: [
-    { id: 'il1', name: 'Raju Sharma', specialty: 'POP & False ceiling', experience: '6 Years', dailyRate: 750, rating: 4.8 },
-    { id: 'il2', name: 'Vikram Singh', specialty: 'Furniture / Carpentry', experience: '8 Years', dailyRate: 900, rating: 4.9 },
-    { id: 'il3', name: 'Mahesh Kevat', specialty: 'Paint & Wallpaper Designer', experience: '5 Years', dailyRate: 650, rating: 4.7 },
-    { id: 'il4', name: 'Amit Patidar', specialty: 'Modular kitchen Installer', experience: '7 Years', dailyRate: 800, rating: 4.9 },
-    { id: 'il5', name: 'Ganesh Shinde', specialty: 'Block work Specialist', experience: '8 Years', dailyRate: 850, rating: 4.8 },
-    { id: 'il6', name: 'Satish Kamble', specialty: 'Tile/Marble fixing Mason', experience: '9 Years', dailyRate: 950, rating: 4.9 },
-    { id: 'il7', name: 'Dinesh Yadav', specialty: 'Plumbing Expert', experience: '6 Years', dailyRate: 750, rating: 4.7 },
-    { id: 'il8', name: 'Ramesh Solanki', specialty: 'Plaster Artisan', experience: '7 Years', dailyRate: 700, rating: 4.6 },
-    { id: 'il9', name: 'Sunil Sen', specialty: 'Matress/Sofa Specialist', experience: '10 Years', dailyRate: 800, rating: 4.8 },
-    { id: 'il10', name: 'Arjun Verma', specialty: 'Carpet installation Expert', experience: '5 Years', dailyRate: 600, rating: 4.7 },
-    { id: 'il11', name: 'Vijay Patil', specialty: 'Waterproofing Specialist', experience: '8 Years', dailyRate: 900, rating: 4.9 },
-    { id: 'il12', name: 'Pradeep Jha', specialty: 'CCTV installation Specialist', experience: '6 Years', dailyRate: 850, rating: 4.8 },
-    { id: 'il13', name: 'Sanjay Mishra', specialty: 'Steel fabrication Welder', experience: '7 Years', dailyRate: 950, rating: 4.7 },
-    { id: 'il14', name: 'Anil Gupta', specialty: 'Aluminium & Glass work Expert', experience: '9 Years', dailyRate: 900, rating: 4.8 }
+    { id: 'il1', name: 'Raju Sharma', specialty: 'POP & False ceiling', experience: '6 Years', dailyRate: 750, rating: 4.8, location: 'Andheri', phone: '+91 98111 00001' },
+    { id: 'il2', name: 'Vikram Singh', specialty: 'Furniture / Carpentry', experience: '8 Years', dailyRate: 900, rating: 4.9, location: 'Goregaon', phone: '+91 98111 00002' },
+    { id: 'il3', name: 'Mahesh Kevat', specialty: 'Paint & Wallpaper Designer', experience: '5 Years', dailyRate: 650, rating: 4.7, location: 'Kurla', phone: '+91 98111 00003' },
+    { id: 'il4', name: 'Amit Patidar', specialty: 'Modular kitchen Installer', experience: '7 Years', dailyRate: 800, rating: 4.9, location: 'Borivali', phone: '+91 98111 00004' },
+    { id: 'il5', name: 'Ganesh Shinde', specialty: 'Block work Specialist', experience: '8 Years', dailyRate: 850, rating: 4.8, location: 'Dadar', phone: '+91 98111 00005' },
+    { id: 'il6', name: 'Satish Kamble', specialty: 'Tile/Marble fixing Mason', experience: '9 Years', dailyRate: 950, rating: 4.9, location: 'Chembur', phone: '+91 98111 00006' },
+    { id: 'il7', name: 'Dinesh Yadav', specialty: 'Plumbing Expert', experience: '6 Years', dailyRate: 750, rating: 4.7, location: 'Kalyan', phone: '+91 98111 00007' },
+    { id: 'il8', name: 'Ramesh Solanki', specialty: 'Plaster Artisan', experience: '7 Years', dailyRate: 700, rating: 4.6, location: 'Thane', phone: '+91 98111 00008' },
+    { id: 'il9', name: 'Sunil Sen', specialty: 'Matress/Sofa Specialist', experience: '10 Years', dailyRate: 800, rating: 4.8, location: 'Malad', phone: '+91 98111 00009' },
+    { id: 'il10', name: 'Arjun Verma', specialty: 'Carpet installation Expert', experience: '5 Years', dailyRate: 600, rating: 4.7, location: 'Vashi', phone: '+91 98111 00010' },
+    { id: 'il11', name: 'Vijay Patil', specialty: 'Waterproofing Specialist', experience: '8 Years', dailyRate: 900, rating: 4.9, location: 'Nerul', phone: '+91 98111 00011' },
+    { id: 'il12', name: 'Pradeep Jha', specialty: 'CCTV installation Specialist', experience: '6 Years', dailyRate: 850, rating: 4.8, location: 'Sion', phone: '+91 98111 00012' },
+    { id: 'il13', name: 'Sanjay Mishra', specialty: 'Steel fabrication Welder', experience: '7 Years', dailyRate: 950, rating: 4.7, location: 'Ghatkopar', phone: '+91 98111 00013' },
+    { id: 'il14', name: 'Anil Gupta', specialty: 'Aluminium & Glass work Expert', experience: '9 Years', dailyRate: 900, rating: 4.8, location: 'Santacruz', phone: '+91 98111 00014' }
   ],
   vendors: [
-    { id: 'iv1', name: 'Creative Spaces Interior Studio', specialist: 'Modular Kitchens & Living Rooms', rating: 4.9, location: 'Mumbai West', completed: 142 },
-    { id: 'iv2', name: 'Royale Paint & Decorators', specialist: 'Luxurious Wallpapers & Custom Textures', rating: 4.7, location: 'Navi Mumbai', completed: 89 },
-    { id: 'iv3', name: 'DecoWood Carpenters Ltd', specialist: 'Bespoke Wardrobes & Veneer Polish', rating: 4.8, location: 'Thane', completed: 112 }
+    { id: 'iv1', name: 'Creative Spaces Interior Studio', specialist: 'Modular Kitchens & Living Rooms', rating: 4.9, location: 'Mumbai West', completed: 142, phone: '+91 98222 11101' },
+    { id: 'iv2', name: 'Royale Paint & Decorators', specialist: 'Luxurious Wallpapers & Custom Textures', rating: 4.7, location: 'Navi Mumbai', completed: 89, phone: '+91 98222 11102' },
+    { id: 'iv3', name: 'DecoWood Carpenters Ltd', specialist: 'Bespoke Wardrobes & Veneer Polish', rating: 4.8, location: 'Thane', completed: 112, phone: '+91 98222 11103' }
   ],
   materialsNew: [
     { id: 'imn1', name: 'CenturyPly Club Prime (19mm) - Waterproof Plywood', unit: 'sqft', price: 110, stock: 'High' },
@@ -89,28 +156,88 @@ const INTERIOR_DATA = {
     { id: 'imcr2', name: 'Wagner Airless Paint Sprayer (High Press)', type: 'Rental', price: 1200, unit: 'day' },
     { id: 'imcr3', name: 'Festool Special Orbital Wood Sander', type: 'Rental', price: 300, unit: 'day' },
     { id: 'imcr4', name: 'Industrial Wet & Dry Vacuum Dust Collector', type: 'Rental', price: 500, unit: 'day' }
+  ],
+  vehicles: [
+    { id: 'ivh1', name: 'Tata Ace (Chota Hathi) Plywood & Glass Carrier', rate: 450, unit: 'trip', availability: 'Immediate', capacity: '1.2 Ton', location: 'Andheri West', phone: '+91 99301 10001' },
+    { id: 'ivh2', name: 'Mahindra Bolero Maxi Truck Closed Container', rate: 700, unit: 'trip', availability: 'Immediate', capacity: '2.5 Ton', location: 'Bandra West', phone: '+91 99301 10002' },
+    { id: 'ivh3', name: 'Tata 407 Modular Furniture Delivery Van', rate: 1200, unit: 'trip', availability: 'Book 1 day prior', capacity: '4 Ton', location: 'Thane West', phone: '+91 99301 10003' },
+    { id: 'ivh4', name: 'Hydraulic Tail-Lift Sanitary & Chandelier Carrier', rate: 1500, unit: 'day', availability: 'Available', capacity: '3 Ton', location: 'Navi Mumbai', phone: '+91 99301 10004' }
   ]
 };
 
 const SOCIETY_DATA = {
   engineers: [
-    { id: 'se1', name: 'Er. Rohan Deshmukh', specialty: 'Building Audit Consultant', experience: '15 Years', dailyRate: 4000, rating: 4.9 },
-    { id: 'se2', name: 'Er. Alok Ranjan', specialty: 'Structural Repairs Specialist', experience: '12 Years', dailyRate: 3500, rating: 4.8 }
+    { 
+      id: 'se1', 
+      name: 'Er. Rohan Deshmukh', 
+      designation: 'Senior Building Structural Audit Consultant',
+      currentCtc: '₹18.0 LPA',
+      expectedCtc: '₹22.5 LPA',
+      specialty: 'Society Structural Audits, NDT Testing & Redevelopment Feasibility', 
+      experience: '15 Years', 
+      joiningPeriod: '15 Days',
+      dailyRate: 4000, 
+      rating: 4.9,
+      location: 'Dadar, Mumbai',
+      phone: '+91 98401 22334'
+    },
+    { 
+      id: 'se2', 
+      name: 'Er. Alok Ranjan', 
+      designation: 'Structural Rehabilitation & Repairs Specialist',
+      currentCtc: '₹14.5 LPA',
+      expectedCtc: '₹18.0 LPA',
+      specialty: 'Crack Micro-Concreting, Polymer Plasters & Waterproofing Audit', 
+      experience: '12 Years', 
+      joiningPeriod: 'Immediate',
+      dailyRate: 3500, 
+      rating: 4.8,
+      location: 'Kandivali East',
+      phone: '+91 98402 33445'
+    },
+    { 
+      id: 'se3', 
+      name: 'Er. Meenakshi Sundaram', 
+      designation: 'Society Fire & Safety Compliance Officer',
+      currentCtc: '₹12.0 LPA',
+      expectedCtc: '₹15.5 LPA',
+      specialty: 'Fire NOC Inspections, Hydrant Networks & Smoke Detection', 
+      experience: '10 Years', 
+      joiningPeriod: '15 Days',
+      dailyRate: 3200, 
+      rating: 4.9,
+      location: 'Vashi, Navi Mumbai',
+      phone: '+91 98403 44556'
+    },
+    { 
+      id: 'se4', 
+      name: 'Er. Sameer Kadam', 
+      designation: 'Elevator & Heavy Electrical Substations Auditor',
+      currentCtc: '₹16.0 LPA',
+      expectedCtc: '₹20.0 LPA',
+      specialty: 'High-Speed Lifts, DG Sync Panels & HT Transformer Audits', 
+      experience: '13 Years', 
+      joiningPeriod: '30 Days',
+      dailyRate: 3800, 
+      rating: 4.9,
+      location: 'Thane Central',
+      phone: '+91 98404 55667'
+    }
   ],
   labours: [
-    { id: 'sl1', name: 'Karan Thapa', specialty: 'CCTV Specialist', experience: '5 Years', dailyRate: 900, rating: 4.7 },
-    { id: 'sl2', name: 'Manish Rawat', specialty: 'Bore well Technician', experience: '8 Years', dailyRate: 1100, rating: 4.8 },
-    { id: 'sl3', name: 'Sohan Lal', specialty: 'Sewer line cleaning Expert', experience: '7 Years', dailyRate: 850, rating: 4.6 },
-    { id: 'sl4', name: 'Deepak Sawant', specialty: 'Waste management Operator', experience: '6 Years', dailyRate: 750, rating: 4.5 },
-    { id: 'sl5', name: 'Rajesh Solanki', specialty: 'Housekeeping Professional', experience: '4 Years', dailyRate: 600, rating: 4.7 },
-    { id: 'sl6', name: 'Baldev Singh', specialty: 'Security Guard Expert', experience: '10 Years', dailyRate: 800, rating: 4.9 },
-    { id: 'sl7', name: 'Ramesh Lohar', specialty: 'Steel fabrication Welder', experience: '9 Years', dailyRate: 1000, rating: 4.8 },
-    { id: 'sl8', name: 'Gopal Dutt', specialty: 'Family function decorator', experience: '6 Years', dailyRate: 850, rating: 4.7 }
+    { id: 'sl1', name: 'Karan Thapa', specialty: 'CCTV Specialist', experience: '5 Years', dailyRate: 900, rating: 4.7, location: 'Kurla', phone: '+91 98661 11001' },
+    { id: 'sl2', name: 'Manish Rawat', specialty: 'Bore well Technician', experience: '8 Years', dailyRate: 1100, rating: 4.8, location: 'Ghatkopar', phone: '+91 98661 11002' },
+    { id: 'sl3', name: 'Sohan Lal', specialty: 'Sewer line cleaning Expert', experience: '7 Years', dailyRate: 850, rating: 4.6, location: 'Dharavi', phone: '+91 98661 11003' },
+    { id: 'sl4', name: 'Deepak Sawant', specialty: 'Waste management Operator', experience: '6 Years', dailyRate: 750, rating: 4.5, location: 'Kalyan', phone: '+91 98661 11004' },
+    { id: 'sl5', name: 'Rajesh Solanki', specialty: 'Housekeeping Professional', experience: '4 Years', dailyRate: 600, rating: 4.7, location: 'Bhandup', phone: '+91 98661 11005' },
+    { id: 'sl6', name: 'Baldev Singh', specialty: 'Security Guard Expert', experience: '10 Years', dailyRate: 800, rating: 4.9, location: 'Andheri', phone: '+91 98661 11006' },
+    { id: 'sl7', name: 'Ramesh Lohar', specialty: 'Steel fabrication Welder', experience: '9 Years', dailyRate: 1000, rating: 4.8, location: 'Mulund', phone: '+91 98661 11007' },
+    { id: 'sl8', name: 'Gopal Dutt', specialty: 'Family function decorator', experience: '6 Years', dailyRate: 850, rating: 4.7, location: 'Borivali', phone: '+91 98661 11008' }
   ],
   vendors: [
-    { id: 'sv1', name: 'SecureShield Systems', specialist: 'Society CCTV & Security Setup', rating: 4.8, location: 'Mumbai Central', completed: 78 },
-    { id: 'sv2', name: 'Swachh Bharat Waste Solutions', specialist: 'Zero Waste Systems', rating: 4.9, location: 'Thane', completed: 115 },
-    { id: 'sv3', name: 'Gauri Decorators', specialist: 'Society Functions & Stage Lighting', rating: 4.7, location: 'Navi Mumbai', completed: 62 }
+    { id: 'sv1', name: 'SecureShield Systems', specialist: 'Society CCTV & Security Setup', rating: 4.8, location: 'Mumbai Central', completed: 78, phone: '+91 98555 12001' },
+    { id: 'sv2', name: 'Swachh Bharat Waste Solutions', specialist: 'Zero Waste Systems', rating: 4.9, location: 'Thane', completed: 115, phone: '+91 98555 12002' },
+    { id: 'sv3', name: 'Gauri Decorators', specialist: 'Society Functions & Stage Lighting', rating: 4.7, location: 'Navi Mumbai', completed: 62, phone: '+91 98555 12003' }
   ],
   materialsNew: [
     { id: 'smn1', name: 'D-Link Bullet CCTV Camera 4MP Outdoor', unit: 'piece', price: 2800, stock: 'In Stock' },
@@ -128,10 +255,102 @@ const SOCIETY_DATA = {
   machinesRented: [
     { id: 'smcr1', name: 'Heavy Excavator/Boring Rig Machine', type: 'Rental', price: 15000, unit: 'day' },
     { id: 'smcr2', name: 'Industrial Floor Scrubbing & Sweeper Machine', type: 'Rental', price: 1200, unit: 'day' }
+  ],
+  vehicles: [
+    { id: 'svh1', name: 'Emergency Potable Water Tanker (10,000 Litres)', rate: 1800, unit: 'trip', availability: 'Within 30 Mins', capacity: '10 KL', location: 'Society Standby', phone: '+91 98777 33001' },
+    { id: 'svh2', name: 'Super-Sucker High-Capacity Sewer Jetting & Suction Tanker', rate: 3500, unit: 'trip', availability: 'Immediate', capacity: '6000 Litres', location: 'Citywide', phone: '+91 98777 33002' },
+    { id: 'svh3', name: 'Hydraulic Cherry Picker Boom Truck (High-Rise Facade/Tree)', rate: 2200, unit: 'hour', availability: 'On Request', capacity: '25m Reach', location: 'Mumbai & Thane', phone: '+91 98777 33003' },
+    { id: 'svh4', name: 'Electric Society Garbage Tipper / Waste Shifting Vehicle', rate: 800, unit: 'day', availability: 'Immediate', capacity: '800 Kg', location: 'All Zones', phone: '+91 98777 33004' }
   ]
 };
 
 const CONSTRUCTION_PART_A_DATA = {
+  engineers: [
+    { 
+      id: 'cpa-e1', 
+      name: 'Er. Sandeep Mehta', 
+      designation: 'Senior Civil & Finishing Site Engineer', 
+      currentCtc: '₹9.5 LPA', 
+      expectedCtc: '₹12.5 LPA', 
+      experience: '8 Years', 
+      joiningPeriod: 'Immediate (Serving 15 Days)', 
+      specialty: 'Civil Finishing, Brickwork & Snag Audits', 
+      dailyRate: 3500, 
+      rating: 4.8, 
+      location: 'Mumbai Central',
+      phone: '+91 98201 12345'
+    },
+    { 
+      id: 'cpa-e2', 
+      name: 'Er. Priya Patel', 
+      designation: 'Architectural & Interior Fit-Out Engineer', 
+      currentCtc: '₹8.0 LPA', 
+      expectedCtc: '₹10.5 LPA', 
+      experience: '6 Years', 
+      joiningPeriod: '15 Days', 
+      specialty: 'High-End Interiors, MEP Fitouts & Turnkey Specs', 
+      dailyRate: 3200, 
+      rating: 4.9, 
+      location: 'Thane West',
+      phone: '+91 98202 23456'
+    },
+    { 
+      id: 'cpa-e3', 
+      name: 'Er. Vikram Kulkarni', 
+      designation: 'Senior Quantity Surveyor & Billing Engineer', 
+      currentCtc: '₹12.0 LPA', 
+      expectedCtc: '₹15.5 LPA', 
+      experience: '10 Years', 
+      joiningPeriod: '30 Days', 
+      specialty: 'Client RA Bills, Subcontractor Measurement Book & BOQ', 
+      dailyRate: 4000, 
+      rating: 4.9, 
+      location: 'Navi Mumbai',
+      phone: '+91 98203 34567'
+    },
+    { 
+      id: 'cpa-e4', 
+      name: 'Er. Rohan Joshi', 
+      designation: 'Assistant Civil Site Engineer', 
+      currentCtc: '₹6.2 LPA', 
+      expectedCtc: '₹8.5 LPA', 
+      experience: '4 Years', 
+      joiningPeriod: 'Immediate', 
+      specialty: 'Bar Bending Schedules (BBS), Site Log & Concreting', 
+      dailyRate: 2800, 
+      rating: 4.7, 
+      location: 'Kalyan East',
+      phone: '+91 98204 45678'
+    },
+    { 
+      id: 'cpa-e5', 
+      name: 'Er. Neha Deshmukh', 
+      designation: 'MEP Coordination & Fire-Fighting Engineer', 
+      currentCtc: '₹13.5 LPA', 
+      expectedCtc: '₹17.0 LPA', 
+      experience: '9 Years', 
+      joiningPeriod: '15 Days', 
+      specialty: 'HVAC Ducting, Plumbing Layouts, Electrical Schematics', 
+      dailyRate: 4200, 
+      rating: 4.8, 
+      location: 'Andheri East',
+      phone: '+91 98205 56789'
+    },
+    { 
+      id: 'cpa-e6', 
+      name: 'Er. Amit Sangle', 
+      designation: 'Civil QA/QC Finishing Engineer', 
+      currentCtc: '₹7.8 LPA', 
+      expectedCtc: '₹10.2 LPA', 
+      experience: '5 Years', 
+      joiningPeriod: 'Immediate', 
+      specialty: 'Tolerance Inspection, Tile fixing & Plaster Verification', 
+      dailyRate: 3000, 
+      rating: 4.8, 
+      location: 'Borivali West',
+      phone: '+91 98206 67890'
+    }
+  ],
   labours: [
     { id: 'pa1', name: 'Sharma Timber Crafts', specialty: 'Carpenter Team', experience: '8 Years', dailyRate: 850, rating: 4.9 },
     { id: 'pa2', name: 'Rathod Steel Fitters', specialty: 'Fitter Crew', experience: '6 Years', dailyRate: 750, rating: 4.8 },
@@ -191,9 +410,90 @@ const CONSTRUCTION_PART_A_DATA = {
 
 const CONSTRUCTION_DATA = {
   engineers: [
-    { id: 'ce1', name: 'Er. Manoj Kumar', specialty: 'Chief Structural Engineer & RCC Specialist', experience: '15 Years', dailyRate: 5000, rating: 4.9 },
-    { id: 'ce2', name: 'Er. Sneha Sharma', specialty: 'Geotechnical & Soil Testing Consultant', experience: '12 Years', dailyRate: 4500, rating: 4.8 },
-    { id: 'ce3', name: 'Er. Amit Verma', specialty: 'Project Management & Surveying Specialist', experience: '14 Years', dailyRate: 6000, rating: 5.0 }
+    { 
+      id: 'ce1', 
+      name: 'Er. Manoj Kumar', 
+      designation: 'Chief Structural Engineer & RCC Specialist', 
+      currentCtc: '₹22.0 LPA', 
+      expectedCtc: '₹28.0 LPA', 
+      experience: '15 Years', 
+      joiningPeriod: '30 Days', 
+      specialty: 'High-Rise RCC, Shear Walls & Mivan Shuttering Design', 
+      dailyRate: 5000, 
+      rating: 4.9, 
+      location: 'Worli, Mumbai',
+      phone: '+91 98301 11223'
+    },
+    { 
+      id: 'ce2', 
+      name: 'Er. Sneha Sharma', 
+      designation: 'Senior Geotechnical & Foundation Consultant', 
+      currentCtc: '₹16.5 LPA', 
+      expectedCtc: '₹21.0 LPA', 
+      experience: '12 Years', 
+      joiningPeriod: '15 Days', 
+      specialty: 'Deep Piling, Shoring, Anchoring & Soil Bearing Capacity', 
+      dailyRate: 4500, 
+      rating: 4.8, 
+      location: 'BKC, Mumbai',
+      phone: '+91 98302 22334'
+    },
+    { 
+      id: 'ce3', 
+      name: 'Er. Amit Verma', 
+      designation: 'Principal Project Management & Surveying Specialist', 
+      currentCtc: '₹24.0 LPA', 
+      expectedCtc: '₹30.0 LPA', 
+      experience: '14 Years', 
+      joiningPeriod: '1 Month', 
+      specialty: 'Total Station, DGPS Survey, Primavera & Master Scheduling', 
+      dailyRate: 6000, 
+      rating: 5.0, 
+      location: 'Powai, Mumbai',
+      phone: '+91 98303 33445'
+    },
+    { 
+      id: 'ce4', 
+      name: 'Er. Rajesh Gokhale', 
+      designation: 'Heavy Equipment & Machinery Fleet Incharge', 
+      currentCtc: '₹14.0 LPA', 
+      expectedCtc: '₹18.0 LPA', 
+      experience: '11 Years', 
+      joiningPeriod: 'Immediate', 
+      specialty: 'Tower Cranes, Batching Plants & Earthmoving Fleet', 
+      dailyRate: 4000, 
+      rating: 4.7, 
+      location: 'Navi Mumbai',
+      phone: '+91 98304 44556'
+    },
+    { 
+      id: 'ce5', 
+      name: 'Er. Ananya Sengupta', 
+      designation: 'Resident Civil Site Safety & OSHA Officer', 
+      currentCtc: '₹10.5 LPA', 
+      expectedCtc: '₹14.0 LPA', 
+      experience: '7 Years', 
+      joiningPeriod: 'Immediate', 
+      specialty: 'OSHA Regulations, Heavy Rigging Protocols & Deep Excavation Safety', 
+      dailyRate: 3500, 
+      rating: 4.9, 
+      location: 'Kalyan West',
+      phone: '+91 98305 55667'
+    },
+    { 
+      id: 'ce6', 
+      name: 'Er. Tariq Mansoor', 
+      designation: 'Ready-Mix Concrete (RMC) Quality Technologist', 
+      currentCtc: '₹13.0 LPA', 
+      expectedCtc: '₹16.5 LPA', 
+      experience: '9 Years', 
+      joiningPeriod: '15 Days', 
+      specialty: 'High-Grade Mix Designs (M40-M70), Core Compression & Slump QC', 
+      dailyRate: 4200, 
+      rating: 4.8, 
+      location: 'Panvel, Navi Mumbai',
+      phone: '+91 98306 66778'
+    }
   ],
   labours: [
     { id: 'pb1', name: 'Mahabali Diggers Ltd', specialty: 'Excavation Crews', experience: '10 Years', dailyRate: 1800, rating: 4.9 },
@@ -274,9 +574,9 @@ export const ConstructionServicesPortal: React.FC<ConstructionServicesPortalProp
   const [appliedSearchQuery, setAppliedSearchQuery] = useState('');
 
   // Sub-tabs
-  const [interiorSubTab, setInteriorSubTab] = useState<'engineers' | 'labours' | 'vendors' | 'materials' | 'machines'>('engineers');
+  const [interiorSubTab, setInteriorSubTab] = useState<'engineers' | 'labours' | 'vendors' | 'materials' | 'machines' | 'vehicles'>('engineers');
   const [constructionSubTab, setConstructionSubTab] = useState<'engineers' | 'labours' | 'vendors' | 'materials' | 'machines' | 'vehicles'>('engineers');
-  const [societySubTab, setSocietySubTab] = useState<'engineers' | 'labours' | 'vendors' | 'materials' | 'machines'>('engineers');
+  const [societySubTab, setSocietySubTab] = useState<'engineers' | 'labours' | 'vendors' | 'materials' | 'machines' | 'vehicles'>('engineers');
 
   // New vs Rented selection modes
   const [interiorMaterialMode, setInteriorMaterialMode] = useState<'new' | 'rented'>('new');
@@ -296,9 +596,15 @@ export const ConstructionServicesPortal: React.FC<ConstructionServicesPortalProp
   const filteredInteriorEngineers = useMemo(() => {
     if (!appliedSearchQuery) return INTERIOR_DATA.engineers;
     const q = appliedSearchQuery.toLowerCase();
-    return INTERIOR_DATA.engineers.filter(eng => 
+    return INTERIOR_DATA.engineers.filter((eng: any) => 
       eng.name.toLowerCase().includes(q) || 
-      eng.specialty.toLowerCase().includes(q)
+      (eng.designation && eng.designation.toLowerCase().includes(q)) ||
+      (eng.specialty && eng.specialty.toLowerCase().includes(q)) ||
+      (eng.experience && eng.experience.toLowerCase().includes(q)) ||
+      (eng.joiningPeriod && eng.joiningPeriod.toLowerCase().includes(q)) ||
+      (eng.currentCtc && eng.currentCtc.toLowerCase().includes(q)) ||
+      (eng.expectedCtc && eng.expectedCtc.toLowerCase().includes(q)) ||
+      (eng.location && eng.location.toLowerCase().includes(q))
     );
   }, [appliedSearchQuery]);
 
@@ -341,14 +647,35 @@ export const ConstructionServicesPortal: React.FC<ConstructionServicesPortalProp
     );
   }, [interiorMachineMode, appliedSearchQuery]);
 
-  const filteredConstructionEngineers = useMemo(() => {
-    if (!appliedSearchQuery) return CONSTRUCTION_DATA.engineers;
+  const filteredInteriorVehicles = useMemo(() => {
+    if (!appliedSearchQuery) return INTERIOR_DATA.vehicles;
     const q = appliedSearchQuery.toLowerCase();
-    return CONSTRUCTION_DATA.engineers.filter(eng => 
-      eng.name.toLowerCase().includes(q) || 
-      eng.specialty.toLowerCase().includes(q)
+    return INTERIOR_DATA.vehicles.filter(v => 
+      v.name.toLowerCase().includes(q) || 
+      v.unit.toLowerCase().includes(q) ||
+      v.availability.toLowerCase().includes(q) ||
+      (v.capacity && v.capacity.toLowerCase().includes(q)) ||
+      (v.location && v.location.toLowerCase().includes(q))
     );
   }, [appliedSearchQuery]);
+
+  const filteredConstructionEngineers = useMemo(() => {
+    const list = constructionPart === 'part_a' 
+      ? CONSTRUCTION_PART_A_DATA.engineers 
+      : CONSTRUCTION_DATA.engineers;
+    if (!appliedSearchQuery) return list;
+    const q = appliedSearchQuery.toLowerCase();
+    return list.filter((eng: any) => 
+      eng.name.toLowerCase().includes(q) || 
+      (eng.designation && eng.designation.toLowerCase().includes(q)) ||
+      (eng.specialty && eng.specialty.toLowerCase().includes(q)) ||
+      (eng.experience && eng.experience.toLowerCase().includes(q)) ||
+      (eng.joiningPeriod && eng.joiningPeriod.toLowerCase().includes(q)) ||
+      (eng.currentCtc && eng.currentCtc.toLowerCase().includes(q)) ||
+      (eng.expectedCtc && eng.expectedCtc.toLowerCase().includes(q)) ||
+      (eng.location && eng.location.toLowerCase().includes(q))
+    );
+  }, [constructionPart, appliedSearchQuery]);
 
   const filteredConstructionLabours = useMemo(() => {
     const list = constructionPart === 'part_a' ? CONSTRUCTION_PART_A_DATA.labours : CONSTRUCTION_DATA.labours;
@@ -403,9 +730,15 @@ export const ConstructionServicesPortal: React.FC<ConstructionServicesPortalProp
   const filteredSocietyEngineers = useMemo(() => {
     if (!appliedSearchQuery) return SOCIETY_DATA.engineers;
     const q = appliedSearchQuery.toLowerCase();
-    return SOCIETY_DATA.engineers.filter(eng => 
+    return SOCIETY_DATA.engineers.filter((eng: any) => 
       eng.name.toLowerCase().includes(q) || 
-      eng.specialty.toLowerCase().includes(q)
+      (eng.designation && eng.designation.toLowerCase().includes(q)) ||
+      (eng.specialty && eng.specialty.toLowerCase().includes(q)) ||
+      (eng.experience && eng.experience.toLowerCase().includes(q)) ||
+      (eng.joiningPeriod && eng.joiningPeriod.toLowerCase().includes(q)) ||
+      (eng.currentCtc && eng.currentCtc.toLowerCase().includes(q)) ||
+      (eng.expectedCtc && eng.expectedCtc.toLowerCase().includes(q)) ||
+      (eng.location && eng.location.toLowerCase().includes(q))
     );
   }, [appliedSearchQuery]);
 
@@ -447,6 +780,18 @@ export const ConstructionServicesPortal: React.FC<ConstructionServicesPortalProp
       m.unit.toLowerCase().includes(q)
     );
   }, [societyMachineMode, appliedSearchQuery]);
+
+  const filteredSocietyVehicles = useMemo(() => {
+    if (!appliedSearchQuery) return SOCIETY_DATA.vehicles;
+    const q = appliedSearchQuery.toLowerCase();
+    return SOCIETY_DATA.vehicles.filter(v => 
+      v.name.toLowerCase().includes(q) || 
+      v.unit.toLowerCase().includes(q) ||
+      v.availability.toLowerCase().includes(q) ||
+      (v.capacity && v.capacity.toLowerCase().includes(q)) ||
+      (v.location && v.location.toLowerCase().includes(q))
+    );
+  }, [appliedSearchQuery]);
 
   // Instant Labour form inputs
   const [instantLaborType, setInstantLaborType] = useState('Carpenter Team (Part A)');
@@ -787,6 +1132,7 @@ export const ConstructionServicesPortal: React.FC<ConstructionServicesPortalProp
                 filteredInteriorVendors={filteredInteriorVendors}
                 filteredInteriorMaterials={filteredInteriorMaterials}
                 filteredInteriorMachines={filteredInteriorMachines}
+                filteredInteriorVehicles={filteredInteriorVehicles}
                 showFeedback={showFeedback}
                 searchQuery={searchQuery}
                 setSearchQuery={setSearchQuery}
@@ -812,7 +1158,7 @@ export const ConstructionServicesPortal: React.FC<ConstructionServicesPortalProp
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-sm sm:text-base font-black tracking-wide text-white">
+                  <span className="text-sm sm:base font-black tracking-wide text-white">
                     3) Society Services
                   </span>
                   {activeSegment === 'society' ? (
@@ -856,6 +1202,7 @@ export const ConstructionServicesPortal: React.FC<ConstructionServicesPortalProp
                 filteredSocietyVendors={filteredSocietyVendors}
                 filteredSocietyMaterials={filteredSocietyMaterials}
                 filteredSocietyMachines={filteredSocietyMachines}
+                filteredSocietyVehicles={filteredSocietyVehicles}
                 showFeedback={showFeedback}
                 searchQuery={searchQuery}
                 setSearchQuery={setSearchQuery}

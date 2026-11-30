@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Building, 
   HardHat, 
@@ -7,10 +7,20 @@ import {
   Package, 
   Wrench, 
   Truck, 
-  Phone 
+  Phone,
+  X,
+  Search,
+  CheckCircle2,
+  Calendar,
+  Clock,
+  Sparkles,
+  ArrowRight,
+  ShieldCheck,
+  Star,
+  MapPin,
+  ExternalLink
 } from 'lucide-react';
 import { UserRole } from '../../types';
-import { PortalSearchBar } from './PortalSearchBar';
 
 interface ConstructionSectionProps {
   currentRole: UserRole;
@@ -57,61 +67,141 @@ export const ConstructionSection: React.FC<ConstructionSectionProps> = ({
   appliedSearchQuery,
   setAppliedSearchQuery
 }) => {
-  const getSubTabLabel = () => {
-    switch (constructionSubTab) {
-      case 'engineers': return 'Engineers';
-      case 'labours': return 'Labours';
-      case 'vendors': return 'Vendors';
-      case 'materials': return 'Materials';
-      case 'machines': return 'Machines';
-      case 'vehicles': return 'Vehicles';
-      default: return 'All';
-    }
+  // Modal overlay state: opens full-screen overlay for the clicked service
+  const [activeModalTab, setActiveModalTab] = useState<'engineers' | 'labours' | 'vendors' | 'materials' | 'machines' | 'vehicles' | null>(null);
+
+  // Close modal on Escape key press
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveModalTab(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const openServiceModal = (tabId: 'engineers' | 'labours' | 'vendors' | 'materials' | 'machines' | 'vehicles') => {
+    setConstructionSubTab(tabId);
+    setActiveModalTab(tabId);
   };
 
-  return (
-    <div className="space-y-6 pt-1">
-      {/* Search Bar for Construction Services */}
-      <PortalSearchBar 
-        segmentTitle="Construction"
-        subTabLabel={getSubTabLabel()}
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        appliedSearchQuery={appliedSearchQuery}
-        setAppliedSearchQuery={setAppliedSearchQuery}
-      />
+  const closeServiceModal = () => {
+    setActiveModalTab(null);
+    setSearchQuery('');
+    setAppliedSearchQuery('');
+  };
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <Building size={18} className="text-orange-600" />
+  const CATEGORY_CARDS = [
+    { 
+      id: 'engineers' as const, 
+      roman: 'I)',
+      title: 'ENGINEER / STAFF', 
+      desc: 'Civil, Structural, Site QA/QC, Billing & BBS Engineers',
+      count: `${filteredConstructionEngineers.length} Available`,
+      icon: HardHat, 
+      accentColor: 'from-orange-500 to-amber-600',
+      badgeBg: 'bg-orange-50 text-orange-700 border-orange-200',
+      iconBg: 'bg-orange-100 text-orange-600'
+    },
+    { 
+      id: 'labours' as const, 
+      roman: 'II)',
+      title: 'LABOURS', 
+      desc: 'Masons, Carpenters, Fitters, Bar Benders, Plumbers & Crews',
+      count: `${filteredConstructionLabours.length} Verified Crews`,
+      icon: Users, 
+      accentColor: 'from-teal-500 to-emerald-600',
+      badgeBg: 'bg-teal-50 text-teal-700 border-teal-200',
+      iconBg: 'bg-teal-100 text-teal-600'
+    },
+    { 
+      id: 'vendors' as const, 
+      roman: 'III)',
+      title: 'VENDORS', 
+      desc: 'Turnkey Civil, High-Rise RCC & Foundation Contracting Firms',
+      count: `${filteredConstructionVendors.length} Contractors`,
+      icon: Briefcase, 
+      accentColor: 'from-sky-500 to-blue-600',
+      badgeBg: 'bg-sky-50 text-sky-700 border-sky-200',
+      iconBg: 'bg-sky-100 text-sky-600'
+    },
+    { 
+      id: 'materials' as const, 
+      roman: 'IV)',
+      title: 'MATERIALS', 
+      desc: 'TMT Fe550D Steel, Cement, Sand, Aggregates & Scaffolding',
+      count: `${filteredConstructionMaterials.length} Items Listed`,
+      icon: Package, 
+      accentColor: 'from-amber-500 to-yellow-600',
+      badgeBg: 'bg-amber-50 text-amber-700 border-amber-200',
+      iconBg: 'bg-amber-100 text-amber-600'
+    },
+    { 
+      id: 'machines' as const, 
+      roman: 'V)',
+      title: 'MACHINES', 
+      desc: 'Batching Plants, Concrete Mixers, Soil Compactors & Hoists',
+      count: `${filteredConstructionMachines.length} Machinery Units`,
+      icon: Wrench, 
+      accentColor: 'from-indigo-500 to-violet-600',
+      badgeBg: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+      iconBg: 'bg-indigo-100 text-indigo-600'
+    },
+    { 
+      id: 'vehicles' as const, 
+      roman: 'VI)',
+      title: 'VEHICLES', 
+      desc: 'JCB Backhoe Loaders, Transit Mixers, Hydra Cranes & Dumpers',
+      count: `${filteredConstructionVehicles.length} Standby Units`,
+      icon: Truck, 
+      accentColor: 'from-rose-500 to-red-600',
+      badgeBg: 'bg-rose-50 text-rose-700 border-rose-200',
+      iconBg: 'bg-rose-100 text-rose-600'
+    },
+  ];
+
+  return (
+    <div className="space-y-6">
+      {/* Catalog Header & Part A / Part B Switcher */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-slate-900 via-neutral-900 to-slate-900 p-4 sm:p-5 rounded-2xl text-white shadow-sm border border-neutral-800">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 bg-orange-600 rounded-xl text-white shrink-0 shadow-sm">
+            <Building size={22} />
+          </div>
           <div>
-            <h3 className="text-md font-bold text-gray-800">
-              Construction Services Catalog & Dispatch
-            </h3>
-            <p className="text-[11px] text-gray-500">
-              Select between Part A (Civil, MEP, Finishing) or Part B (Heavy Site & Foundations)
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-base sm:text-lg font-black tracking-tight text-white">
+                Construction Services Catalog
+              </h3>
+              <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30">
+                Single Click Modal View
+              </span>
+            </div>
+            <p className="text-xs text-neutral-300 mt-0.5">
+              Click any category below to open its dedicated full-screen marketplace modal (Part A & Part B).
             </p>
           </div>
         </div>
-        
-        {/* Inline Toggle for Part A & Part B */}
-        <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200">
+
+        {/* Part A & Part B Switcher */}
+        <div className="flex bg-neutral-800/90 p-1.5 rounded-xl border border-neutral-700 shrink-0 self-start sm:self-auto">
           <button
             onClick={() => setConstructionPart('part_a')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer ${
               constructionPart === 'part_a'
-                ? 'bg-orange-600 text-white shadow-sm'
-                : 'text-gray-650 hover:text-gray-850'
+                ? 'bg-orange-600 text-white shadow-md'
+                : 'text-neutral-400 hover:text-white'
             }`}
           >
             <span>🏗️</span> Part A (Civil & Finishing)
           </button>
           <button
             onClick={() => setConstructionPart('part_b')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer ${
               constructionPart === 'part_b'
-                ? 'bg-orange-600 text-white shadow-sm'
-                : 'text-gray-650 hover:text-gray-850'
+                ? 'bg-orange-600 text-white shadow-md'
+                : 'text-neutral-400 hover:text-white'
             }`}
           >
             <span>🚜</span> Part B (Heavy Site & Infra)
@@ -119,344 +209,610 @@ export const ConstructionSection: React.FC<ConstructionSectionProps> = ({
         </div>
       </div>
 
-      {/* Sub-types Nav Bar for Construction */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-        {[
-          { id: 'engineers', label: 'i) engineer/ staff', icon: HardHat, color: 'text-orange-600 bg-orange-50' },
-          { id: 'labours', label: 'ii) Labours', icon: Users, color: 'text-teal-600 bg-teal-50' },
-          { id: 'vendors', label: 'iii) Vendors', icon: Briefcase, color: 'text-sky-600 bg-sky-50' },
-          { id: 'materials', label: 'iv) Materials', icon: Package, color: 'text-yellow-600 bg-yellow-50' },
-          { id: 'machines', label: 'v) Machines', icon: Wrench, color: 'text-indigo-600 bg-indigo-50' },
-          { id: 'vehicles', label: 'vi) Vehicles', icon: Truck, color: 'text-rose-600 bg-rose-50' },
-        ].map(tab => {
-          const Icon = tab.icon;
+      {/* The 6 Category Cards Grid - Each opens the Modal Overlay directly. NO inline list below! */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {CATEGORY_CARDS.map(card => {
+          const Icon = card.icon;
           return (
             <button
-              key={tab.id}
-              onClick={() => setConstructionSubTab(tab.id as any)}
-              className={`flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all ${
-                constructionSubTab === tab.id 
-                  ? 'border-orange-500 ring-2 ring-orange-500/20 bg-orange-50/50 font-extrabold text-orange-900' 
-                  : 'border-gray-200 hover:border-gray-350 bg-white text-gray-500'
-              }`}
+              key={card.id}
+              onClick={() => openServiceModal(card.id)}
+              className="group bg-white hover:bg-orange-50/20 border border-gray-200 hover:border-orange-400 rounded-2xl p-5 text-left transition-all duration-200 shadow-xs hover:shadow-lg flex flex-col justify-between relative overflow-hidden cursor-pointer"
             >
-              <span className={`p-1.5 rounded-lg ${tab.color}`}>
-                <Icon size={14} />
-              </span>
-              <span className="text-xs uppercase font-bold tracking-wider">{tab.label}</span>
+              <div className="w-full">
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className={`p-2.5 rounded-xl ${card.iconBg} group-hover:scale-110 transition-transform`}>
+                      <Icon size={20} />
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest block">
+                        {card.roman}
+                      </span>
+                      <h4 className="text-sm font-black text-gray-900 group-hover:text-orange-600 transition-colors">
+                        {card.title}
+                      </h4>
+                    </div>
+                  </div>
+                  <span className={`text-[11px] font-black px-2.5 py-1 rounded-full border ${card.badgeBg}`}>
+                    {card.count}
+                  </span>
+                </div>
+                <p className="text-xs text-gray-500 leading-relaxed line-clamp-2">
+                  {card.desc}
+                </p>
+              </div>
+
+              <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs font-black text-orange-600 group-hover:text-orange-700">
+                <span className="flex items-center gap-1">Open Full Catalog</span>
+                <div className="w-7 h-7 rounded-lg bg-orange-50 group-hover:bg-orange-600 group-hover:text-white flex items-center justify-center transition-colors">
+                  <ArrowRight size={14} />
+                </div>
+              </div>
             </button>
           );
         })}
       </div>
 
-      {/* Interactive display area based on construction sub tab selection */}
-      <div className="bg-gray-50/60 p-5 rounded-2xl border border-gray-150">
-        {constructionSubTab === 'engineers' && (
-          <div className="space-y-4">
-            <div className="flex justify-between items-center pb-2">
-              <h4 className="text-xs font-bold uppercase text-gray-400 tracking-widest">Available Civil, Structural & Site Engineers</h4>
-              <span className="text-xs font-extrabold text-amber-600 bg-white px-2 py-1 rounded-lg border">Day Rate / Consulting Reference</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredConstructionEngineers.length > 0 ? (
-                filteredConstructionEngineers.map(eng => (
-                  <div key={eng.id} className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex flex-col justify-between hover:shadow transition-shadow">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <p className="font-bold text-gray-800 text-sm">{eng.name}</p>
-                        <p className="text-[11px] font-semibold text-amber-700 bg-amber-55 px-1.5 py-0.5 rounded mt-1 inline-block">{eng.specialty}</p>
-                        <div className="text-[11px] text-gray-400 mt-2">Exp: {eng.experience} | Rating: ⭐ {eng.rating}</div>
-                      </div>
-                      <span className="text-md font-black text-gray-900 font-mono">₹{eng.dailyRate}/day</span>
-                    </div>
-                    <div className="mt-4 pt-3 border-t border-gray-100 flex gap-2">
-                      <button 
-                        onClick={() => showFeedback(`Successfully booked engineering consultation with ${eng.name}!`, 'success')}
-                        className="flex-1 text-[11px] font-black text-center py-2 text-white bg-gray-900 hover:bg-black rounded-lg transition-colors"
-                      >
-                        Book Engineer
-                      </button>
-                      <a href="tel:+919876543210" className="p-2 border border-gray-200 hover:bg-gray-100 rounded-lg text-gray-500">
-                        <Phone size={13} />
-                      </a>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="col-span-full py-8 text-center text-gray-400 text-xs font-bold bg-white rounded-xl border border-dashed">
-                  No matching construction engineers found. Try clearing your search.
+      {/* FULL-SCREEN / HIGH Z-INDEX MODAL OVERLAY */}
+      {activeModalTab !== null && (
+        <div 
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeServiceModal();
+          }}
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 md:p-6 overflow-hidden animate-in fade-in duration-200"
+        >
+          <div className="bg-slate-50 w-full max-w-6xl rounded-3xl shadow-2xl border border-gray-200 flex flex-col max-h-[92vh] overflow-hidden animate-in zoom-in-95 duration-150">
+            
+            {/* Modal Top Header Bar */}
+            <div className="px-5 py-4 bg-gradient-to-r from-slate-950 via-neutral-900 to-orange-950 text-white flex items-center justify-between sticky top-0 z-20 shadow-md">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="p-2.5 bg-orange-600 rounded-xl text-white shrink-0 shadow-sm">
+                  {activeModalTab === 'engineers' && <HardHat size={22} />}
+                  {activeModalTab === 'labours' && <Users size={22} />}
+                  {activeModalTab === 'vendors' && <Briefcase size={22} />}
+                  {activeModalTab === 'materials' && <Package size={22} />}
+                  {activeModalTab === 'machines' && <Wrench size={22} />}
+                  {activeModalTab === 'vehicles' && <Truck size={22} />}
                 </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {constructionSubTab === 'labours' && (
-          <div className="space-y-4">
-            <div className="flex justify-between items-center pb-2">
-              <h4 className="text-xs font-bold uppercase text-gray-400 tracking-widest">
-                Available {constructionPart === 'part_a' ? 'Construction Services (Part A) Artisans & Labours' : 'Construction Services (Part B) Crews'}
-              </h4>
-              <span className="text-xs text-gray-400">Standard Daily shifts (08:30 AM - 05:30 PM)</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredConstructionLabours.length > 0 ? (
-                filteredConstructionLabours.map(lab => (
-                  <div key={lab.id} className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex flex-col justify-between hover:shadow">
-                    <div>
-                      <p className="font-extrabold text-gray-800 text-sm">{lab.name}</p>
-                      <p className="text-[10px] font-bold text-orange-700 bg-orange-50 px-2 py-0.5 rounded-full mt-1.5 inline-block">{lab.specialty}</p>
-                      <div className="text-[11px] text-gray-455 mt-3 space-y-0.5">
-                        <p>Experience: {lab.experience}</p>
-                        <p>Rating: ⭐ {lab.rating}</p>
-                      </div>
-                    </div>
-                    <div className="mt-4 pt-3 border-t border-gray-100 flex flex-col gap-2">
-                      <div className="flex justify-between items-center">
-                        <span className="text-[10px] font-bold text-gray-400 uppercase">Wage shift:</span>
-                        <span className="text-sm font-black text-gray-900">₹{lab.dailyRate}/day</span>
-                      </div>
-                      <button 
-                        onClick={() => showFeedback(`Direct reservation inquiry sent to helper supervisor for ${lab.name}`, 'success')}
-                        className="w-full text-xs font-black py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors text-center"
-                      >
-                        Book Crew
-                      </button>
-                    </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="text-sm sm:text-base md:text-lg font-black tracking-tight text-white uppercase truncate">
+                      {activeModalTab === 'engineers' && 'AVAILABLE CIVIL, STRUCTURAL & SITE ENGINEERS'}
+                      {activeModalTab === 'labours' && `AVAILABLE ARTISANS & CREWS (${constructionPart === 'part_a' ? 'PART A: CIVIL & FINISHING' : 'PART B: HEAVY & INFRA'})`}
+                      {activeModalTab === 'vendors' && 'CLASS-A STRUCTURAL & FOUNDATION CONTRACTORS'}
+                      {activeModalTab === 'materials' && 'HEAVY CONSTRUCTION MATERIALS & CENTERING'}
+                      {activeModalTab === 'machines' && 'HEAVY EQUIPMENT & MACHINERY CATALOG'}
+                      {activeModalTab === 'vehicles' && 'CONSTRUCTION LOGISTICS & HEAVY VEHICLES'}
+                    </h2>
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-600 text-white shadow-sm shrink-0">
+                      {activeModalTab === 'engineers' && `${filteredConstructionEngineers.length} Engineers Available`}
+                      {activeModalTab === 'labours' && `${filteredConstructionLabours.length} Verified Crews`}
+                      {activeModalTab === 'vendors' && `${filteredConstructionVendors.length} Registered Firms`}
+                      {activeModalTab === 'materials' && `${filteredConstructionMaterials.length} Items Listed`}
+                      {activeModalTab === 'machines' && `${filteredConstructionMachines.length} Units Available`}
+                      {activeModalTab === 'vehicles' && `${filteredConstructionVehicles.length} Standby Units`}
+                    </span>
                   </div>
-                ))
-              ) : (
-                <div className="col-span-full py-8 text-center text-gray-400 text-xs font-bold bg-white rounded-xl border border-dashed">
-                  No matching construction crews found. Try clearing your search.
+                  <p className="text-[11px] text-neutral-300 truncate">
+                    {activeModalTab === 'engineers' && 'Verified profiles with current CTC, expected CTC, designation, experience & joining period.'}
+                    {activeModalTab === 'labours' && 'Daily shift deployable artisans & bar benders with transparent wages.'}
+                    {activeModalTab === 'vendors' && 'RERA registered turnkey contractors and structural engineers.'}
+                    {activeModalTab === 'materials' && 'Direct wholesale manufacturer rates and scaffolding rentals.'}
+                    {activeModalTab === 'machines' && 'Heavy earthmoving & concrete machineries with trained operators.'}
+                    {activeModalTab === 'vehicles' && 'Instant logistics dispatch for JCBs, transit mixers & cranes.'}
+                  </p>
                 </div>
-              )}
-            </div>
-          </div>
-        )}
+              </div>
 
-        {constructionSubTab === 'vendors' && (
-          <div className="space-y-4">
-            <div className="flex justify-between items-center pb-2">
-              <h4 className="text-xs font-bold uppercase text-gray-400 tracking-widest">Class-A Structural & Foundation Contractors</h4>
-              <span className="text-xs text-gray-400">Commercial & Residential builders</span>
+              {/* Close Button */}
+              <button
+                onClick={closeServiceModal}
+                className="p-2 bg-white/10 hover:bg-white/20 text-white rounded-xl transition-all active:scale-95 cursor-pointer shrink-0 ml-3"
+                title="Close Modal"
+              >
+                <X size={22} />
+              </button>
             </div>
-            <div className="space-y-3">
-              {filteredConstructionVendors.length > 0 ? (
-                filteredConstructionVendors.map(v => (
-                  <div key={v.id} className="bg-white p-4 rounded-xl border border-gray-200 hover:border-gray-300 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                      <h5 className="font-black text-gray-800 text-sm flex items-center gap-2">
-                        {v.name}
-                        <span className="text-[10px] bg-indigo-50 text-indigo-750 font-bold px-1.5 py-0.5 rounded">RERA Registered</span>
-                      </h5>
-                      <p className="text-xs text-gray-500 mt-1">Specialists in: {v.specialist}</p>
-                      <p className="text-[11px] text-gray-400 mt-1">Location: {v.location} | Completed Infrastructure projects: {v.completed}</p>
-                    </div>
-                    <button 
-                      onClick={() => showFeedback(`Request for tenders sent to ${v.name}. They will response with estimation rates.`, 'success')}
-                      className="py-2.5 px-4 bg-orange-600 text-white font-black text-xs rounded-lg hover:bg-orange-700 transition-colors whitespace-nowrap self-start sm:self-auto"
-                    >
-                      Request Structural Bid
-                    </button>
-                  </div>
-                ))
-              ) : (
-                <div className="py-8 text-center text-gray-400 text-xs font-bold bg-white rounded-xl border border-dashed">
-                  No matching construction vendors found. Try clearing your search.
+
+            {/* Modal Controls / Toolbar INSIDE Modal */}
+            <div className="p-4 bg-white border-b border-gray-200 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 shadow-xs">
+              {/* Left Side: Part A / Part B Switcher or Mode Toggle */}
+              <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200">
+                  <button
+                    onClick={() => setConstructionPart('part_a')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-black flex items-center gap-1 transition-all cursor-pointer ${
+                      constructionPart === 'part_a'
+                        ? 'bg-orange-600 text-white shadow-xs'
+                        : 'text-gray-600 hover:text-gray-900'
+                    }`}
+                  >
+                    <span>🏗️</span> Part A (Civil)
+                  </button>
+                  <button
+                    onClick={() => setConstructionPart('part_b')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-black flex items-center gap-1 transition-all cursor-pointer ${
+                      constructionPart === 'part_b'
+                        ? 'bg-orange-600 text-white shadow-xs'
+                        : 'text-gray-600 hover:text-gray-900'
+                    }`}
+                  >
+                    <span>🚜</span> Part B (Heavy Site)
+                  </button>
                 </div>
-              )}
-            </div>
-          </div>
-        )}
 
-        {constructionSubTab === 'materials' && (
-          <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-2 border-b border-gray-150">
-              <div>
-                <h4 className="text-xs font-bold uppercase text-gray-400 tracking-widest">Heavy Material Rates (Mumbai Region)</h4>
-                <span className="text-xs text-gray-400 font-bold text-red-500">Prices fluctuate daily based on global market indices</span>
-              </div>
-              {/* Mode switcher */}
-              <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200">
-                <button
-                  onClick={() => setConstructionMaterialMode('new')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
-                    constructionMaterialMode === 'new'
-                      ? 'bg-orange-600 text-white shadow'
-                      : 'text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  <span>🛒</span> Buy New
-                </button>
-                <button
-                  onClick={() => setConstructionMaterialMode('rented')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
-                    constructionMaterialMode === 'rented'
-                      ? 'bg-orange-600 text-white shadow'
-                      : 'text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  <span>🔑</span> Rented Centering / Scaffolding
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-              {filteredConstructionMaterials.length > 0 ? (
-                filteredConstructionMaterials.map(m => (
-                  <div key={m.id} className="bg-white p-4 rounded-xl border border-gray-200 flex flex-col justify-between hover:border-orange-400 transition-all">
-                    <div>
-                      <span className="text-[9px] font-black text-orange-600 uppercase tracking-widest block mb-1">
-                        {constructionMaterialMode === 'new' ? '💎 Direct From Yard' : '📐 Retained Hire'}
-                      </span>
-                      <h5 className="font-bold text-gray-800 text-xs tracking-tight h-8 line-clamp-2">{m.name}</h5>
-                      <div className="flex justify-between items-center mt-3 text-[10px] text-gray-400">
-                        <span>Billing unit: {m.unit}</span>
-                        <span className="text-green-600 font-bold">{m.stock}</span>
-                      </div>
-                    </div>
-                    <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
-                      <div>
-                        <p className="font-mono text-xs font-extrabold text-gray-850">₹{m.price.toLocaleString()}</p>
-                        <span className="text-[9px] text-gray-455 block -mt-1">per {m.unit}</span>
-                      </div>
-                      <button 
-                        onClick={() => showFeedback(
-                          currentRole === UserRole.CLIENT
-                            ? `Inquiry for bulk purchase/rent of ${m.name} submitted successfully!`
-                            : `Assigned listing rates updated for ${m.name}!`, 
-                          'success'
-                        )}
-                        className="text-[10px] bg-orange-600 hover:bg-orange-700 text-white font-extrabold px-3 py-2 rounded-lg transition-colors"
-                      >
-                        {currentRole === UserRole.CLIENT 
-                          ? (constructionMaterialMode === 'new' ? 'Order Materials' : 'Hire scaffolding')
-                          : 'Update Bidding Yard'
-                        }
-                      </button>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="col-span-full py-8 text-center text-gray-400 text-xs font-bold bg-white rounded-xl border border-dashed">
-                  No matching construction materials found. Try clearing your search.
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {constructionSubTab === 'machines' && (
-          <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-2 border-b border-gray-150">
-              <div>
-                <h4 className="text-xs font-bold uppercase text-gray-400 tracking-widest">Heavy Equipment & Machineries</h4>
-                <span className="text-xs text-indigo-600 font-semibold">Trained operator dispatch options are pre-selected</span>
-              </div>
-              {/* Mode switcher */}
-              <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200">
-                <button
-                  onClick={() => setConstructionMachineMode('new')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
-                    constructionMachineMode === 'new'
-                      ? 'bg-red-600 text-white shadow'
-                      : 'text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  <span>🛒</span> Buy New Machineries
-                </button>
-                <button
-                  onClick={() => setConstructionMachineMode('rented')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
-                    constructionMachineMode === 'rented'
-                      ? 'bg-red-600 text-white shadow'
-                      : 'text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  <span>🔑</span> Rented Machineries
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {filteredConstructionMachines.length > 0 ? (
-                filteredConstructionMachines.map(mac => (
-                  <div key={mac.id} className="bg-white p-4 rounded-xl border border-gray-200 hover:shadow-sm flex flex-col justify-between">
-                    <div>
-                      <h5 className="font-bold text-gray-850 text-xs h-9 line-clamp-2">{mac.name}</h5>
-                      <span className={`text-[9px] font-black tracking-wider uppercase px-2 py-0.5 rounded inline-block mt-2 ${
-                        constructionMachineMode === 'new' ? 'text-green-700 bg-green-50' : 'text-rose-600 bg-rose-50'
-                      }`}>
-                        {constructionMachineMode === 'new' ? 'Buy Asset' : 'Heavy Rental'}
-                      </span>
-                      <p className="font-mono text-xs font-black text-gray-700 mt-3">
-                        Price: ₹{mac.price.toLocaleString()} {constructionMachineMode === 'new' ? '' : `/ ${mac.unit}`}
-                      </p>
-                    </div>
-                    <button 
-                      onClick={() => showFeedback(
-                        currentRole === UserRole.CLIENT
-                          ? `Commercial quotation requested for ${mac.name}!`
-                          : `Logistics status updated for ${mac.name}.`,
-                        'success'
-                      )}
-                      className={`w-full mt-4 text-[11px] font-black py-2 text-white rounded-lg transition-colors ${
-                        constructionMachineMode === 'new' ? 'bg-red-600 hover:bg-red-700' : 'bg-gray-900 hover:bg-black'
+                {/* Materials Mode Toggle */}
+                {activeModalTab === 'materials' && (
+                  <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200">
+                    <button
+                      onClick={() => setConstructionMaterialMode('new')}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-black flex items-center gap-1 transition-all cursor-pointer ${
+                        constructionMaterialMode === 'new'
+                          ? 'bg-amber-600 text-white shadow-xs'
+                          : 'text-gray-600 hover:text-gray-900'
                       }`}
                     >
-                      {currentRole === UserRole.CLIENT 
-                        ? (constructionMachineMode === 'new' ? 'Enquire Purchase Price' : 'Book Heavy Rental')
-                        : 'Manage Allocation'
-                      }
+                      <span>🛒</span> Buy New
+                    </button>
+                    <button
+                      onClick={() => setConstructionMaterialMode('rented')}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-black flex items-center gap-1 transition-all cursor-pointer ${
+                        constructionMaterialMode === 'rented'
+                          ? 'bg-amber-600 text-white shadow-xs'
+                          : 'text-gray-600 hover:text-gray-900'
+                      }`}
+                    >
+                      <span>🔑</span> Rented Scaffolding
                     </button>
                   </div>
-                ))
-              ) : (
-                <div className="col-span-full py-8 text-center text-gray-400 text-xs font-bold bg-white rounded-xl border border-dashed">
-                  No matching equipment or machines found. Try clearing your search.
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+                )}
 
-        {constructionSubTab === 'vehicles' && (
-          <div className="space-y-4">
-            <div className="flex justify-between items-center pb-2">
-              <h4 className="text-xs font-bold uppercase text-gray-400 tracking-widest">Construction Logistics & Heavy Vehicles</h4>
-              <span className="text-xs font-bold text-orange-600 bg-white border px-2 py-0.5 rounded-md">Live availability dispatcher</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {filteredConstructionVehicles.length > 0 ? (
-                filteredConstructionVehicles.map(vh => (
-                  <div key={vh.id} className="bg-white p-4 rounded-xl border border-gray-200">
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className="p-1.5 bg-rose-50 text-rose-600 rounded">
-                        <Truck size={14} />
-                      </div>
-                      <span className="text-[9px] uppercase font-black text-gray-400 tracking-widest">{vh.availability}</span>
-                    </div>
-                    <h5 className="font-bold text-gray-800 text-xs h-9 line-clamp-2">{vh.name}</h5>
-                    <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between">
-                      <span className="font-mono text-indigo-700 font-bold text-xs">₹{vh.rate} / {vh.unit}</span>
-                      <button 
-                        onClick={() => showFeedback(`Requested booking details for vehicle: ${vh.name}`, 'success')}
-                        className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-extrabold text-[10px] px-2 py-1.5 rounded-lg"
-                      >
-                        Book Now
-                      </button>
-                    </div>
+                {/* Machines Mode Toggle */}
+                {activeModalTab === 'machines' && (
+                  <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200">
+                    <button
+                      onClick={() => setConstructionMachineMode('new')}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-black flex items-center gap-1 transition-all cursor-pointer ${
+                        constructionMachineMode === 'new'
+                          ? 'bg-indigo-600 text-white shadow-xs'
+                          : 'text-gray-600 hover:text-gray-900'
+                      }`}
+                    >
+                      <span>🛒</span> Buy Asset
+                    </button>
+                    <button
+                      onClick={() => setConstructionMachineMode('rented')}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-black flex items-center gap-1 transition-all cursor-pointer ${
+                        constructionMachineMode === 'rented'
+                          ? 'bg-indigo-600 text-white shadow-xs'
+                          : 'text-gray-600 hover:text-gray-900'
+                      }`}
+                    >
+                      <span>🔑</span> Heavy Rental
+                    </button>
                   </div>
-                ))
-              ) : (
-                <div className="col-span-full py-8 text-center text-gray-400 text-xs font-bold bg-white rounded-xl border border-dashed">
-                  No matching vehicles found. Try clearing your search.
+                )}
+
+                {/* Sub-header badge for Engineers */}
+                {activeModalTab === 'engineers' && (
+                  <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-extrabold text-amber-800 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
+                    <Sparkles size={13} className="text-amber-600" />
+                    Day Rate / Consulting Reference & Full-Time Recruitment
+                  </span>
+                )}
+              </div>
+
+              {/* Search Bar specific to this service inside the modal */}
+              <div className="flex items-center gap-2 flex-1 max-w-md">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={15} />
+                  <input
+                    type="text"
+                    placeholder={
+                      activeModalTab === 'engineers' 
+                        ? 'Search in Engineers (name, designation, CTC, exp)...' 
+                        : `Search in ${activeModalTab}...`
+                    }
+                    value={searchQuery}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setAppliedSearchQuery(e.target.value);
+                    }}
+                    className="w-full pl-9 pr-8 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800"
+                  />
+                  {searchQuery && (
+                    <button 
+                      onClick={() => {
+                        setSearchQuery('');
+                        setAppliedSearchQuery('');
+                      }}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Scrollable List of Candidate Cards - Full Height Scrollable */}
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 custom-scrollbar">
+              
+              {/* 1. ENGINEERS MODAL VIEW */}
+              {activeModalTab === 'engineers' && (
+                <div className="space-y-4">
+                  {filteredConstructionEngineers.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {filteredConstructionEngineers.map((eng: any) => (
+                        <div 
+                          key={eng.id} 
+                          className="bg-white p-5 rounded-2xl shadow-xs hover:shadow-lg border border-gray-200 hover:border-orange-400 transition-all flex flex-col justify-between group"
+                        >
+                          <div>
+                            {/* Card Header: Name, Rating & Location */}
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <h4 className="font-black text-gray-900 text-base group-hover:text-orange-600 transition-colors flex items-center gap-1.5">
+                                  {eng.name}
+                                  <CheckCircle2 size={15} className="text-emerald-500 shrink-0" />
+                                </h4>
+                                {eng.location && (
+                                  <p className="text-[11px] text-gray-400 flex items-center gap-1 mt-0.5">
+                                    <MapPin size={12} className="text-gray-400" />
+                                    {eng.location}
+                                  </p>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-200 shrink-0">
+                                <Star size={12} className="text-amber-500 fill-amber-500" />
+                                <span className="text-xs font-black text-amber-900">{eng.rating}</span>
+                              </div>
+                            </div>
+
+                            {/* DESIGNATION Highlight Block */}
+                            <div className="mt-3 p-2.5 bg-gradient-to-r from-amber-50 to-orange-50/60 border border-amber-200/90 rounded-xl">
+                              <span className="text-[9px] font-black uppercase tracking-wider text-amber-800 block">
+                                DESIGNATION
+                              </span>
+                              <p className="text-xs sm:text-sm font-black text-gray-900 leading-snug">
+                                {eng.designation || eng.specialty}
+                              </p>
+                            </div>
+
+                            {/* Specialty / Core Scope */}
+                            <p className="text-xs text-gray-600 mt-2 font-medium leading-relaxed">
+                              {eng.specialty}
+                            </p>
+
+                            {/* 4-Metric Grid: Current CTC, Expected CTC, Experience, Joining Period */}
+                            <div className="grid grid-cols-2 gap-2 mt-3 p-3 bg-gray-50 rounded-xl border border-gray-150 text-xs">
+                              <div>
+                                <span className="text-[10px] text-gray-400 font-bold uppercase block tracking-wider">
+                                  Current CTC
+                                </span>
+                                <span className="font-mono font-black text-gray-800 text-xs">
+                                  {eng.currentCtc || '₹10.0 LPA'}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="text-[10px] text-emerald-600 font-bold uppercase block tracking-wider">
+                                  Expected CTC
+                                </span>
+                                <span className="font-mono font-black text-emerald-700 text-xs">
+                                  {eng.expectedCtc || '₹14.0 LPA'}
+                                </span>
+                              </div>
+                              <div className="pt-2 border-t border-gray-200/80">
+                                <span className="text-[10px] text-gray-400 font-bold uppercase block tracking-wider">
+                                  Experience
+                                </span>
+                                <span className="font-bold text-gray-900 text-xs">
+                                  {eng.experience}
+                                </span>
+                              </div>
+                              <div className="pt-2 border-t border-gray-200/80">
+                                <span className="text-[10px] text-orange-600 font-bold uppercase block tracking-wider">
+                                  Joining Period
+                                </span>
+                                <span className="font-bold text-orange-700 text-xs">
+                                  {eng.joiningPeriod || 'Immediate'}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Footer with Daily Consulting Rate & Action Buttons */}
+                          <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
+                            <div>
+                              <span className="text-[10px] text-gray-400 uppercase font-bold block">
+                                Day Consulting:
+                              </span>
+                              <span className="text-sm font-black text-gray-900 font-mono">
+                                ₹{eng.dailyRate}/day
+                              </span>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              <button 
+                                onClick={() => showFeedback(`Engineering consultation & recruitment request sent to ${eng.name}!`, 'success')}
+                                className="px-4 py-2 text-xs font-black text-white bg-orange-600 hover:bg-orange-700 rounded-xl transition-all shadow-sm active:scale-95 cursor-pointer"
+                              >
+                                Book Now
+                              </button>
+                              <a 
+                                href={`tel:${eng.phone ? eng.phone.replace(/\s+/g, '') : '+919876543210'}`} 
+                                className="p-2 border border-gray-200 hover:bg-gray-100 rounded-xl text-gray-600 hover:text-orange-600 transition-colors"
+                                title="Call Engineer"
+                              >
+                                <Phone size={14} />
+                              </a>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="py-12 text-center bg-white rounded-2xl border border-dashed border-gray-300 p-6">
+                      <p className="text-sm font-bold text-gray-600">No matching construction engineers found.</p>
+                      <p className="text-xs text-gray-400 mt-1">Try clearing your search query or switching between Part A and Part B.</p>
+                    </div>
+                  )}
                 </div>
               )}
+
+              {/* 2. LABOURS MODAL VIEW */}
+              {activeModalTab === 'labours' && (
+                <div className="space-y-4">
+                  {filteredConstructionLabours.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {filteredConstructionLabours.map((lab: any) => (
+                        <div key={lab.id} className="bg-white p-5 rounded-2xl shadow-xs hover:shadow-md border border-gray-200 flex flex-col justify-between">
+                          <div>
+                            <div className="flex justify-between items-start">
+                              <div>
+                                <h4 className="font-extrabold text-gray-900 text-sm">{lab.name}</h4>
+                                <span className="text-[10px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full mt-1.5 inline-block">
+                                  {lab.specialty}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
+                                <Star size={11} className="text-amber-500 fill-amber-500" />
+                                <span className="text-xs font-bold text-amber-900">{lab.rating}</span>
+                              </div>
+                            </div>
+                            <div className="text-xs text-gray-500 mt-3 space-y-1">
+                              <p>Experience: <strong className="text-gray-800">{lab.experience}</strong></p>
+                              <p className="text-[11px] text-gray-400">Shift Timing: 08:30 AM - 05:30 PM (Daily)</p>
+                            </div>
+                          </div>
+                          <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
+                            <div>
+                              <span className="text-[10px] font-bold text-gray-400 uppercase block">Daily Shift Wage:</span>
+                              <span className="text-base font-black text-gray-900 font-mono">₹{lab.dailyRate}/day</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <button 
+                                onClick={() => showFeedback(`Direct shift reservation inquiry sent for ${lab.name}`, 'success')}
+                                className="px-3.5 py-2 text-xs font-black bg-teal-600 hover:bg-teal-700 text-white rounded-xl transition-all shadow-sm active:scale-95 cursor-pointer"
+                              >
+                                Book Crew
+                              </button>
+                              <a href="tel:+919876543210" className="p-2 border border-gray-200 hover:bg-gray-100 rounded-xl text-gray-600">
+                                <Phone size={14} />
+                              </a>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="py-12 text-center bg-white rounded-2xl border border-dashed border-gray-300 p-6">
+                      <p className="text-sm font-bold text-gray-600">No matching construction crews found.</p>
+                      <p className="text-xs text-gray-400 mt-1">Try clearing your search query or switching between Part A and Part B.</p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* 3. VENDORS MODAL VIEW */}
+              {activeModalTab === 'vendors' && (
+                <div className="space-y-4">
+                  {filteredConstructionVendors.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {filteredConstructionVendors.map((v: any) => (
+                        <div key={v.id} className="bg-white p-5 rounded-2xl border border-gray-200 hover:border-sky-400 transition-all shadow-xs hover:shadow-md flex flex-col justify-between">
+                          <div>
+                            <div className="flex items-center justify-between gap-2">
+                              <h5 className="font-black text-gray-900 text-sm flex items-center gap-2">
+                                {v.name}
+                                <span className="text-[10px] bg-sky-50 text-sky-700 border border-sky-200 font-bold px-2 py-0.5 rounded-md">
+                                  RERA Registered
+                                </span>
+                              </h5>
+                              <div className="flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
+                                <Star size={11} className="text-amber-500 fill-amber-500" />
+                                <span className="text-xs font-bold text-amber-900">{v.rating}</span>
+                              </div>
+                            </div>
+                            <p className="text-xs text-gray-600 mt-2 font-medium">Specialists in: {v.specialist}</p>
+                            <p className="text-[11px] text-gray-400 mt-1">Location: {v.location} | Completed Projects: {v.completed}</p>
+                          </div>
+                          <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
+                            <span className="text-xs text-gray-500 font-medium">Direct Developer BOQ Quotation</span>
+                            <div className="flex items-center gap-2">
+                              <button 
+                                onClick={() => showFeedback(`Request for tenders sent to ${v.name}. They will respond with estimation rates.`, 'success')}
+                                className="py-2 px-4 bg-sky-600 text-white font-black text-xs rounded-xl hover:bg-sky-700 transition-colors shadow-sm cursor-pointer"
+                              >
+                                Request Structural Bid
+                              </button>
+                              <a href="tel:+919876543210" className="p-2 border border-gray-200 hover:bg-gray-100 rounded-xl text-gray-600">
+                                <Phone size={14} />
+                              </a>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="py-12 text-center bg-white rounded-2xl border border-dashed border-gray-300 p-6">
+                      <p className="text-sm font-bold text-gray-600">No matching construction contractors found.</p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* 4. MATERIALS MODAL VIEW */}
+              {activeModalTab === 'materials' && (
+                <div className="space-y-4">
+                  {filteredConstructionMaterials.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                      {filteredConstructionMaterials.map((m: any) => (
+                        <div key={m.id} className="bg-white p-4 rounded-2xl border border-gray-200 hover:border-amber-400 transition-all shadow-xs flex flex-col justify-between">
+                          <div>
+                            <span className="text-[9px] font-black text-amber-600 uppercase tracking-widest block mb-1">
+                              {constructionMaterialMode === 'new' ? '💎 Direct From Yard' : '📐 Retained Hire'}
+                            </span>
+                            <h5 className="font-bold text-gray-900 text-xs line-clamp-2 h-9">{m.name}</h5>
+                            <div className="flex justify-between items-center mt-3 text-[10px] text-gray-400">
+                              <span>Unit: {m.unit}</span>
+                              <span className="text-emerald-600 font-bold">{m.stock}</span>
+                            </div>
+                          </div>
+                          <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
+                            <div>
+                              <p className="font-mono text-sm font-black text-gray-900">₹{m.price.toLocaleString()}</p>
+                              <span className="text-[9px] text-gray-400 block -mt-0.5">per {m.unit}</span>
+                            </div>
+                            <button 
+                              onClick={() => showFeedback(
+                                currentRole === UserRole.CLIENT
+                                  ? `Inquiry for ${m.name} submitted successfully!`
+                                  : `Listing rates updated for ${m.name}!`, 
+                                'success'
+                              )}
+                              className="text-[11px] bg-amber-600 hover:bg-amber-700 text-white font-black px-3 py-2 rounded-xl transition-all shadow-sm cursor-pointer"
+                            >
+                              {currentRole === UserRole.CLIENT 
+                                ? (constructionMaterialMode === 'new' ? 'Order Materials' : 'Hire Scaffolding')
+                                : 'Update Yard'
+                              }
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="py-12 text-center bg-white rounded-2xl border border-dashed border-gray-300 p-6">
+                      <p className="text-sm font-bold text-gray-600">No matching materials found.</p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* 5. MACHINES MODAL VIEW */}
+              {activeModalTab === 'machines' && (
+                <div className="space-y-4">
+                  {filteredConstructionMachines.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      {filteredConstructionMachines.map((mac: any) => (
+                        <div key={mac.id} className="bg-white p-4 rounded-2xl border border-gray-200 hover:border-indigo-400 transition-all shadow-xs flex flex-col justify-between">
+                          <div>
+                            <h5 className="font-bold text-gray-900 text-xs line-clamp-2 h-9">{mac.name}</h5>
+                            <span className={`text-[9px] font-black tracking-wider uppercase px-2 py-0.5 rounded-md inline-block mt-2 ${
+                              constructionMachineMode === 'new' ? 'text-emerald-700 bg-emerald-50' : 'text-indigo-700 bg-indigo-50'
+                            }`}>
+                              {constructionMachineMode === 'new' ? 'Purchase Equipment' : 'Heavy Rental'}
+                            </span>
+                            <p className="font-mono text-xs font-black text-gray-800 mt-3">
+                              Price: ₹{mac.price.toLocaleString()} {constructionMachineMode === 'new' ? '' : `/ ${mac.unit}`}
+                            </p>
+                          </div>
+                          <button 
+                            onClick={() => showFeedback(
+                              currentRole === UserRole.CLIENT
+                                ? `Commercial quotation requested for ${mac.name}!`
+                                : `Logistics status updated for ${mac.name}.`,
+                              'success'
+                            )}
+                            className={`w-full mt-4 text-[11px] font-black py-2.5 text-white rounded-xl transition-all shadow-sm cursor-pointer ${
+                              constructionMachineMode === 'new' ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-gray-900 hover:bg-black'
+                            }`}
+                          >
+                            {currentRole === UserRole.CLIENT 
+                              ? (constructionMachineMode === 'new' ? 'Enquire Purchase Price' : 'Book Heavy Rental')
+                              : 'Manage Allocation'
+                            }
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="py-12 text-center bg-white rounded-2xl border border-dashed border-gray-300 p-6">
+                      <p className="text-sm font-bold text-gray-600">No matching machines found.</p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* 6. VEHICLES MODAL VIEW */}
+              {activeModalTab === 'vehicles' && (
+                <div className="space-y-4">
+                  {filteredConstructionVehicles.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      {filteredConstructionVehicles.map((vh: any) => (
+                        <div key={vh.id} className="bg-white p-4 rounded-2xl border border-gray-200 hover:border-rose-400 transition-all shadow-xs flex flex-col justify-between">
+                          <div>
+                            <div className="flex items-center gap-2 mb-2">
+                              <div className="p-1.5 bg-rose-50 text-rose-600 rounded-lg">
+                                <Truck size={15} />
+                              </div>
+                              <span className="text-[10px] uppercase font-black text-emerald-600 tracking-wider">
+                                {vh.availability}
+                              </span>
+                            </div>
+                            <h5 className="font-bold text-gray-900 text-xs line-clamp-2 h-9">{vh.name}</h5>
+                          </div>
+                          <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between">
+                            <span className="font-mono text-gray-900 font-bold text-xs">₹{vh.rate} / {vh.unit}</span>
+                            <button 
+                              onClick={() => showFeedback(`Requested booking details for vehicle: ${vh.name}`, 'success')}
+                              className="bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-[10px] px-3 py-1.5 rounded-xl transition-all shadow-sm cursor-pointer"
+                            >
+                              Book Now
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="py-12 text-center bg-white rounded-2xl border border-dashed border-gray-300 p-6">
+                      <p className="text-sm font-bold text-gray-600">No matching vehicles found.</p>
+                    </div>
+                  )}
+                </div>
+              )}
+
             </div>
+
+            {/* Modal Bottom Bar */}
+            <div className="px-6 py-3.5 bg-white border-t border-gray-200 flex items-center justify-between text-xs text-gray-500">
+              <span className="flex items-center gap-1.5 font-medium">
+                <ShieldCheck size={16} className="text-emerald-600" />
+                Verified profiles with guaranteed escrow payout safety and 0% brokerage.
+              </span>
+              <button 
+                onClick={closeServiceModal}
+                className="px-4 py-2 bg-gray-150 hover:bg-gray-200 text-gray-800 rounded-xl font-bold transition-all cursor-pointer"
+              >
+                Close Window
+              </button>
+            </div>
+
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };

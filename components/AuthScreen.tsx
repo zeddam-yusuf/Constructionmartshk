@@ -1,29 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { UserRole } from '../types';
-import { useAuth, RegisterPayload } from '../services/auth';
+import { useAuth, RegisterPayload, isNoPasswordRole } from '../services/auth';
 import Logo from './Logo';
-import { 
-  Phone, 
-  Lock, 
-  User, 
-  Building2, 
-  MapPin, 
-  Users, 
-  ShieldCheck, 
-  ArrowLeft, 
-  Loader2, 
-  X,
-  Compass,
-  Truck,
-  FileCheck2,
-  Package,
-  HardHat,
-  Briefcase,
-  GraduationCap,
-  Sparkles,
-  Home,
-  Share2
-} from 'lucide-react';
+import { Phone, Lock, User, Building2, MapPin, Users, ShieldCheck, ArrowLeft, Loader2, X, Sparkles, ArrowRight, CheckCircle2 } from 'lucide-react';
 import developerSymbolImg from '../src/assets/images/developer_symbol_1785094433237.jpg';
 import vendorSymbolImg from '../src/assets/images/vendor_symbol_1785094447958.jpg';
 import labourSymbolImg from '../src/assets/images/labour_symbol_1785094461353.jpg';
@@ -32,61 +11,74 @@ import jobSymbolImg from '../src/assets/images/job_symbol_1785094488725.jpg';
 import freelancerSymbolImg from '../src/assets/images/freelancer_symbol_1785171686295.jpg';
 import pmcSymbolImg from '../src/assets/images/pmc_symbol_1785866168151.jpg';
 import brokerSymbolImg from '../src/assets/images/broker_symbol_1785866178809.jpg';
-import architectSymbolImg from '../src/assets/images/architect_symbol_1790965373365.jpg';
-import rmcSymbolImg from '../src/assets/images/rmc_symbol_1790965385502.jpg';
-import consultantSymbolImg from '../src/assets/images/consultant_symbol_1790965398851.jpg';
-import factorySymbolImg from '../src/assets/images/factory_symbol_1790966263406.jpg';
-import mepSymbolImg from '../src/assets/images/mep_symbol_1791044860644.jpg';
-import { 
-  Factory,
-  Wrench
-} from 'lucide-react';
+import mepSymbolImg from '../src/assets/images/mep_symbol_1791229079402.jpg';
+import architectSymbolImg from '../src/assets/images/architect_sym_1791229121013.jpg';
+import rmcSymbolImg from '../src/assets/images/rmc_plant_symbol_1791229051080.jpg';
+import consultantSymbolImg from '../src/assets/images/consultant_sym_1791229107643.jpg';
+import constructionFactorySymbolImg from '../src/assets/images/const_factory_sym_1791229065350.jpg';
+import civilCoachingSymbolImg from '../src/assets/images/civil_coach_sym_1791229095620.jpg';
+import builderImg from '../src/assets/images/builder.jpg';
+import buildingRepairImg from '../src/assets/images/building_repair_1782069406615.jpg';
+import exhibitionSymbolImg from '../src/assets/images/exhibition_sym_1792495673417.jpg';
+import buildingAuditSymbolImg from '../src/assets/images/building_audit_symbol_1792503380613.jpg';
+import legalLiaisonSymbolImg from '../src/assets/images/legal_liaison_symbol_1792520026544.jpg';
+import structuralAuditorSymbolImg from '../src/assets/images/structural_auditor_sym_1795803089696.jpg';
 
-export interface RoleCardConfig {
+export interface RoleCardItem {
   role: UserRole;
   label: string;
   desc: string;
   img: string;
-  demoPhone: string;
-  icon: any;
-  color: string;
 }
 
-export const ROLE_CARDS: RoleCardConfig[] = [
-  // 1. Previous roles up to Channel Partner (kept in order)
-  { role: UserRole.CLIENT, label: 'Developer', desc: 'Hire services & post civil projects', img: developerSymbolImg, demoPhone: '9000000001', icon: Building2, color: 'text-orange-600 bg-orange-50 border-orange-200' },
-  { role: UserRole.VENDOR, label: 'Vendor', desc: 'Contractor & turnkey builder', img: vendorSymbolImg, demoPhone: '9000000002', icon: Briefcase, color: 'text-teal-600 bg-teal-50 border-teal-200' },
-  { role: UserRole.PMC, label: 'PMC', desc: 'Project management & QA/QC audits', img: pmcSymbolImg, demoPhone: '9000000003', icon: ShieldCheck, color: 'text-cyan-600 bg-cyan-50 border-cyan-200' },
-  { role: UserRole.LABOUR, label: 'Labour', desc: 'Instant skilled / daily wage workers', img: labourSymbolImg, demoPhone: '9000000005', icon: HardHat, color: 'text-yellow-600 bg-yellow-50 border-yellow-200' },
-  { role: UserRole.MATERIAL_SUPPLIER, label: 'Material Supplier', desc: 'Cement, steel, sand & raw gear', img: supplierSymbolImg, demoPhone: '9000000006', icon: Package, color: 'text-emerald-600 bg-emerald-50 border-emerald-200' },
-  { role: UserRole.JOB, label: 'Construction and Engineering Staff', desc: 'Civil site engineers, surveyors, draftsmen & supervisors', img: jobSymbolImg, demoPhone: '9000000007', icon: GraduationCap, color: 'text-purple-600 bg-purple-50 border-purple-200' },
-  { role: UserRole.FREELANCER, label: 'Freelancer', desc: 'Drafting, BBS steel & billing advisory', img: freelancerSymbolImg, demoPhone: '9000000008', icon: Sparkles, color: 'text-pink-600 bg-pink-50 border-pink-200' },
-  { role: UserRole.BROKER, label: 'Broker', desc: 'Real estate advisory & properties', img: brokerSymbolImg, demoPhone: '9000000009', icon: Home, color: 'text-violet-600 bg-violet-50 border-violet-200' },
-  { role: UserRole.CHANNEL_PARTNER, label: 'Channel Partner', desc: 'Refer clients & earn commissions', img: brokerSymbolImg, demoPhone: '9000000004', icon: Share2, color: 'text-sky-600 bg-sky-50 border-sky-200' },
-
-  // 2. Added after Channel Partner: Architect, RMC, Consultant, Construction Factory, MEP
-  { role: UserRole.ARCHITECT, label: 'Architect', desc: 'Design, blueprints & 3D elevations', img: architectSymbolImg, demoPhone: '9000000010', icon: Compass, color: 'text-indigo-600 bg-indigo-50 border-indigo-200' },
-  { role: UserRole.RMC, label: 'RMC Plant', desc: 'Ready-mix concrete batching & supply', img: rmcSymbolImg, demoPhone: '9000000011', icon: Truck, color: 'text-amber-600 bg-amber-50 border-amber-200' },
-  { role: UserRole.CONSULTANT, label: 'Consultant', desc: 'Structural, civil & MEP advisory', img: consultantSymbolImg, demoPhone: '9000000012', icon: FileCheck2, color: 'text-blue-600 bg-blue-50 border-blue-200' },
-  { role: UserRole.CONSTRUCTION_FACTORY, label: 'Construction Factory', desc: 'Precast, AAC blocks, cement plant & machinery', img: factorySymbolImg, demoPhone: '9000000013', icon: Factory, color: 'text-stone-700 bg-stone-100 border-stone-300' },
-  { role: UserRole.MEP, label: 'MEP Staff & Supervisor', desc: 'Mechanical, electrical and plumbing staff, supervisor and labour', img: mepSymbolImg, demoPhone: '9000000014', icon: Wrench, color: 'text-amber-800 bg-amber-50 border-amber-300' },
+export const ROLE_CARDS: RoleCardItem[] = [
+  { role: UserRole.LAND_OWNER, label: 'Land / Plot Owner', desc: 'Joint Venture (JV/JD), outright sale & monetization', img: brokerSymbolImg },
+  { role: UserRole.INVESTOR, label: 'Investor and Finance Partner', desc: 'Project funding, debt syndication & mezzanine capital', img: builderImg },
+  { role: UserRole.SOCIETY_REDEVELOPMENT, label: 'Society Redevelopment', desc: 'Section 79A tendering, feasibility & builder selection', img: buildingRepairImg },
+  { role: UserRole.CLIENT, label: 'Developer/Builder', desc: 'Hire services & post civil projects', img: developerSymbolImg },
+  { role: UserRole.ARCHITECT, label: 'Architect', desc: 'Architectural planning, 3D layouts & elevations', img: architectSymbolImg },
+  { role: UserRole.CONSULTANT, label: 'Consultant', desc: 'Structural engineering, geotech & civil advisory', img: consultantSymbolImg },
+  { role: UserRole.BUILDING_AUDIT, label: 'Building Audit and Material Testing Services', desc: 'Structural audit, NDT testing, material lab testing & compliance audits', img: buildingAuditSymbolImg },
+  { role: UserRole.PMC, label: 'PMC', desc: 'Project management & quality audits', img: pmcSymbolImg },
+  { role: UserRole.VENDOR, label: 'Contractor', desc: 'Contractor / turnkey civil works', img: vendorSymbolImg },
+  { role: UserRole.JOB, label: 'Construction & Engineering Staff', desc: 'Engineers, supervisors & technical staff', img: jobSymbolImg },
+  { role: UserRole.MEP, label: 'MEP Staff', desc: 'Mechanical, electrical & plumbing staff/labour', img: mepSymbolImg },
+  { role: UserRole.LABOUR, label: 'Labour/ sub contractors', desc: 'Technicians, masons & daily shift teams', img: labourSymbolImg },
+  { role: UserRole.FREELANCER, label: 'Freelancers', desc: 'CAD drafts, BBS, estimation & advisory', img: freelancerSymbolImg },
+  { role: UserRole.MATERIAL_SUPPLIER, label: 'Material Supplier', desc: 'Cement, steel, sand, tools & heavy gear', img: supplierSymbolImg },
+  { role: UserRole.RMC, label: 'RMC Plant', desc: 'Ready mix concrete supply, plant operations & transit', img: rmcSymbolImg },
+  { role: UserRole.CONSTRUCTION_FACTORY, label: 'Construction Materials Factory', desc: 'Precast manufacturing, steel & building components', img: constructionFactorySymbolImg },
+  { role: UserRole.CHANNEL_PARTNER, label: 'Channel Partner', desc: 'Refer civil tenders & earn commissions', img: brokerSymbolImg },
+  { role: UserRole.SOCIETY_MAINTENANCE, label: 'Society Maintenance', desc: 'Housing society AMC, lift, fire safety & solar setup', img: buildingRepairImg },
+  { role: UserRole.CIVIL_COACHING, label: 'Civil Engg and architectural courses and softwares', desc: 'Civil Engg & architectural courses, software training & competitive exams', img: civilCoachingSymbolImg },
+  { role: UserRole.EXHIBITIONS, label: 'Civil Engg and architectural Exhibitions.', desc: 'National building expos, materials trade shows & tech exhibitions', img: exhibitionSymbolImg },
+  { role: UserRole.LEGAL_LIAISON, label: 'Legal & Liaison Consultants', desc: 'Law, Documentation and Government Approval Experts (Title Search, JDA, RERA, BMC/MCGM Approvals, IOD, CC, OC & NOCs)', img: legalLiaisonSymbolImg },
 ];
 
 export const ROLE_LABELS: Record<string, string> = {
-  [UserRole.CLIENT]: 'Developer / Client',
-  [UserRole.VENDOR]: 'Vendor / Contractor',
-  [UserRole.PMC]: 'PMC / Project Management Consultant',
-  [UserRole.LABOUR]: 'Labour',
-  [UserRole.MATERIAL_SUPPLIER]: 'Material Supplier',
+  [UserRole.LAND_OWNER]: 'Land / Plot Owner',
+  [UserRole.INVESTOR]: 'Investor and Finance Partner',
+  [UserRole.SOCIETY_REDEVELOPMENT]: 'Society Redevelopment',
+  [UserRole.CLIENT]: 'Developer/Builder',
+  [UserRole.ARCHITECT]: 'Architect',
+  [UserRole.CONSULTANT]: 'Consultant',
+  [UserRole.BUILDING_AUDIT]: 'Building Audit and Material Testing Services',
+  [UserRole.PMC]: 'PMC',
+  [UserRole.VENDOR]: 'Contractor',
   [UserRole.JOB]: 'Construction & Engineering Staff',
-  [UserRole.FREELANCER]: 'Freelancer',
-  [UserRole.BROKER]: 'Broker (Real Estate)',
+  [UserRole.MEP]: 'MEP Staff',
+  [UserRole.LABOUR]: 'Labour/ sub contractors',
+  [UserRole.FREELANCER]: 'Freelancers',
+  [UserRole.MATERIAL_SUPPLIER]: 'Material Supplier',
+  [UserRole.RMC]: 'RMC Plant',
+  [UserRole.CONSTRUCTION_FACTORY]: 'Construction Materials Factory',
+  [UserRole.BROKER]: 'Brokers',
   [UserRole.CHANNEL_PARTNER]: 'Channel Partner',
-  [UserRole.ARCHITECT]: 'Architect (Studio & Design)',
-  [UserRole.RMC]: 'RMC (Ready-Mix Concrete Plant)',
-  [UserRole.CONSULTANT]: 'Consultant (Structural & Civil)',
-  [UserRole.CONSTRUCTION_FACTORY]: 'Construction Factory (Precast / AAC / Cement)',
-  [UserRole.MEP]: 'MEP (Mechanical, Electrical & Plumbing Staff/Supervisor/Labour)',
+  [UserRole.SOCIETY_MAINTENANCE]: 'Society Maintenance',
+  [UserRole.CIVIL_COACHING]: 'Civil Engg and architectural courses and softwares',
+  [UserRole.EXHIBITIONS]: 'Civil Engg and architectural Exhibitions.',
+  [UserRole.LEGAL_LIAISON]: 'Legal & Liaison Consultants',
+  [UserRole.STRUCTURAL_AUDITOR]: 'Structural Auditor',
 };
 
 const inputCls =
@@ -94,20 +86,17 @@ const inputCls =
 
 export const AuthScreen = ({ 
   onClose, 
-  initialMode, 
+  initialMode,
   initialRole 
 }: { 
   onClose?: () => void; 
   initialMode?: 'login' | 'register';
-  initialRole?: UserRole;
+  initialRole?: UserRole | null;
 }) => {
-  const { login, register } = useAuth();
+  const { login, register, loginWithoutPassword } = useAuth();
   const [mode, setMode] = useState<'login' | 'register'>(initialMode || 'login');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-
-  // Selected role for filter or context
-  const [selectedRole, setSelectedRole] = useState<UserRole | null>(initialRole || null);
 
   // Login fields
   const [phone, setPhone] = useState('');
@@ -125,12 +114,22 @@ export const AuthScreen = ({
   const [experience, setExperience] = useState('3 Years');
   const [charges, setCharges] = useState('');
 
-  // Quick fill demo credentials
-  const fillDemoRole = (card: RoleCardConfig) => {
-    setSelectedRole(card.role);
-    setPhone(card.demoPhone);
-    setPassword('demo123');
+  const targetRole = initialRole || regRole;
+  const isNoPass = isNoPasswordRole(targetRole);
+  const activeRoleCard = ROLE_CARDS.find(c => c.role === targetRole);
+
+  const handleOpenWithoutPassword = async () => {
+    if (!targetRole) return;
     setError('');
+    setBusy(true);
+    try {
+      await loginWithoutPassword(targetRole);
+      onClose?.();
+    } catch (err: any) {
+      setError(err?.message || 'Access failed');
+    } finally {
+      setBusy(false);
+    }
   };
 
   const handleLogin = async (e: FormEvent) => {
@@ -138,10 +137,20 @@ export const AuthScreen = ({
     setError('');
     setBusy(true);
     try {
-      await login(phone.trim(), password);
+      if (isNoPass) {
+        if (phone.trim()) {
+          await login(phone.trim(), undefined, targetRole || undefined);
+        } else if (targetRole) {
+          await loginWithoutPassword(targetRole);
+        } else {
+          throw new Error('Please enter phone number or select service.');
+        }
+      } else {
+        await login(phone.trim(), password);
+      }
       onClose?.();
     } catch (err: any) {
-      setError(err?.message || 'Login failed. Please check phone and password.');
+      setError(err?.message || 'Login failed. Please try again.');
     } finally {
       setBusy(false);
     }
@@ -150,8 +159,8 @@ export const AuthScreen = ({
   const handleRegister = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!regRole) {
-      setError('Please select your role / user type.');
+    if (!targetRole) {
+      setError('Please select your user category.');
       return;
     }
     setBusy(true);
@@ -159,12 +168,12 @@ export const AuthScreen = ({
       const payload: RegisterPayload = {
         name: name.trim(),
         phone: regPhone.trim(),
-        role: regRole,
-        password: regPassword,
+        role: targetRole,
+        password: isNoPass ? (regPassword || 'direct123') : regPassword,
         email: email.trim() || undefined,
         city: city.trim() || undefined,
         companyName: companyName.trim() || undefined,
-        category: category.trim() || undefined,
+        category: category.trim() || (targetRole ? ROLE_LABELS[targetRole] : undefined),
         experience: experience || undefined,
         charges: charges.trim() || undefined,
       };
@@ -179,14 +188,14 @@ export const AuthScreen = ({
 
   return (
     <div className={onClose ? '' : 'min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-orange-100 flex flex-col items-center justify-center p-4'}>
-      <div className="w-full max-w-4xl">
+      <div className="w-full max-w-2xl">
         {!onClose && (
           <div className="flex items-center justify-center gap-3 mb-6">
             <Logo size="lg" />
           </div>
         )}
 
-        <div className="relative bg-white rounded-3xl shadow-xl overflow-hidden">
+        <div className="relative bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-150">
           {/* Close (modal mode only) */}
           {onClose && (
             <button
@@ -199,73 +208,99 @@ export const AuthScreen = ({
             </button>
           )}
 
-          {/* Tabs */}
-          <div className="flex border-b border-gray-100">
+          {/* Targeted Category Header when initialRole is provided */}
+          {activeRoleCard && (
+            <div className="bg-gradient-to-r from-orange-600 via-amber-600 to-orange-500 p-4 text-white flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-xl overflow-hidden bg-white/20 ring-2 ring-white/40 shrink-0 shadow-sm">
+                <img src={activeRoleCard.img} alt={activeRoleCard.label} className="w-full h-full object-cover" />
+              </div>
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-wider bg-black/20 px-2 py-0.5 rounded-full">
+                  Category Selected
+                </span>
+                <h3 className="text-lg font-black leading-tight mt-0.5">{activeRoleCard.label}</h3>
+                <p className="text-xs text-orange-100 line-clamp-1">{activeRoleCard.desc}</p>
+              </div>
+            </div>
+          )}
+
+          {/* Tabs: Only shows Login and Register for the selected category */}
+          <div className="flex border-b border-gray-150">
             <button
               onClick={() => { setMode('login'); setError(''); }}
-              className={`flex-1 py-4 text-sm font-black tracking-wide transition-colors ${mode === 'login' ? 'text-orange-600 border-b-2 border-orange-600' : 'text-gray-400 hover:text-gray-600'}`}
+              className={`flex-1 py-3.5 text-xs sm:text-sm font-black tracking-wide transition-colors ${mode === 'login' ? 'text-orange-600 border-b-2 border-orange-600 bg-orange-50/30' : 'text-gray-400 hover:text-gray-600'}`}
             >
-              LOGIN
+              {activeRoleCard ? `${activeRoleCard.label} Login` : 'LOGIN'}
             </button>
             <button
               onClick={() => { setMode('register'); setError(''); }}
-              className={`flex-1 py-4 text-sm font-black tracking-wide transition-colors ${mode === 'register' ? 'text-orange-600 border-b-2 border-orange-600' : 'text-gray-400 hover:text-gray-600'}`}
+              className={`flex-1 py-3.5 text-xs sm:text-sm font-black tracking-wide transition-colors ${mode === 'register' ? 'text-orange-600 border-b-2 border-orange-600 bg-orange-50/30' : 'text-gray-400 hover:text-gray-600'}`}
             >
-              REGISTER
+              {activeRoleCard ? `${activeRoleCard.label} Register` : 'REGISTER'}
             </button>
           </div>
 
           {mode === 'login' ? (
-            <form onSubmit={handleLogin} className="p-6 sm:p-8 space-y-5">
+            <form onSubmit={handleLogin} className="p-6 sm:p-8 space-y-4">
               <div>
-                <h2 className="text-2xl font-extrabold text-gray-900">Welcome Back</h2>
-                <p className="text-sm text-gray-500 mt-1">
-                  Login with your registered phone number, or choose a role below for 1-click demo access.
+                <h2 className="text-xl font-extrabold text-gray-900">
+                  {activeRoleCard ? `${activeRoleCard.label} Login` : 'Welcome back'}
+                </h2>
+                <p className="text-xs sm:text-sm text-gray-500 mt-1">
+                  {isNoPass 
+                    ? `Open ${activeRoleCard ? activeRoleCard.label : 'this service'} directly without password.`
+                    : activeRoleCard 
+                      ? `Login directly with your verified credentials for ${activeRoleCard.label}.` 
+                      : 'Login with your registered phone number.'}
                 </p>
               </div>
 
-              {/* Quick Role Login Selector Bar */}
+              {/* No Password Direct Access Banner */}
+              {isNoPass && (
+                <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                  <div className="flex items-center gap-3">
+                    <span className="p-2 bg-emerald-100 text-emerald-700 rounded-xl shrink-0">
+                      <Sparkles size={18} />
+                    </span>
+                    <div>
+                      <p className="text-xs font-black uppercase tracking-wide text-emerald-800">
+                        ⚡ Open Without Password
+                      </p>
+                      <p className="text-xs text-emerald-700 mt-0.5">
+                        This service is accessible directly. No password required.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleOpenWithoutPassword}
+                    disabled={busy}
+                    className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black rounded-xl text-xs transition-all flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap cursor-pointer"
+                  >
+                    <span>Open Now Without Password</span>
+                    <ArrowRight size={14} />
+                  </button>
+                </div>
+              )}
+
               <div>
-                <label className="block text-[11px] font-extrabold text-gray-500 uppercase tracking-wider mb-2">
-                  Select Role to Login / Fill Demo:
+                <label className="block text-xs font-bold text-gray-700 mb-1">
+                  Phone Number {isNoPass ? '(Optional / Enter for custom profile)' : '*'}
                 </label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2">
-                  {ROLE_CARDS.map(card => {
-                    const IconComp = card.icon || Building2;
-                    const isSelected = selectedRole === card.role || phone === card.demoPhone;
-                    return (
-                      <button
-                        key={card.role}
-                        type="button"
-                        onClick={() => fillDemoRole(card)}
-                        className={`flex items-center gap-2 p-2 rounded-xl border text-left transition-all ${
-                          isSelected
-                            ? 'border-orange-600 bg-orange-50 ring-2 ring-orange-200'
-                            : 'border-gray-200 hover:border-orange-300 bg-white'
-                        }`}
-                        title={`Click to fill ${card.label} demo credentials`}
-                      >
-                        <div className="w-7 h-7 rounded-lg overflow-hidden shrink-0 bg-orange-50 text-orange-600 ring-1 ring-orange-200 flex items-center justify-center">
-                          <IconComp size={16} className="text-orange-600 shrink-0" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="text-[11px] font-extrabold text-gray-900 truncate">{card.label}</div>
-                          <div className="text-[9px] text-orange-600 font-bold">Login</div>
-                        </div>
-                      </button>
-                    );
-                  })}
+                <div className="relative">
+                  <Phone size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <input 
+                    type="tel" 
+                    className={`${inputCls} pl-10`} 
+                    placeholder="e.g. 9876543210" 
+                    value={phone} 
+                    onChange={e => setPhone(e.target.value)} 
+                    required={!isNoPass} 
+                  />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Phone Number *</label>
-                  <div className="relative">
-                    <Phone size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                    <input type="tel" className={`${inputCls} pl-10`} placeholder="e.g. 9876543210" value={phone} onChange={e => setPhone(e.target.value)} required />
-                  </div>
-                </div>
+              {!isNoPass ? (
                 <div>
                   <label className="block text-xs font-bold text-gray-700 mb-1">Password *</label>
                   <div className="relative">
@@ -273,70 +308,70 @@ export const AuthScreen = ({
                     <input type="password" className={`${inputCls} pl-10`} placeholder="Your password" value={password} onChange={e => setPassword(e.target.value)} required />
                   </div>
                 </div>
-              </div>
+              ) : (
+                <div className="flex items-center gap-2 p-2.5 bg-emerald-50/70 border border-emerald-200/80 rounded-xl text-xs font-semibold text-emerald-800">
+                  <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
+                  <span>Password is not required for this service. You can enter directly.</span>
+                </div>
+              )}
 
               {error && <div className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2 font-medium">{error}</div>}
 
-              <button type="submit" disabled={busy} className="w-full py-3 bg-orange-600 hover:bg-orange-700 text-white font-black rounded-xl transition-all active:scale-[0.99] flex items-center justify-center gap-2 shadow-md shadow-orange-200">
-                {busy ? <Loader2 size={18} className="animate-spin" /> : <ShieldCheck size={18} />}
-                {busy ? 'Signing in...' : 'Login to Dashboard'}
+              <button 
+                type="submit" 
+                disabled={busy} 
+                className={`w-full py-3 ${isNoPass ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-orange-600 hover:bg-orange-700'} text-white font-black rounded-xl transition-all active:scale-[0.99] flex items-center justify-center gap-2 shadow-md cursor-pointer`}
+              >
+                {busy ? <Loader2 size={18} className="animate-spin" /> : isNoPass ? <Sparkles size={18} /> : <ShieldCheck size={18} />}
+                {busy ? 'Opening service...' : isNoPass ? `Open ${activeRoleCard ? activeRoleCard.label : 'Service'} (No Password)` : activeRoleCard ? `Login as ${activeRoleCard.label}` : 'Login'}
               </button>
 
-              <div className="text-xs text-center text-gray-500 pt-2 border-t border-gray-100">
-                New user?{' '}
+              <div className="text-xs text-center text-gray-500">
+                New {activeRoleCard ? activeRoleCard.label : 'user'}?{' '}
                 <button type="button" onClick={() => setMode('register')} className="text-orange-600 font-bold hover:underline">
-                  Register for an account here
+                  Register here
                 </button>
-                <span className="mx-2">·</span>
-                Super Admin? Use phone <span className="font-mono font-bold text-gray-700">9000000000</span>
               </div>
             </form>
           ) : (
-            <form onSubmit={handleRegister} className="p-6 sm:p-8 space-y-5">
+            <form onSubmit={handleRegister} className="p-6 sm:p-8 space-y-4 max-h-[75vh] overflow-y-auto custom-scrollbar">
               <div>
-                <h2 className="text-2xl font-extrabold text-gray-900">Create your account</h2>
-                <p className="text-sm text-gray-500 mt-1">Select your role, then fill in your professional profile details.</p>
+                <h2 className="text-xl font-extrabold text-gray-900">
+                  {activeRoleCard ? `${activeRoleCard.label} Registration` : 'Create your account'}
+                </h2>
+                <p className="text-xs sm:text-sm text-gray-500 mt-1">
+                  Fill in your details to create a verified {activeRoleCard ? activeRoleCard.label : ''} account.
+                </p>
               </div>
 
-              {/* Role selection */}
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-2">Select User Type / Role *</label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
-                  {ROLE_CARDS.map(card => {
-                    const isSelected = regRole === card.role;
-                    const IconComp = card.icon || Building2;
-                    return (
+              {/* Only show role selector if NO specific initialRole was picked (removes unnecessary options) */}
+              {!initialRole && (
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-2">Select Category *</label>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto p-1 border border-gray-150 rounded-xl">
+                    {ROLE_CARDS.map(card => (
                       <button
                         key={card.role}
                         type="button"
                         onClick={() => { setRegRole(card.role); setError(''); }}
-                        className={`flex items-center gap-2.5 p-2.5 rounded-xl border-2 text-left transition-all ${
-                          isSelected
+                        className={`flex items-center gap-2 p-2 rounded-lg border text-left transition-all ${
+                          regRole === card.role
                             ? 'border-orange-600 bg-orange-50 ring-2 ring-orange-200'
-                            : 'border-gray-200 hover:border-orange-300 bg-white'
+                            : 'border-gray-200 hover:border-orange-300'
                         }`}
                       >
-                        <div className="w-10 h-10 rounded-xl overflow-hidden shrink-0 bg-orange-50 text-orange-600 ring-1 ring-orange-200 flex items-center justify-center">
-                          <IconComp size={20} className="text-orange-600 shrink-0" />
-                        </div>
+                        <img src={card.img} alt={card.label} className="w-8 h-8 rounded-lg object-cover shrink-0" />
                         <div className="min-w-0">
                           <div className="text-xs font-extrabold text-gray-900 truncate">{card.label}</div>
-                          <div className="text-[10px] text-gray-500 leading-tight line-clamp-1">{card.desc}</div>
                         </div>
                       </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {regRole && (
-                <div className="bg-orange-50 border border-orange-200 rounded-xl px-3 py-2 text-xs text-orange-800 font-semibold flex items-center gap-2">
-                  <Users size={14} /> Selected: {ROLE_LABELS[regRole] || regRole}
+                    ))}
+                  </div>
                 </div>
               )}
 
               {/* Required fields */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-gray-700 mb-1">Full Name *</label>
                   <div className="relative">
@@ -351,52 +386,53 @@ export const AuthScreen = ({
                     <input type="tel" className={`${inputCls} pl-10`} placeholder="e.g. 9876543210" value={regPhone} onChange={e => setRegPhone(e.target.value)} required />
                   </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Password *</label>
-                  <div className="relative">
-                    <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                    <input type="password" className={`${inputCls} pl-10`} placeholder="Min 6 characters" value={regPassword} onChange={e => setRegPassword(e.target.value)} required minLength={6} />
+                {!isNoPass ? (
+                  <div>
+                    <label className="block text-xs font-bold text-gray-700 mb-1">Password *</label>
+                    <div className="relative">
+                      <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                      <input type="password" className={`${inputCls} pl-10`} placeholder="Min 6 characters" value={regPassword} onChange={e => setRegPassword(e.target.value)} required minLength={6} />
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div>
+                    <label className="block text-xs font-bold text-gray-700 mb-1">Password (Optional)</label>
+                    <div className="relative">
+                      <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                      <input type="password" className={`${inputCls} pl-10`} placeholder="Optional (No password needed)" value={regPassword} onChange={e => setRegPassword(e.target.value)} />
+                    </div>
+                    <p className="text-[10px] text-emerald-600 font-bold mt-1">✓ No password needed for this service</p>
+                  </div>
+                )}
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Email (optional)</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Email (Optional)</label>
                   <input type="email" className={inputCls} placeholder="e.g. rahul@example.com" value={email} onChange={e => setEmail(e.target.value)} />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">City / Region</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">City / Location *</label>
                   <div className="relative">
                     <MapPin size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                    <input type="text" className={`${inputCls} pl-10`} placeholder="e.g. Mumbai / Pune" value={city} onChange={e => setCity(e.target.value)} />
+                    <input type="text" className={`${inputCls} pl-10`} placeholder="e.g. Mumbai, Noida, Bangalore" value={city} onChange={e => setCity(e.target.value)} required />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Company / Studio / Brand</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Company / Firm / Practice Name</label>
                   <div className="relative">
                     <Building2 size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                    <input type="text" className={`${inputCls} pl-10`} placeholder="e.g. Studio Vista / UltraMix Concrete" value={companyName} onChange={e => setCompanyName(e.target.value)} />
+                    <input type="text" className={`${inputCls} pl-10`} placeholder="e.g. Apex Civil / Studio" value={companyName} onChange={e => setCompanyName(e.target.value)} />
                   </div>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Category / Specialisation</label>
-                  <input type="text" className={inputCls} placeholder="e.g. Residential Architect, RMC M25/M30, Structural Consultant" value={category} onChange={e => setCategory(e.target.value)} />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Experience</label>
-                  <select className={inputCls} value={experience} onChange={e => setExperience(e.target.value)}>
-                    {['< 1 Year', '1 Year', '2 Years', '3 Years', '5 Years', '10+ Years'].map(y => <option key={y}>{y}</option>)}
-                  </select>
                 </div>
               </div>
 
               {error && <div className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2 font-medium">{error}</div>}
 
-              <button type="submit" disabled={busy} className="w-full py-3 bg-orange-600 hover:bg-orange-700 text-white font-black rounded-xl transition-all active:scale-[0.99] flex items-center justify-center gap-2 shadow-md shadow-orange-200">
-                {busy ? <Loader2 size={18} className="animate-spin" /> : <ArrowLeft size={18} className="rotate-180" />}
-                {busy ? 'Creating account...' : 'Register & Continue'}
+              <button type="submit" disabled={busy} className="w-full py-3 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-black rounded-xl transition-all shadow-md active:scale-[0.99] flex items-center justify-center gap-2">
+                {busy ? <Loader2 size={18} className="animate-spin" /> : <ShieldCheck size={18} />}
+                {busy ? 'Registering...' : activeRoleCard ? `Submit ${activeRoleCard.label} Registration` : 'Register Account'}
               </button>
 
               <div className="text-xs text-center text-gray-500">
-                Already have an account?{' '}
+                Already registered?{' '}
                 <button type="button" onClick={() => setMode('login')} className="text-orange-600 font-bold hover:underline">
                   Login here
                 </button>

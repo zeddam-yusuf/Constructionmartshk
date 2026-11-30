@@ -34,6 +34,9 @@ const CATEGORY_ITEMS: Record<RequirementCategory, string[]> = {
   ],
   Engineer: [
     'Site Civil Engineer',
+    'Project Engineer',
+    'Project Co-ordinator',
+    'Project Manager',
     'Structural Engineer',
     'Quantity Surveyor / Billing',
     'MEP Engineer',
@@ -41,6 +44,7 @@ const CATEGORY_ITEMS: Record<RequirementCategory, string[]> = {
     'Safety Officer (HSE)',
     'Planning Engineer',
     'Geotechnical Engineer',
+    'Other',
   ],
   PMC: [
     'End-to-End Project Management',
@@ -215,6 +219,8 @@ export const PostRequestModal = ({
   // --- Tab 1: Requirement / Work Project ---
   const [pTitle, setPTitle] = useState('');
   const [workerCounts, setWorkerCounts] = useState<Record<string, string>>({});
+  const [experienceRequired, setExperienceRequired] = useState('');
+  const [otherRole, setOtherRole] = useState('');
   const [payment, setPayment] = useState('');
   const [pLocation, setPLocation] = useState('');
   const [workType, setWorkType] = useState<'Interior' | 'Exterior' | 'Both'>('Both');
@@ -264,7 +270,11 @@ export const PostRequestModal = ({
     if (!user) return;
     setSaving(true);
     const workers: WorkerRequirement[] = currentItems
-      .map((k) => ({ profession: k, count: parseInt(workerCounts[k] || '0', 10) || 0 }))
+      .map((k) => {
+        const count = parseInt(workerCounts[k] || '0', 10) || 0;
+        const profession = k === 'Other' && otherRole.trim() ? `Other: ${otherRole.trim()}` : k;
+        return { profession, count };
+      })
       .filter((w) => w.count > 0);
     const now = new Date().toISOString();
     const timings = `${pStart} - ${pEnd}`;
@@ -278,6 +288,7 @@ export const PostRequestModal = ({
       userRole: user.role,
       title: pTitle.trim(),
       workers: workers.length ? workers : [{ profession: category, count: 1 }],
+      experienceRequired: category === 'Engineer' ? (experienceRequired.trim() || undefined) : undefined,
       paymentPerDay: payment.trim(),
       location: pLocation.trim(),
       workType,
@@ -336,7 +347,7 @@ export const PostRequestModal = ({
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl animate-in fade-in zoom-in-95">
         <div className="flex justify-between items-center px-6 pt-5 pb-3">
           <div>
-            <h3 className="text-xl font-bold text-gray-900">+ Post Vacancy — {category}</h3>
+            <h3 className="text-xl font-bold text-gray-900">Post Vacancy — {category}</h3>
             <p className="text-xs text-gray-500 mt-0.5">Select any main requirement category below to post or list availability.</p>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-100"><X size={20} /></button>
@@ -377,7 +388,7 @@ export const PostRequestModal = ({
               tab === 'project' ? 'bg-white text-orange-700 shadow' : 'text-gray-500 hover:text-gray-700'
             }`}
           >
-            <Briefcase size={15} /> + Post Vacancy ({category})
+            <Briefcase size={15} /> Post Vacancy ({category})
           </button>
           <button
             type="button"
@@ -414,39 +425,73 @@ export const PostRequestModal = ({
                   </div>
                 ))}
               </div>
+              {category === 'Engineer' && parseInt(workerCounts['Other'] || '0', 10) > 0 && (
+                <div className="mt-2.5 bg-orange-50/70 border border-orange-200 rounded-xl p-3">
+                  <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                    Specify &quot;Other&quot; Engineer Role / Designation *
+                  </label>
+                  <input
+                    type="text"
+                    value={otherRole}
+                    onChange={(e) => setOtherRole(e.target.value)}
+                    placeholder="e.g. Façade Engineer, Highway Engineer, Contract Specialist..."
+                    className={inputCls}
+                  />
+                </div>
+              )}
               <p className="text-[10px] text-gray-400 mt-1">{currentMeta.itemsHint}</p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">{currentMeta.paymentLabel}</label>
-                <input required value={payment} onChange={(e) => setPayment(e.target.value)} className={inputCls}
-                  placeholder={currentMeta.paymentPlaceholder} />
+            {category === 'Engineer' && (
+              <div className="bg-blue-50/60 border border-blue-200 rounded-xl p-3.5 space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-bold text-gray-800 flex items-center gap-1.5">
+                    <Briefcase size={14} className="text-blue-600" /> Experience Required *
+                  </label>
+                  {experienceRequired && (
+                    <span className="text-[11px] text-blue-700 font-bold bg-blue-100/70 px-2 py-0.5 rounded">
+                      {experienceRequired}
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    'Fresher (0-1 yr)',
+                    '1 - 3 Years',
+                    '3 - 5 Years',
+                    '5 - 8 Years',
+                    '8 - 12 Years',
+                    '12+ Years',
+                  ].map((exp) => (
+                    <button
+                      key={exp}
+                      type="button"
+                      onClick={() => setExperienceRequired(exp)}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition-all ${
+                        experienceRequired === exp
+                          ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                          : 'bg-white text-gray-700 border-gray-200 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700'
+                      }`}
+                    >
+                      {exp}
+                    </button>
+                  ))}
+                </div>
+                <input
+                  type="text"
+                  value={experienceRequired}
+                  onChange={(e) => setExperienceRequired(e.target.value)}
+                  className={inputCls}
+                  placeholder="e.g. Min 3+ years in high-rise RCC / Mivan or site execution"
+                />
               </div>
-              <div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="sm:col-span-2">
                 <label className="block text-xs font-bold text-gray-700 mb-1">Location *</label>
                 <input required value={pLocation} onChange={(e) => setPLocation(e.target.value)} className={inputCls}
                   placeholder="e.g. Andheri West, Mumbai" />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Work / Project type</label>
-                <select value={workType} onChange={(e) => setWorkType(e.target.value as any)} className={inputCls}>
-                  <option>Interior</option>
-                  <option>Exterior</option>
-                  <option>Both</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Preferred start time *</label>
-                <select required value={pStart} onChange={(e) => setPStart(e.target.value)} className={inputCls}>
-                  {TIME_OPTIONS.map((t) => <option key={t} value={t}>{t}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Preferred end time *</label>
-                <select required value={pEnd} onChange={(e) => setPEnd(e.target.value)} className={inputCls}>
-                  {TIME_OPTIONS.map((t) => <option key={t} value={t}>{t}</option>)}
-                </select>
               </div>
               <div>
                 <label className="block text-xs font-bold text-gray-700 mb-1">Start date</label>
@@ -467,7 +512,7 @@ export const PostRequestModal = ({
 
             <button type="submit" disabled={saving}
               className="w-full flex items-center justify-center gap-2 bg-orange-600 text-white py-3 rounded-xl font-black hover:bg-orange-700 transition-colors disabled:opacity-50">
-              {saving ? <Loader2 size={16} className="animate-spin" /> : null} + Post Vacancy ({category})
+              {saving ? <Loader2 size={16} className="animate-spin" /> : null} Post Vacancy ({category})
             </button>
           </form>
         )}

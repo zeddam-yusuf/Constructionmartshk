@@ -107,7 +107,7 @@ export const MyPosting = () => {
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search title, location..." className="pl-9 pr-3 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 w-64" />
           </div>
           <button onClick={() => setShowPost(true)} className="flex items-center gap-2 bg-orange-600 text-white px-4 py-2 rounded-lg hover:bg-orange-700 transition-colors text-sm font-bold shadow-sm whitespace-nowrap">
-            + Post Vacancy
+            Post Vacancy
           </button>
         </div>
       </div>
@@ -128,7 +128,7 @@ export const MyPosting = () => {
             </thead>
             <tbody>
               {filtered.length === 0 ? (
-                <tr><td colSpan={7} className="px-4 py-10 text-center text-gray-400 text-sm">No postings yet. Use + Post Vacancy to create one.</td></tr>
+                <tr><td colSpan={7} className="px-4 py-10 text-center text-gray-400 text-sm">No postings yet. Use Post Vacancy to create one.</td></tr>
               ) : filtered.map((r) => {
                 const appsCount = applications.filter((a) => a.requestId === r.id).length;
                 const isProject = r.kind === 'project';
@@ -161,7 +161,16 @@ export const MyPosting = () => {
           <div className="px-5 py-4 border-b border-gray-100 flex items-start justify-between gap-4 bg-slate-50">
             <div>
               <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">{selected.kind === 'project' ? <Briefcase size={14} className="text-orange-600" /> : <HardHat size={14} className="text-blue-600" />}{selected.title || 'Posting'} <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-900 text-white">{selected.status}</span></h3>
-              <p className="text-xs text-gray-500 mt-1 flex flex-wrap items-center gap-3"><span className="inline-flex items-center gap-1"><MapPin size={11} />{selected.location || '-'}</span><span className="inline-flex items-center gap-1"><Clock size={11} />{selected.timings || '-'}</span>{selected.workType && <span className="inline-flex items-center gap-1"><CalendarDays size={11} />{selected.workType}</span>}</p>
+              <p className="text-xs text-gray-500 mt-1 flex flex-wrap items-center gap-3">
+                <span className="inline-flex items-center gap-1"><MapPin size={11} />{selected.location || '-'}</span>
+                {selected.experienceRequired && (
+                  <span className="inline-flex items-center gap-1 font-bold text-blue-700 bg-blue-50 border border-blue-200/60 px-2 py-0.5 rounded">
+                    <Briefcase size={11} /> Exp: {selected.experienceRequired}
+                  </span>
+                )}
+                <span className="inline-flex items-center gap-1"><Clock size={11} />{selected.timings || '-'}</span>
+                {selected.workType && <span className="inline-flex items-center gap-1"><CalendarDays size={11} />{selected.workType}</span>}
+              </p>
               <p className="text-xs text-gray-400 mt-1">{selected.description || selected.availabilityNotes || ''}</p>
             </div>
             <button onClick={() => setSelectedId(null)} className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400"><X size={16} /></button>

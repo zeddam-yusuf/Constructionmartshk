@@ -60,6 +60,7 @@ export interface WorkRequest {
   // Work Project fields
   title?: string;
   workers?: WorkerRequirement[];
+  experienceRequired?: string;
   paymentPerDay?: string;
   location?: string;
   workType?: 'Interior' | 'Exterior' | 'Both';
@@ -91,6 +92,9 @@ export const CIVIL_PROFESSIONS = [
   'Waterproofing Applicator',
   'Helper / Mazdoor',
   'Supervisor / Site Engineer',
+  'Project Engineer',
+  'Project Co-ordinator',
+  'Project Manager',
   'Civil / Turnkey Vendor',
   'Material Supplier',
   'Project Management Consultant (PMC)',
@@ -98,6 +102,7 @@ export const CIVIL_PROFESSIONS = [
   'Architect / Interior Designer',
   'Property Agent / Real Estate Broker',
   'Freelance CAD / 3D / Estimator',
+  'Other',
 ];
 
 // ---------- Storage (localStorage first, Supabase mirror) ----------
@@ -143,6 +148,22 @@ const SEED_REQUESTS: WorkRequest[] = [
     startDate: new Date(Date.now() + 5 * 86400000).toISOString().split('T')[0],
     description: '12-washroom commercial complex fit-out. Certified professionals preferred.',
     contactName: 'Anita Desai', status: 'Open', created_at: daysAgo(3),
+  },
+  {
+    id: 'wr-seed-4', kind: 'project', userId: 'seed-user-4',
+    userName: 'Apex Infra Developers', userPhone: '9000000010', userRole: 'CLIENT',
+    requirementCategory: 'Engineer',
+    title: 'Senior Project Engineer & Project Co-ordinator for High-Rise Tower',
+    workers: [
+      { profession: 'Project Engineer', count: 2 },
+      { profession: 'Project Co-ordinator', count: 1 },
+      { profession: 'Project Manager', count: 1 },
+    ],
+    experienceRequired: '5 - 8 Years (High-rise RCC & Mivan shuttering)',
+    location: 'Bandra-Kurla Complex (BKC), Mumbai',
+    timings: '9:00 AM - 6:00 PM', durationDays: '12 months',
+    description: 'Looking for experienced Project Engineers and Co-ordinator to oversee 28-storey tower construction.',
+    contactName: 'Sanjay Verma', status: 'Open', created_at: daysAgo(1),
   },
 ];
 
@@ -272,7 +293,7 @@ export const RequestsView = ({ mode, onPostVacancy }: { mode: 'all' | 'project' 
             onClick={onPostVacancy}
             className="flex items-center gap-1.5 bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-xl text-xs font-black shadow-sm transition-all whitespace-nowrap self-start sm:self-auto"
           >
-            + Post Vacancy
+            Post Vacancy
           </button>
         )}
       </div>
@@ -320,7 +341,7 @@ export const RequestsView = ({ mode, onPostVacancy }: { mode: 'all' | 'project' 
       ) : visible.length === 0 ? (
         <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center">
           <ClipboardList size={36} className="mx-auto text-gray-300 mb-3" />
-          <p className="text-sm font-semibold text-gray-500">No requests yet. Click + Post Vacancy to be the first to post.</p>
+          <p className="text-sm font-semibold text-gray-500">No requests yet. Click Post Vacancy to be the first to post.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -380,6 +401,12 @@ const RequestCard = ({ req }: { req: WorkRequest }) => {
       )}
 
       <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-gray-600 pt-1">
+        {isProject && req.experienceRequired && (
+          <span className="flex items-center gap-1.5 min-w-0 col-span-2 sm:col-span-1 text-orange-800 font-bold bg-orange-50/80 px-2 py-0.5 rounded-md border border-orange-200/60">
+            <Briefcase size={12} className="text-orange-600 shrink-0" />
+            <span className="truncate">Exp: {req.experienceRequired}</span>
+          </span>
+        )}
         {(isProject ? req.paymentPerDay : req.costPerDay) && (
           <span className="flex items-center gap-1.5 min-w-0">
             <IndianRupee size={12} className="text-green-600 shrink-0" />

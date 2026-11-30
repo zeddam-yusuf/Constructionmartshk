@@ -76,17 +76,26 @@ export const seedPlatform = async (): Promise<void> => {
     { id: 'sample-client-1', name: 'Arjun Mehta (Developer)', phone: '9000000001', role: 'CLIENT', status: 'active', city: 'Mumbai', companyName: 'Mehta Constructions', email: 'arjun@example.com', created_at: new Date().toISOString() },
     { id: 'sample-vendor-1', name: 'Suresh Gupta (Vendor)', phone: '9000000002', role: 'VENDOR', status: 'active', city: 'Pune', companyName: 'Gupta Builders', email: 'suresh@example.com', created_at: new Date().toISOString() },
     { id: 'sample-pmc-1', name: 'Anita Desai (PMC)', phone: '9000000003', role: 'PMC', status: 'active', city: 'Bangalore', companyName: 'Desai PMC', email: 'anita@example.com', created_at: new Date().toISOString() },
-    { id: 'sample-partner-1', name: 'Vikram Singh (Channel Partner)', phone: '9000000004', role: 'CHANNEL_PARTNER', status: 'active', city: 'Delhi', companyName: 'Singh Referrals', email: 'vikram@example.com', created_at: new Date().toISOString() },
     { id: 'sample-labour-1', name: 'Ramesh Yadav (Labour)', phone: '9000000005', role: 'LABOUR', status: 'active', city: 'Noida', experience: '10+ years', charges: '₹700 / day', email: 'ramesh@example.com', created_at: new Date().toISOString() },
     { id: 'sample-supplier-1', name: 'Pooja Mehta (Material Supplier)', phone: '9000000006', role: 'MATERIAL_SUPPLIER', status: 'active', city: 'Chennai', companyName: 'Mehta Traders', category: 'Cement, Steel, Sand', email: 'pooja@example.com', created_at: new Date().toISOString() },
-    { id: 'sample-job-1', name: 'Farhan Khan (Construction & Engineering Staff)', phone: '9000000007', role: 'JOB', status: 'active', city: 'Hyderabad', companyName: 'Khan Engineering', experience: 'Civil Site Engineer', email: 'farhan@example.com', created_at: new Date().toISOString() },
+    { id: 'sample-job-1', name: 'Farhan Khan (Construction & Engineering Staff)', phone: '9000000007', role: 'JOB', status: 'active', city: 'Hyderabad', companyName: 'Khan Engineering', experience: 'Site Engineer', email: 'farhan@example.com', created_at: new Date().toISOString() },
     { id: 'sample-freelancer-1', name: 'Neha Sharma (Freelancer)', phone: '9000000008', role: 'FREELANCER', status: 'active', city: 'Gurgaon', charges: '₹2,000 / day', email: 'neha@example.com', created_at: new Date().toISOString() },
     { id: 'sample-broker-1', name: 'Sanjay Rao (Broker)', phone: '9000000009', role: 'BROKER', status: 'active', city: 'Mumbai', companyName: 'Rao Realty', email: 'sanjay@example.com', created_at: new Date().toISOString() },
-    { id: 'sample-architect-1', name: 'Kavita Verma (Architect)', phone: '9000000010', role: 'ARCHITECT', status: 'active', city: 'Mumbai', companyName: 'Studio Verma Architects', category: 'Architectural Design & Planning', email: 'kavita@example.com', created_at: new Date().toISOString() },
-    { id: 'sample-rmc-1', name: 'UltraMix Concrete (RMC)', phone: '9000000011', role: 'RMC', status: 'active', city: 'Pune', companyName: 'UltraMix RMC Ready-Mix Concrete', category: 'Ready-Mix Concrete / Batching Plant', email: 'ultramix@example.com', created_at: new Date().toISOString() },
-    { id: 'sample-consultant-1', name: 'Dr. Rajesh Kulkarni (Consultant)', phone: '9000000012', role: 'CONSULTANT', status: 'active', city: 'Bangalore', companyName: 'Kulkarni Structural Advisory', category: 'Civil & Structural Consultant', email: 'kulkarni@example.com', created_at: new Date().toISOString() },
-    { id: 'sample-factory-1', name: 'Bharat Precast & AAC (Construction Factory)', phone: '9000000013', role: 'CONSTRUCTION_FACTORY', status: 'active', city: 'Nagpur', companyName: 'Bharat Precast & AAC Blocks Ltd', category: 'Precast Panels, AAC Blocks & Building Materials', email: 'bharatfactory@example.com', created_at: new Date().toISOString() },
-    { id: 'sample-mep-1', name: 'Rohan Sharma (MEP Staff & Supervisor)', phone: '9000000014', role: 'MEP', status: 'active', city: 'Mumbai', companyName: 'Apex MEP Engineering Solutions', category: 'Mechanical, Electrical & Plumbing Staff / Supervisor / Labour', email: 'rohan.mep@example.com', created_at: new Date().toISOString() },
+    { id: 'sample-partner-1', name: 'Vikram Singh (Channel Partner)', phone: '9000000004', role: 'CHANNEL_PARTNER', status: 'active', city: 'Delhi', companyName: 'Singh Referrals', email: 'vikram@example.com', created_at: new Date().toISOString() },
+    { id: 'sample-mep-1', name: 'Tariq Ansari (MEP Staff/Supervisor)', phone: '9000000010', role: 'MEP', status: 'active', city: 'Mumbai', companyName: 'Ansari MEP Solutions', email: 'tariq@example.com', created_at: new Date().toISOString() },
+    { id: 'sample-arch-1', name: 'Ar. Tanvi Shah (Architect)', phone: '9000000011', role: 'ARCHITECT', status: 'active', city: 'Pune', companyName: 'Aura Architects', email: 'tanvi@example.com', created_at: new Date().toISOString() },
+    { id: 'sample-rmc-1', name: 'Rajendra Verma (RMC Plant & Staff)', phone: '9000000012', role: 'RMC', status: 'active', city: 'Navi Mumbai', companyName: 'UltraReady RMC Plant', email: 'rajendra@example.com', created_at: new Date().toISOString() },
+    { id: 'sample-consult-1', name: 'Er. Pradeep Nair (Consultant)', phone: '9000000013', role: 'CONSULTANT', status: 'active', city: 'Bengaluru', companyName: 'Nair Structural Consultants', email: 'pradeep@example.com', created_at: new Date().toISOString() },
+    { id: 'sample-factory-1', name: 'Harish Patel (Construction Factory)', phone: '9000000014', role: 'CONSTRUCTION_FACTORY', status: 'active', city: 'Ahmedabad', companyName: 'Apex Precast & Construction Factory', email: 'harish@example.com', created_at: new Date().toISOString() },
+    { id: 'sample-coaching-1', name: 'Prof. Alok Gupta (Civil Engg Courses & Softwares)', phone: '9000000015', role: 'CIVIL_COACHING', status: 'active', city: 'Delhi NCR', companyName: 'Civil Gurukul Academy & Software Lab', email: 'alok@example.com', created_at: new Date().toISOString() },
+    { id: 'sample-investor-1', name: 'Vikram Singhania (Investor / Finance Partner)', phone: '9000000016', role: 'INVESTOR', status: 'active', city: 'Mumbai', companyName: 'Singhania Capital Partners', email: 'vikram@example.com', created_at: new Date().toISOString() },
+    { id: 'sample-redev-1', name: 'Rajesh Kulkarni (Society Redevelopment)', phone: '9000000017', role: 'SOCIETY_REDEVELOPMENT', status: 'active', city: 'Mumbai', companyName: 'Nav-Kailash CHSL Committee', email: 'kulkarni@example.com', created_at: new Date().toISOString() },
+    { id: 'sample-land-1', name: 'Ramesh Patel (Land / Plot Owner)', phone: '9000000018', role: 'LAND_OWNER', status: 'active', city: 'Pune', companyName: 'Patel Land Holdings', email: 'ramesh.land@example.com', created_at: new Date().toISOString() },
+    { id: 'sample-maint-1', name: 'Anil Deshmukh (Society Maintenance)', phone: '9000000019', role: 'SOCIETY_MAINTENANCE', status: 'active', city: 'Navi Mumbai', companyName: 'Palm Meadows Facility Committee', email: 'deshmukh@example.com', created_at: new Date().toISOString() },
+    { id: 'sample-exhib-1', name: 'Vikramaditya Roy (Civil Engg & Architectural Exhibitions)', phone: '9000000020', role: 'EXHIBITIONS', status: 'active', city: 'Mumbai', companyName: 'ConstroTech International Expo', email: 'vikram.expo@example.com', created_at: new Date().toISOString() },
+    { id: 'sample-audit-1', name: 'Dr. Sameer Joshi (Building Audit & Material Testing)', phone: '9000000021', role: 'BUILDING_AUDIT', status: 'active', city: 'Mumbai', companyName: 'Apex NDT & Material Testing Lab', email: 'sameer.audit@example.com', created_at: new Date().toISOString() },
+    { id: 'sample-legal-1', name: 'Adv. Rajeshwari Sen (Legal & Liaison Consultant)', phone: '9000000022', role: 'LEGAL_LIAISON', status: 'active', city: 'Mumbai', companyName: 'Sen & Associates Legal Chambers', email: 'rajeshwari.legal@example.com', created_at: new Date().toISOString() },
+    { id: 'sample-structural-auditor-1', name: 'Er. Milind Kulkarni (Structural Auditor)', phone: '9000000023', role: 'STRUCTURAL_AUDITOR', status: 'active', city: 'Mumbai', companyName: 'Kulkarni Structural Audit & NDT', email: 'milind.auditor@example.com', created_at: new Date().toISOString() },
   ];
   const { salt: demoSalt, hash: demoHash } = await hashPassword('demo123');
   const all = await dbListUsers();
@@ -98,8 +107,9 @@ export const seedPlatform = async (): Promise<void> => {
 
 export const registerUser = async (payload: RegisterPayload): Promise<{ user: AuthUser; token: string }> => {
   const { name, phone, role, password } = payload;
-  if (!name || !phone || !role || !password) {
-    throw new Error('name, phone, role and password are required.');
+  const noPass = isNoPasswordRole(role);
+  if (!name || !phone || !role || (!password && !noPass)) {
+    throw new Error('Name, phone, and role are required.');
   }
   const cleanPhone = String(phone).trim();
   if (!/^[0-9+ -]{7,15}$/.test(cleanPhone)) {
@@ -111,7 +121,7 @@ export const registerUser = async (payload: RegisterPayload): Promise<{ user: Au
   if (cleanPhone === SUPERADMIN_PHONE) {
     throw new Error('This phone number is reserved for the platform administrator.');
   }
-  if (String(password).length < 6) {
+  if (!noPass && String(password).length < 6) {
     throw new Error('Password must be at least 6 characters long.');
   }
   const existing = await dbFindUserByPhone(cleanPhone);
@@ -119,7 +129,8 @@ export const registerUser = async (payload: RegisterPayload): Promise<{ user: Au
     throw new Error('An account with this phone number already exists. Please login.');
   }
 
-  const { salt, hash } = await hashPassword(String(password));
+  const passToHash = password && String(password).length >= 6 ? String(password) : 'direct123';
+  const { salt, hash } = await hashPassword(passToHash);
   const user: StoredUser = {
     id: crypto.randomUUID(),
     name: String(name).trim(),
@@ -142,17 +153,85 @@ export const registerUser = async (payload: RegisterPayload): Promise<{ user: Au
   return { user: toPublic(user), token };
 };
 
-export const loginUser = async (phone: string, password: string): Promise<{ user: AuthUser; token: string }> => {
-  if (!phone || !password) {
-    throw new Error('Phone number and password are required.');
-  }
-  const user = await dbFindUserByPhone(String(phone).trim());
+export const NO_PASSWORD_ROLES = [
+  'MEP',
+  'ARCHITECT',
+  'RMC',
+  'CONSULTANT',
+  'CONSTRUCTION_FACTORY',
+  'CIVIL_COACHING',
+  'INVESTOR',
+  'SOCIETY_REDEVELOPMENT',
+  'LAND_OWNER',
+  'SOCIETY_MAINTENANCE',
+  'EXHIBITIONS',
+  'BUILDING_AUDIT',
+  'LEGAL_LIAISON',
+  'STRUCTURAL_AUDITOR',
+] as const;
+
+export const isNoPasswordRole = (role?: string | null): boolean => {
+  if (!role) return false;
+  return (NO_PASSWORD_ROLES as readonly string[]).includes(role);
+};
+
+export const loginWithoutPassword = async (roleOrPhone: string): Promise<{ user: AuthUser; token: string }> => {
+  await seedPlatform();
+  const all = await dbListUsers();
+  let user = all.find((u) => u.role === roleOrPhone || u.phone === roleOrPhone);
   if (!user) {
-    throw new Error('No account found for this phone number.');
+    const cleanRole = roleOrPhone;
+    const phone = `90000000${Math.floor(10 + Math.random() * 89)}`;
+    const { salt, hash } = await hashPassword('direct123');
+    user = {
+      id: crypto.randomUUID(),
+      name: `${cleanRole.replace(/_/g, ' ')} Specialist`,
+      phone,
+      role: cleanRole,
+      password_hash: `${salt}:${hash}`,
+      status: 'active',
+      created_at: new Date().toISOString(),
+    };
+    await dbUpsertUser(user);
   }
-  const ok = await verifyPassword(String(password), user.password_hash);
-  if (!ok) {
-    throw new Error('Incorrect password. Please try again.');
+  const token = await signJwt({ sub: user.id, phone: user.phone, role: user.role });
+  return { user: toPublic(user), token };
+};
+
+export const loginUser = async (phone: string, password?: string, roleHint?: string): Promise<{ user: AuthUser; token: string }> => {
+  if (!phone) {
+    if (roleHint && isNoPasswordRole(roleHint)) {
+      return loginWithoutPassword(roleHint);
+    }
+    throw new Error('Phone number is required.');
+  }
+  let user = await dbFindUserByPhone(String(phone).trim());
+  if (!user) {
+    if (roleHint && isNoPasswordRole(roleHint)) {
+      const cleanRole = roleHint;
+      const { salt, hash } = await hashPassword('direct123');
+      user = {
+        id: crypto.randomUUID(),
+        name: `${cleanRole.replace(/_/g, ' ')} Specialist`,
+        phone: String(phone).trim(),
+        role: cleanRole,
+        password_hash: `${salt}:${hash}`,
+        status: 'active',
+        created_at: new Date().toISOString(),
+      };
+      await dbUpsertUser(user);
+    } else {
+      throw new Error('No account found for this phone number.');
+    }
+  }
+  if (!isNoPasswordRole(user.role)) {
+    if (!password) {
+      throw new Error('Password is required.');
+    }
+    const ok = await verifyPassword(String(password), user.password_hash);
+    if (!ok) {
+      throw new Error('Incorrect password. Please try again.');
+    }
   }
   if (user.status !== 'active') {
     throw new Error('Your account has been blocked by the administrator.');
@@ -234,8 +313,17 @@ export const useAuth = () => {
     })();
   }, []);
 
-  const login = useCallback(async (phone: string, password: string) => {
-    const { token, user } = await loginUser(phone, password);
+  const login = useCallback(async (phone: string, password?: string, roleHint?: string) => {
+    const { token, user } = await loginUser(phone, password, roleHint);
+    sessionVersion += 1;
+    setToken(token);
+    storeUser(user);
+    setState({ user, ready: true });
+    return user;
+  }, []);
+
+  const loginWithoutPasswordAction = useCallback(async (roleOrPhone: string) => {
+    const { token, user } = await loginWithoutPassword(roleOrPhone);
     sessionVersion += 1;
     setToken(token);
     storeUser(user);
@@ -269,5 +357,13 @@ export const useAuth = () => {
     }
   }, []);
 
-  return { user: snapshot.user, ready: snapshot.ready, login, register, logout, refreshUser };
+  return { 
+    user: snapshot.user, 
+    ready: snapshot.ready, 
+    login, 
+    loginWithoutPassword: loginWithoutPasswordAction, 
+    register, 
+    logout, 
+    refreshUser 
+  };
 };

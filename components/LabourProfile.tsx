@@ -83,7 +83,7 @@ export function LabourProfile() {
     setIsEditing(false);
     await saveProfile({ name, phone, email, category, experience, charges: baseRate ? `₹${baseRate}/day` : undefined });
     const updatedProfile = {
-      id: user?.id || `labour-profile-${phone || Date.now()}`,
+      id: `labour-profile-ramu`,
       fullName: name,
       email: email,
       mobile: phone,
