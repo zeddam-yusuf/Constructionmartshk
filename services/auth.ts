@@ -97,6 +97,7 @@ export const seedPlatform = async (): Promise<void> => {
     { id: 'sample-audit-1', name: 'Dr. Sameer Joshi (Building Audit & Material Testing)', phone: '9000000021', role: 'BUILDING_AUDIT', status: 'active', city: 'Mumbai', companyName: 'Apex NDT & Material Testing Lab', email: 'sameer.audit@example.com', created_at: new Date().toISOString() },
     { id: 'sample-legal-1', name: 'Adv. Rajeshwari Sen (Legal & Liaison Consultant)', phone: '9000000022', role: 'LEGAL_LIAISON', status: 'active', city: 'Mumbai', companyName: 'Sen & Associates Legal Chambers', email: 'rajeshwari.legal@example.com', created_at: new Date().toISOString() },
     { id: 'sample-structural-auditor-1', name: 'Er. Milind Kulkarni (Structural Auditor)', phone: '9000000023', role: 'STRUCTURAL_AUDITOR', status: 'active', city: 'Mumbai', companyName: 'Kulkarni Structural Audit & NDT', email: 'milind.auditor@example.com', created_at: new Date().toISOString() },
+    { id: 'sample-homeinteriors-1', name: 'Meera Kapoor (Home Interiors)', phone: '9000000026', role: 'HOME_INTERIORS', status: 'active', city: 'Mumbai', companyName: 'AuraKraft Modular & Turnkey Interiors', email: 'meera.interiors@example.com', created_at: new Date().toISOString() },
     { id: 'sample-homeservices-1', name: 'Suresh Nair (Home Services)', phone: '9000000024', role: 'HOME_SERVICES', status: 'active', city: 'Mumbai', companyName: 'QuickFix Home Care & Repairs', email: 'suresh.home@example.com', created_at: new Date().toISOString() },
     { id: 'sample-propertybazar-1', name: 'Rohan Malhotra (Property Bazar)', phone: '9000000025', role: 'PROPERTY_BAZAR', status: 'active', city: 'Mumbai', companyName: 'Property Bazar Verified Realty', email: 'rohan.bazar@example.com', created_at: new Date().toISOString() },
   ];
@@ -173,6 +174,7 @@ export const NO_PASSWORD_ROLES = [
   'BUILDING_AUDIT',
   'LEGAL_LIAISON',
   'STRUCTURAL_AUDITOR',
+  'HOME_INTERIORS',
   'HOME_SERVICES',
   'PROPERTY_BAZAR',
 ] as const;

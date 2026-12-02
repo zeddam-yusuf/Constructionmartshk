@@ -13,6 +13,7 @@ import {
   CivilCoachingServicePortal,
   BuildingAuditServicePortal,
   LegalLiaisonServicePortal,
+  HomeInteriorsServicePortal,
   HomeServicesServicePortal,
   PropertyBazarServicePortal
 } from './SpecializedServicesHub';
@@ -33,7 +34,8 @@ import {
   Search,
   Calculator,
   FileText,
-  Home
+  Home,
+  Palette
 } from 'lucide-react';
 
 export type SpecializedTab = 
@@ -49,6 +51,7 @@ export type SpecializedTab =
   | 'factory'
   | 'coaching'
   | 'legalliaison'
+  | 'homeinteriors'
   | 'homeservices'
   | 'propertybazar';
 
@@ -80,6 +83,7 @@ export const SpecializedServicePagesSection: React.FC<SpecializedServicePagesSec
     if (currentRole === UserRole.CONSTRUCTION_FACTORY) return 'factory';
     if (currentRole === UserRole.CIVIL_COACHING) return 'coaching';
     if (currentRole === UserRole.LEGAL_LIAISON) return 'legalliaison';
+    if (currentRole === UserRole.HOME_INTERIORS) return 'homeinteriors';
     if (currentRole === UserRole.HOME_SERVICES) return 'homeservices';
     if (currentRole === UserRole.PROPERTY_BAZAR) return 'propertybazar';
     return 'investor';
@@ -114,6 +118,8 @@ export const SpecializedServicePagesSection: React.FC<SpecializedServicePagesSec
       setActiveTab('coaching');
     } else if (currentRole === UserRole.LEGAL_LIAISON) {
       setActiveTab('legalliaison');
+    } else if (currentRole === UserRole.HOME_INTERIORS) {
+      setActiveTab('homeinteriors');
     } else if (currentRole === UserRole.HOME_SERVICES) {
       setActiveTab('homeservices');
     } else if (currentRole === UserRole.PROPERTY_BAZAR) {
@@ -144,7 +150,7 @@ export const SpecializedServicePagesSection: React.FC<SpecializedServicePagesSec
     {
       key: 'redevelopment',
       role: UserRole.SOCIETY_REDEVELOPMENT,
-      label: 'Society Redevelopment',
+      label: 'Redevelopment projects',
       subLabel: 'Section 79A Tendering & Feasibility',
       icon: Building2,
       colorCls: 'text-amber-600',
@@ -252,10 +258,20 @@ export const SpecializedServicePagesSection: React.FC<SpecializedServicePagesSec
       badgeText: 'No Password',
     },
     {
+      key: 'homeinteriors',
+      role: UserRole.HOME_INTERIORS,
+      label: 'Home Interiors',
+      subLabel: 'Modular Kitchens, Wardrobes, Ceiling & Turnkey Decor',
+      icon: Palette,
+      colorCls: 'text-amber-700',
+      activeBorderCls: 'border-amber-700 bg-amber-50/70 text-amber-950',
+      badgeText: 'No Password',
+    },
+    {
       key: 'homeservices',
       role: UserRole.HOME_SERVICES,
       label: 'Home Services',
-      subLabel: 'Plumbing, AC Repair, Deep Cleaning & Pest Control',
+      subLabel: 'Plumbing, AC/Fridge, Pest Control, Deep Cleaning, Tank Wash, Grill/Alum, Decor & Movers',
       icon: Home,
       colorCls: 'text-sky-700',
       activeBorderCls: 'border-sky-700 bg-sky-50/70 text-sky-950',
@@ -340,6 +356,7 @@ export const SpecializedServicePagesSection: React.FC<SpecializedServicePagesSec
         {activeTab === 'factory' && <ConstructionFactoryServicePortal />}
         {activeTab === 'coaching' && <CivilCoachingServicePortal />}
         {activeTab === 'legalliaison' && <LegalLiaisonServicePortal />}
+        {activeTab === 'homeinteriors' && <HomeInteriorsServicePortal />}
         {activeTab === 'homeservices' && <HomeServicesServicePortal />}
         {activeTab === 'propertybazar' && <PropertyBazarServicePortal />}
       </div>

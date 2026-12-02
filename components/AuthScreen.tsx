@@ -23,6 +23,7 @@ import exhibitionSymbolImg from '../src/assets/images/exhibition_sym_17924956734
 import buildingAuditSymbolImg from '../src/assets/images/building_audit_symbol_1792503380613.jpg';
 import legalLiaisonSymbolImg from '../src/assets/images/legal_liaison_symbol_1792520026544.jpg';
 import structuralAuditorSymbolImg from '../src/assets/images/structural_auditor_sym_1795803089696.jpg';
+import homeInteriorsSymbolImg from '../src/assets/images/home_interiors_sym_1796238128000.jpg';
 import homeServicesSymbolImg from '../src/assets/images/home_services_sym_1796058253083.jpg';
 import propertyBazarSymbolImg from '../src/assets/images/property_bazar_sym_1796058253594.jpg';
 
@@ -36,7 +37,7 @@ export interface RoleCardItem {
 export const ROLE_CARDS: RoleCardItem[] = [
   { role: UserRole.LAND_OWNER, label: 'Land / Plot Owner', desc: 'Joint Venture (JV/JD), outright sale & monetization', img: brokerSymbolImg },
   { role: UserRole.INVESTOR, label: 'Investor and Finance Partner', desc: 'Project funding, debt syndication & mezzanine capital', img: builderImg },
-  { role: UserRole.SOCIETY_REDEVELOPMENT, label: 'Society Redevelopment', desc: 'Section 79A tendering, feasibility & builder selection', img: buildingRepairImg },
+  { role: UserRole.SOCIETY_REDEVELOPMENT, label: 'Redevelopment projects', desc: 'Section 79A tendering, feasibility & builder selection', img: buildingRepairImg },
   { role: UserRole.CLIENT, label: 'Developer/Builder', desc: 'Hire services & post civil projects', img: developerSymbolImg },
   { role: UserRole.LEGAL_LIAISON, label: 'Legal & Liaison Consultants', desc: 'Law, Documentation and Government Approval Experts (Title Search, JDA, RERA, BMC/MCGM Approvals, IOD, CC, OC & NOCs)', img: legalLiaisonSymbolImg },
   { role: UserRole.CHANNEL_PARTNER, label: 'Channel Partner', desc: 'Refer civil tenders & connect partners directly (0% commission)', img: brokerSymbolImg },
@@ -55,14 +56,15 @@ export const ROLE_CARDS: RoleCardItem[] = [
   { role: UserRole.SOCIETY_MAINTENANCE, label: 'Society Maintenance', desc: 'Housing society AMC, lift, fire safety & solar setup', img: buildingRepairImg },
   { role: UserRole.CIVIL_COACHING, label: 'Civil Engg and architectural courses and softwares', desc: 'Civil Engg & architectural courses, software training & competitive exams', img: civilCoachingSymbolImg },
   { role: UserRole.EXHIBITIONS, label: 'Civil Engg and architectural Exhibitions.', desc: 'National building expos, materials trade shows & tech exhibitions', img: exhibitionSymbolImg },
-  { role: UserRole.HOME_SERVICES, label: 'Home Services', desc: 'Plumbing, AC/appliance repair, deep cleaning, tank cleaning, pest control & decor', img: homeServicesSymbolImg },
+  { role: UserRole.HOME_INTERIORS, label: 'Home Interiors', desc: 'Modular kitchens, wardrobes, false ceiling, lighting & turnkey residential interiors', img: homeInteriorsSymbolImg },
+  { role: UserRole.HOME_SERVICES, label: 'Home Services', desc: 'Plumbing, AC/fridge repair, pest control, deep cleaning, tank wash, grill & aluminium works, home event decoration & packers and movers', img: homeServicesSymbolImg },
   { role: UserRole.PROPERTY_BAZAR, label: 'Property Bazar', desc: 'Buy, sell, rent residential flats, commercial offices, shops & NA plots', img: propertyBazarSymbolImg },
 ];
 
 export const ROLE_LABELS: Record<string, string> = {
   [UserRole.LAND_OWNER]: 'Land / Plot Owner',
   [UserRole.INVESTOR]: 'Investor and Finance Partner',
-  [UserRole.SOCIETY_REDEVELOPMENT]: 'Society Redevelopment',
+  [UserRole.SOCIETY_REDEVELOPMENT]: 'Redevelopment projects',
   [UserRole.CLIENT]: 'Developer/Builder',
   [UserRole.ARCHITECT]: 'Architect',
   [UserRole.CONSULTANT]: 'Consultant',
@@ -83,6 +85,7 @@ export const ROLE_LABELS: Record<string, string> = {
   [UserRole.EXHIBITIONS]: 'Civil Engg and architectural Exhibitions.',
   [UserRole.LEGAL_LIAISON]: 'Legal & Liaison Consultants',
   [UserRole.STRUCTURAL_AUDITOR]: 'Structural Auditor',
+  [UserRole.HOME_INTERIORS]: 'Home Interiors',
   [UserRole.HOME_SERVICES]: 'Home Services',
   [UserRole.PROPERTY_BAZAR]: 'Property Bazar',
 };

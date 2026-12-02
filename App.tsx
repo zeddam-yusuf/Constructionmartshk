@@ -40,6 +40,7 @@ import exhibitionSymbolImg from './src/assets/images/exhibition_sym_179249567341
 import buildingAuditSymbolImg from './src/assets/images/building_audit_symbol_1792503380613.jpg';
 import legalLiaisonSymbolImg from './src/assets/images/legal_liaison_symbol_1792520026544.jpg';
 import structuralAuditorSymbolImg from './src/assets/images/structural_auditor_sym_1795803089696.jpg';
+import homeInteriorsSymbolImg from './src/assets/images/home_interiors_sym_1796238128000.jpg';
 import homeServicesSymbolImg from './src/assets/images/home_services_sym_1796058253083.jpg';
 import propertyBazarSymbolImg from './src/assets/images/property_bazar_sym_1796058253594.jpg';
 import builderImg from './src/assets/images/builder.jpg';
@@ -667,8 +668,9 @@ const DETAILED_SERVICES = [
   {
     category: ServiceType.HOME,
     items: [
-      "Plumbing", "AC/Fridge/Cooler repair", "Fan/Mixer/Gas repair", "Pest control", "Deep cleaning", 
-      "Mattress wash", "Tank cleaning", "Curtain fixing", "Grill works", "Aluminium & Glass work", "Family function decoration"
+      "Plumbing", "AC/Fridge repair", "Pest control", "Deep cleaning", "Tank wash",
+      "Grill & Aluminium works", "Home event decoration", "Packers and movers",
+      "Fan/Mixer/Gas repair", "Mattress wash", "Curtain fixing"
     ]
   },
   {
@@ -772,6 +774,7 @@ export const HOMEPAGE_ROLE_ORDER: UserRole[] = [
   UserRole.SOCIETY_MAINTENANCE,
   UserRole.CIVIL_COACHING,
   UserRole.EXHIBITIONS,
+  UserRole.HOME_INTERIORS,
   UserRole.HOME_SERVICES,
   UserRole.PROPERTY_BAZAR,
 ];
@@ -791,7 +794,7 @@ export const ROLE_SYMBOLS: Record<UserRole, { img: string; label: string; desc: 
   },
   [UserRole.SOCIETY_REDEVELOPMENT]: {
     img: buildingRepairImg,
-    label: 'Society Redevelopment',
+    label: 'Redevelopment projects',
     desc: 'Section 79A tendering, feasibility, PMC & Grade-A builder selection',
     order: 3
   },
@@ -903,29 +906,35 @@ export const ROLE_SYMBOLS: Record<UserRole, { img: string; label: string; desc: 
     desc: 'National building expos, architectural design summit, materials trade shows & tech exhibitions',
     order: 21
   },
+  [UserRole.HOME_INTERIORS]: {
+    img: homeInteriorsSymbolImg,
+    label: 'Home Interiors',
+    desc: 'Modular kitchens, wardrobes, false ceiling, lighting & turnkey residential interiors',
+    order: 22
+  },
   [UserRole.HOME_SERVICES]: {
     img: homeServicesSymbolImg,
     label: 'Home Services',
-    desc: 'Plumbing, AC/appliance repair, deep cleaning, tank wash, pest control & home decor',
-    order: 22
+    desc: 'Plumbing, AC/fridge repair, pest control, deep cleaning, tank wash, grill & aluminium works, home event decoration & packers and movers',
+    order: 23
   },
   [UserRole.PROPERTY_BAZAR]: {
     img: propertyBazarSymbolImg,
     label: 'Property Bazar',
     desc: 'Buy, sell, rent residential apartments, commercial offices, retail shops & NA plots',
-    order: 23
+    order: 24
   },
   [UserRole.BROKER]: {
     img: brokerSymbolImg,
     label: 'Brokers',
     desc: 'RERA Real Estate Agents / Outright Properties / Commercial Mandates',
-    order: 24
+    order: 25
   },
   [UserRole.STRUCTURAL_AUDITOR]: {
     img: structuralAuditorSymbolImg,
     label: 'Structural Auditor',
     desc: 'Municipal structural stability audits, NDT testing, retrofitting & safety certificates',
-    order: 25
+    order: 26
   }
 };
 
@@ -1118,6 +1127,7 @@ const RoleSelection = ({
     else if (role === UserRole.FREELANCER) setCategory('Freelance Consultant');
     else if (role === UserRole.BROKER) setCategory('Real Estate Broker / Channel Partner');
     else if (role === UserRole.STRUCTURAL_AUDITOR) setCategory('Structural Auditor');
+    else if (role === UserRole.HOME_INTERIORS) setCategory('Home Interiors');
     else if (role === UserRole.HOME_SERVICES) setCategory('Home Services');
     else if (role === UserRole.PROPERTY_BAZAR) setCategory('Property Bazar');
     else setCategory('Developer / Client');
@@ -1185,6 +1195,7 @@ const RoleSelection = ({
                  regRole === UserRole.FREELANCER ? 'Freelancer' : 
                  regRole === UserRole.BROKER ? 'Brokers (Real Estate)' :
                  regRole === UserRole.STRUCTURAL_AUDITOR ? 'Structural Auditor' :
+                 regRole === UserRole.HOME_INTERIORS ? 'Home Interiors' :
                  regRole === UserRole.HOME_SERVICES ? 'Home Services' :
                  regRole === UserRole.PROPERTY_BAZAR ? 'Property Bazar' : regRole}
               </p>
@@ -2449,27 +2460,16 @@ const App: React.FC = () => {
               </button>
             </nav>
 
-            {/* Bottom section: Sign Out / Login CTA */}
+            {/* Bottom section: Sign Out / Logout button - sticky bottom (position: sticky, bottom: 0, background: white) */}
             <div className="sticky bottom-0 z-20 bg-white border-t border-gray-150 p-4 shrink-0 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
-               {auth.user ? (
-                 <button 
-                  onClick={() => { setSidebarOpen(false); handleLogout(); }}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 text-sm text-red-600 font-bold hover:bg-red-50 active:bg-red-100 rounded-xl transition-all border border-red-200 bg-red-50/50 cursor-pointer shadow-xs"
-                  title="Sign Out / Logout"
-                 >
-                   <LogOut size={17} />
-                   <span>Sign Out</span>
-                 </button>
-               ) : (
-                 <button 
-                  onClick={() => { setSidebarOpen(false); openLogin('login', effectiveRole || undefined); }}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 text-sm text-white font-bold bg-orange-600 hover:bg-orange-700 rounded-xl transition-all cursor-pointer shadow-xs"
-                  title="Login to View Contact Details"
-                 >
-                   <Lock size={16} />
-                   <span>Login / Sign Up</span>
-                 </button>
-               )}
+               <button 
+                onClick={() => { setSidebarOpen(false); handleLogout(); }}
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 text-sm text-red-600 font-bold hover:bg-red-50 active:bg-red-100 rounded-xl transition-all border border-red-200 bg-red-50/50 cursor-pointer shadow-xs"
+                title="Sign Out / Logout"
+               >
+                 <LogOut size={17} />
+                 <span>Sign Out</span>
+               </button>
             </div>
           </div>
         </aside>
@@ -2593,13 +2593,14 @@ const App: React.FC = () => {
                             effectiveRole === UserRole.CONSTRUCTION_FACTORY ? 'Construction Materials Factory' :
                             effectiveRole === UserRole.CIVIL_COACHING ? 'Civil Engg & Architectural Courses' :
                             effectiveRole === UserRole.INVESTOR ? 'Investor / Finance Partner' :
-                            effectiveRole === UserRole.SOCIETY_REDEVELOPMENT ? 'Society Redevelopment' :
+                            effectiveRole === UserRole.SOCIETY_REDEVELOPMENT ? 'Redevelopment projects' :
                             effectiveRole === UserRole.LAND_OWNER ? 'Land / Plot Owner' :
                             effectiveRole === UserRole.SOCIETY_MAINTENANCE ? 'Society Maintenance' :
                             effectiveRole === UserRole.EXHIBITIONS ? 'Civil Engg and Architectural Exhibitions' :
                             effectiveRole === UserRole.LEGAL_LIAISON ? 'Legal & Liaison Consultants' :
                             effectiveRole === UserRole.BUILDING_AUDIT ? 'Building Audit & Material Testing' :
                             effectiveRole === UserRole.STRUCTURAL_AUDITOR ? 'Structural Auditor' :
+                            effectiveRole === UserRole.HOME_INTERIORS ? 'Home Interiors' :
                             effectiveRole === UserRole.HOME_SERVICES ? 'Home Services' :
                             effectiveRole === UserRole.PROPERTY_BAZAR ? 'Property Bazar' : 'User'
                       }</>

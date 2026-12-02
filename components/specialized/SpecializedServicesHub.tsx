@@ -1681,35 +1681,416 @@ export const LegalLiaisonServicePortal: React.FC = () => {
   );
 };
 
-// ======================== 9. HOME SERVICES ========================
-export const HomeServicesServicePortal: React.FC = () => {
-  const { user: authUser } = useAuth();
-  const [selectedCategory, setSelectedCategory] = useState<'all' | 'repairs' | 'cleaning' | 'fixtures'>('all');
-  const [bookedId, setBookedId] = useState<string | null>(null);
+// ======================== 9. HOME INTERIORS ========================
+type HomeInteriorSubCategory =
+  | 'all'
+  | 'modular-kitchen'
+  | 'wardrobes-storage'
+  | 'living-bedroom'
+  | 'false-ceiling-lighting'
+  | 'turnkey-interiors';
 
-  const services = [
-    { id: 'hs-1', cat: 'repairs', title: 'Plumbing & Leakage Repair', price: 'From ₹299 / visit', time: '60 mins arrival', rating: 4.9, desc: 'Tap replacement, concealed pipeline leak detection, bathroom fittings & drainage unclogging.' },
-    { id: 'hs-2', cat: 'repairs', title: 'AC / Fridge / Cooler Repair & Servicing', price: 'From ₹499 / service', time: 'Same-day slot', rating: 4.8, desc: 'Split & window AC jet-pump servicing, gas refilling, compressor & inverter PCB repair.' },
-    { id: 'hs-3', cat: 'repairs', title: 'Fan / Mixer / Gas Stove Repair', price: 'From ₹249 / visit', time: 'Same-day slot', rating: 4.7, desc: 'Ceiling fan capacitor/winding, kitchen chimney, hob/gas burner & home appliance servicing.' },
-    { id: 'hs-4', cat: 'cleaning', title: 'Pest Control & Termite Treatment', price: 'From ₹999 / 1BHK', time: 'Odorless gel & spray', rating: 4.9, desc: 'Cockroach, bedbug, mosquito & anti-termite wood/wall drilling warranty treatment.' },
-    { id: 'hs-5', cat: 'cleaning', title: 'Full Home Deep Cleaning & Mattress Wash', price: 'From ₹2,499 / home', time: '4-5 hrs team', rating: 4.8, desc: 'Mechanized floor scrubbing, kitchen degreasing, bathroom descaling & steam mattress sanitization.' },
-    { id: 'hs-6', cat: 'cleaning', title: 'Overhead & Underground Water Tank Cleaning', price: 'From ₹799 / tank', time: 'UV + vacuum flush', rating: 4.9, desc: '6-stage mechanized dewatering, high-pressure jet wash, antibacterial spray & UV sterilization.' },
-    { id: 'hs-7', cat: 'fixtures', title: 'Curtain Fixing, Grill & Aluminium Glass Work', price: 'From ₹399 / visit', time: 'Custom measurement', rating: 4.8, desc: 'Curtain rod/track drilling, MS safety grill fabrication, mosquito mesh & sliding window rollers.' },
-    { id: 'hs-8', cat: 'fixtures', title: 'Family Function & Home Event Decoration', price: 'From ₹3,500 / setup', time: 'Custom themes', rating: 4.9, desc: 'Floral backdrop, warm fairy lighting, pooja mandap & terrace celebration setup at home.' },
+export const HomeInteriorsServicePortal: React.FC = () => {
+  const { user: authUser } = useAuth();
+  const [selectedCategory, setSelectedCategory] = useState<HomeInteriorSubCategory>('all');
+  const [quotedId, setQuotedId] = useState<string | null>(null);
+
+  const subCategories: { id: Exclude<HomeInteriorSubCategory, 'all'>; label: string }[] = [
+    { id: 'modular-kitchen', label: 'Modular Kitchens' },
+    { id: 'wardrobes-storage', label: 'Wardrobes & Storage' },
+    { id: 'living-bedroom', label: 'Living & Bedroom' },
+    { id: 'false-ceiling-lighting', label: 'False Ceiling & Lighting' },
+    { id: 'turnkey-interiors', label: 'Turnkey 1BHK–3BHK' },
   ];
 
-  const filtered = services.filter(s => selectedCategory === 'all' || s.cat === selectedCategory);
+  const packages: {
+    id: string;
+    cat: Exclude<HomeInteriorSubCategory, 'all'>;
+    subCategoryLabel: string;
+    title: string;
+    price: string;
+    timeline: string;
+    rating: number;
+    desc: string;
+  }[] = [
+    {
+      id: 'hi-1',
+      cat: 'modular-kitchen',
+      subCategoryLabel: 'Modular Kitchens',
+      title: 'BWP Marine Ply L-Shape / U-Shape Modular Kitchen',
+      price: 'From ₹1,45,000',
+      timeline: '25-day delivery',
+      rating: 4.9,
+      desc: 'HDHMR / Century BWP ply, Hettich soft-close channels, acrylic/PU shutter finish & quartz counter.',
+    },
+    {
+      id: 'hi-2',
+      cat: 'modular-kitchen',
+      subCategoryLabel: 'Modular Kitchens',
+      title: 'Parallel & Island Kitchen with Tall Pantry Units',
+      price: 'From ₹2,10,000',
+      timeline: '30-day delivery',
+      rating: 4.8,
+      desc: 'Built-in appliance tower, corner carousel fittings, under-cabinet LED profile & chimney ducting.',
+    },
+    {
+      id: 'hi-3',
+      cat: 'wardrobes-storage',
+      subCategoryLabel: 'Wardrobes & Storage',
+      title: 'Floor-to-Ceiling Sliding & Hinged Wardrobes',
+      price: 'From ₹1,350 / sq.ft',
+      timeline: '20-day delivery',
+      rating: 4.9,
+      desc: 'Fluted laminate / glass-profile shutters, loft storage, sensor strip lights & locker drawers.',
+    },
+    {
+      id: 'hi-4',
+      cat: 'living-bedroom',
+      subCategoryLabel: 'Living & Bedroom',
+      title: 'TV Console, Wall Panelling & Hydraulic Bed Set',
+      price: 'From ₹85,000 / room',
+      timeline: '21-day delivery',
+      rating: 4.8,
+      desc: 'CNC fluted MDF/charcoal wall cladding, concealed wiring TV unit, study desk & hydraulic storage bed.',
+    },
+    {
+      id: 'hi-5',
+      cat: 'false-ceiling-lighting',
+      subCategoryLabel: 'False Ceiling & Lighting',
+      title: 'Gypsum / POP False Ceiling & Cove Profile Lighting',
+      price: 'From ₹110 / sq.ft',
+      timeline: '7-10 days finish',
+      rating: 4.9,
+      desc: 'Saint-Gobain gypsum boards, GI perimeter channels, magnetic track lights, COB spots & warm LED coves.',
+    },
+    {
+      id: 'hi-6',
+      cat: 'false-ceiling-lighting',
+      subCategoryLabel: 'False Ceiling & Lighting',
+      title: 'Royal Texture Paint, Wallpaper & Acoustic Panels',
+      price: 'From ₹42 / sq.ft',
+      timeline: '5-day turnaround',
+      rating: 4.8,
+      desc: 'Asian Paints Royale / Italian stucco texture, custom 3D murals & wood-slat acoustic backdrops.',
+    },
+    {
+      id: 'hi-7',
+      cat: 'turnkey-interiors',
+      subCategoryLabel: 'Turnkey 1BHK–3BHK',
+      title: 'Complete 2 BHK Turnkey Interior Package (3D + Execution)',
+      price: 'From ₹5.40 Lakhs',
+      timeline: '45-day handover',
+      rating: 4.9,
+      desc: '3D renders, modular kitchen, 2 wardrobes, TV unit, false ceiling, painting & electrical fixtures.',
+    },
+    {
+      id: 'hi-8',
+      cat: 'turnkey-interiors',
+      subCategoryLabel: 'Turnkey 1BHK–3BHK',
+      title: 'Luxury 3 BHK Bespoke Interior & Custom Furniture',
+      price: 'From ₹8.90 Lakhs',
+      timeline: '60-day handover',
+      rating: 4.9,
+      desc: 'Veneer & PU finishes, Italian marble cladding, smart home lighting automation & 10-year warranty.',
+    },
+  ];
+
+  const filtered = packages.filter((p) => selectedCategory === 'all' || p.cat === selectedCategory);
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-gradient-to-r from-amber-950 via-orange-900 to-slate-900 text-white p-6 rounded-2xl shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span className="text-[10px] font-black uppercase tracking-wider bg-amber-500/30 text-amber-200 border border-amber-400/30 px-2.5 py-1 rounded-full">
+            Category 22 · Turnkey Interior Design & Execution
+          </span>
+          <h3 className="text-xl font-black mt-2">Home Interiors — Modular Kitchens, Wardrobes & Full Home Design</h3>
+          <p className="text-xs text-amber-100 mt-1 max-w-2xl">
+            Verified interior designers & factory-finish turnkey contractors for modular kitchens, wardrobes, false ceilings, wall finishes & complete 1BHK–3BHK home interiors.
+          </p>
+        </div>
+        <div className="text-right hidden sm:block shrink-0">
+          <span className="text-xs text-amber-300 font-semibold block">Factory Finish Warranty</span>
+          <span className="text-lg font-black text-white">45-Day Move-In Guarantee</span>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setSelectedCategory('all')}
+          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            selectedCategory === 'all' ? 'bg-amber-700 text-white shadow-xs' : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
+          }`}
+        >
+          All Home Interiors ({packages.length})
+        </button>
+        {subCategories.map((tab) => {
+          const count = packages.filter((p) => p.cat === tab.id).length;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSelectedCategory(tab.id)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                selectedCategory === tab.id ? 'bg-amber-700 text-white shadow-xs' : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
+              }`}
+            >
+              {tab.label} ({count})
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {filtered.map((item) => (
+          <div key={item.id} className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex flex-col justify-between space-y-3">
+            <div>
+              <div className="flex items-center justify-between gap-1 text-[10px] font-bold mb-1.5">
+                <span className="bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-full truncate">
+                  {item.subCategoryLabel} · {item.timeline}
+                </span>
+                <span className="flex items-center gap-0.5 text-amber-600 font-black shrink-0"><Star size={11} className="fill-amber-500 text-amber-500" /> {item.rating}</span>
+              </div>
+              <h4 className="font-extrabold text-sm text-gray-900 leading-snug">{item.title}</h4>
+              <p className="text-xs text-gray-500 mt-1 leading-relaxed">{item.desc}</p>
+            </div>
+            <div className="pt-3 border-t border-gray-100 flex items-center justify-between">
+              <span className="text-xs font-black text-amber-800">{item.price}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!authUser) {
+                    requestLoginPrompt('HOME_INTERIORS', 'login');
+                    return;
+                  }
+                  setQuotedId(item.id);
+                }}
+                className="px-3 py-1.5 bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1"
+              >
+                {!authUser && <Lock size={11} />}
+                <span>{quotedId === item.id ? 'Quote Sent' : authUser ? 'Get 3D Quote' : 'Login to Book'}</span>
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ======================== 10. HOME SERVICES ========================
+type HomeServiceSubCategory =
+  | 'all'
+  | 'plumbing'
+  | 'ac-fridge-repair'
+  | 'pest-control'
+  | 'deep-cleaning'
+  | 'tank-wash'
+  | 'grill-aluminium'
+  | 'home-event-decoration'
+  | 'packers-movers';
+
+export const HomeServicesServicePortal: React.FC = () => {
+  const { user: authUser } = useAuth();
+  const [selectedCategory, setSelectedCategory] = useState<HomeServiceSubCategory>('all');
+  const [bookedId, setBookedId] = useState<string | null>(null);
+
+  const subCategories: { id: Exclude<HomeServiceSubCategory, 'all'>; label: string }[] = [
+    { id: 'plumbing', label: 'Plumbing' },
+    { id: 'ac-fridge-repair', label: 'AC / Fridge Repair' },
+    { id: 'pest-control', label: 'Pest Control' },
+    { id: 'deep-cleaning', label: 'Deep Cleaning' },
+    { id: 'tank-wash', label: 'Tank Wash' },
+    { id: 'grill-aluminium', label: 'Grill & Aluminium Works' },
+    { id: 'home-event-decoration', label: 'Home Event Decoration' },
+    { id: 'packers-movers', label: 'Packers & Movers' },
+  ];
+
+  const services: {
+    id: string;
+    cat: Exclude<HomeServiceSubCategory, 'all'>;
+    subCategoryLabel: string;
+    title: string;
+    price: string;
+    time: string;
+    rating: number;
+    desc: string;
+  }[] = [
+    {
+      id: 'hs-1',
+      cat: 'plumbing',
+      subCategoryLabel: 'Plumbing',
+      title: 'Tap, Mixer & Concealed Leak Repair',
+      price: 'From ₹299 / visit',
+      time: '60 mins arrival',
+      rating: 4.9,
+      desc: 'Concealed pipeline leak detection, bathroom fittings, angle cock & mixer cartridge replacement.',
+    },
+    {
+      id: 'hs-2',
+      cat: 'plumbing',
+      subCategoryLabel: 'Plumbing',
+      title: 'Drainage Unclogging & WC Installation',
+      price: 'From ₹449 / visit',
+      time: 'Same-day slot',
+      rating: 4.8,
+      desc: 'Blocked kitchen/bathroom line clearing, flush tank repair, wash basin & motor pump setup.',
+    },
+    {
+      id: 'hs-3',
+      cat: 'ac-fridge-repair',
+      subCategoryLabel: 'AC / Fridge Repair',
+      title: 'Split & Window AC Servicing & Gas Refill',
+      price: 'From ₹499 / service',
+      time: 'Same-day slot',
+      rating: 4.9,
+      desc: 'Foam-jet coil wash, R32/R410A gas charging, water-drip fix & inverter PCB diagnostics.',
+    },
+    {
+      id: 'hs-4',
+      cat: 'ac-fridge-repair',
+      subCategoryLabel: 'AC / Fridge Repair',
+      title: 'Refrigerator & Deep Freezer Repair',
+      price: 'From ₹399 / visit',
+      time: 'Same-day slot',
+      rating: 4.8,
+      desc: 'Single/double-door & side-by-side fridge compressor, thermostat, relay & cooling issue repair.',
+    },
+    {
+      id: 'hs-5',
+      cat: 'pest-control',
+      subCategoryLabel: 'Pest Control',
+      title: 'General Pest Control (Cockroach, Ant & Bedbug)',
+      price: 'From ₹999 / 1BHK',
+      time: 'Odorless gel & spray',
+      rating: 4.9,
+      desc: 'Child- and pet-safe herbal gel baiting, kitchen hinge treatment & bedbug herbal misting.',
+    },
+    {
+      id: 'hs-6',
+      cat: 'pest-control',
+      subCategoryLabel: 'Pest Control',
+      title: 'Anti-Termite Wood & Wall Treatment',
+      price: 'From ₹2,200 / home',
+      time: '2-year warranty',
+      rating: 4.8,
+      desc: 'Precision drill-fill-seal perimeter barrier for wardrobes, door frames & damp wall junctions.',
+    },
+    {
+      id: 'hs-7',
+      cat: 'deep-cleaning',
+      subCategoryLabel: 'Deep Cleaning',
+      title: 'Full Home Mechanized Deep Cleaning',
+      price: 'From ₹2,499 / home',
+      time: '4-5 hrs team',
+      rating: 4.9,
+      desc: 'Floor scrubbing machine, balcony pressure wash, window track vacuuming & fan/light dusting.',
+    },
+    {
+      id: 'hs-8',
+      cat: 'deep-cleaning',
+      subCategoryLabel: 'Deep Cleaning',
+      title: 'Kitchen, Bathroom & Sofa/Mattress Steam Clean',
+      price: 'From ₹1,199 / combo',
+      time: 'Eco-safe chemicals',
+      rating: 4.8,
+      desc: 'Chimney & tile degreasing, hard-water scale removal & hot-water extraction upholstery wash.',
+    },
+    {
+      id: 'hs-9',
+      cat: 'tank-wash',
+      subCategoryLabel: 'Tank Wash',
+      title: 'Overhead & Loft Water Tank 6-Stage Wash',
+      price: 'From ₹799 / tank',
+      time: 'UV + vacuum flush',
+      rating: 4.9,
+      desc: 'Mechanized dewatering, sludge suction, high-pressure rotary jetting & UV antibacterial rinse.',
+    },
+    {
+      id: 'hs-10',
+      cat: 'tank-wash',
+      subCategoryLabel: 'Tank Wash',
+      title: 'Underground Sump & Society Reservoir Wash',
+      price: 'From ₹1,899 / sump',
+      time: 'Food-grade sanitize',
+      rating: 4.8,
+      desc: 'Heavy sediment removal, wall scrubbing, anti-fungal chlorination & TDS safety check.',
+    },
+    {
+      id: 'hs-11',
+      cat: 'grill-aluminium',
+      subCategoryLabel: 'Grill & Aluminium Works',
+      title: 'MS Safety Grill, Balcony Rail & Invisible Grill',
+      price: 'From ₹240 / sq.ft',
+      time: 'Custom measurement',
+      rating: 4.8,
+      desc: 'Window safety grills, SS316 invisible balcony cables, pigeon net & gate welding repairs.',
+    },
+    {
+      id: 'hs-12',
+      cat: 'grill-aluminium',
+      subCategoryLabel: 'Grill & Aluminium Works',
+      title: 'Aluminium Sliding Windows & Mosquito Mesh',
+      price: 'From ₹380 / sq.ft',
+      time: 'Site measurement',
+      rating: 4.8,
+      desc: 'Domal/Jindal aluminium frames, toughened glass partitions, sliding rollers & pleated mesh.',
+    },
+    {
+      id: 'hs-13',
+      cat: 'home-event-decoration',
+      subCategoryLabel: 'Home Event Decoration',
+      title: 'Birthday, Anniversary & Pooja Mandap Decor',
+      price: 'From ₹3,500 / setup',
+      time: 'Custom themes',
+      rating: 4.9,
+      desc: 'Fresh floral backdrop, balloon arches, brass urli & traditional pooja/festive mandap styling.',
+    },
+    {
+      id: 'hs-14',
+      cat: 'home-event-decoration',
+      subCategoryLabel: 'Home Event Decoration',
+      title: 'Terrace Party, Haldi & Housewarming Lighting',
+      price: 'From ₹5,500 / setup',
+      time: 'Same-day install',
+      rating: 4.9,
+      desc: 'Warm fairy curtains, marigold drapes, welcome signage & cozy seating setup for home events.',
+    },
+    {
+      id: 'hs-15',
+      cat: 'packers-movers',
+      subCategoryLabel: 'Packers & Movers',
+      title: 'Local Home Shifting (1BHK–3BHK) End-to-End',
+      price: 'From ₹3,999 / move',
+      time: '3-layer packing',
+      rating: 4.9,
+      desc: 'Corrugated boxes, bubble/foam wrap, furniture dismantling & reassembly in closed-body trucks.',
+    },
+    {
+      id: 'hs-16',
+      cat: 'packers-movers',
+      subCategoryLabel: 'Packers & Movers',
+      title: 'Intercity Relocation & Appliance/Vehicle Move',
+      price: 'From ₹9,500 / move',
+      time: 'GPS tracked',
+      rating: 4.8,
+      desc: 'Door-to-door domestic relocation with fragile wooden crating, transit coverage & live tracking.',
+    },
+  ];
+
+  const filtered = services.filter((s) => selectedCategory === 'all' || s.cat === selectedCategory);
 
   return (
     <div className="space-y-6">
       <div className="bg-gradient-to-r from-sky-900 via-cyan-900 to-slate-900 text-white p-6 rounded-2xl shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span className="text-[10px] font-black uppercase tracking-wider bg-cyan-500/30 text-cyan-200 border border-cyan-400/30 px-2.5 py-1 rounded-full">
-            Category 22 · Doorstep Technicians
+            Category 23 · Doorstep Technicians & Home Care
           </span>
-          <h3 className="text-xl font-black mt-2">Home Services — Repairs, Cleaning & Fixtures</h3>
-          <p className="text-xs text-cyan-100 mt-1 max-w-xl">
-            Verified doorstep specialists for plumbing, AC/fridge repair, pest control, deep cleaning, tank wash, grill & aluminium works, and home event decoration.
+          <h3 className="text-xl font-black mt-2">Home Services — Repairs, Cleaning, Fixtures & Relocation</h3>
+          <p className="text-xs text-cyan-100 mt-1 max-w-2xl">
+            Verified doorstep specialists across 8 sub-categories: plumbing, AC/fridge repair, pest control, deep cleaning, tank wash, grill &amp; aluminium works, home event decoration, and packers &amp; movers.
           </p>
         </div>
         <div className="text-right hidden sm:block shrink-0">
@@ -1719,31 +2100,41 @@ export const HomeServicesServicePortal: React.FC = () => {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        {[
-          { id: 'all', label: `All Home Services (${services.length})` },
-          { id: 'repairs', label: 'Plumbing & Appliance Repairs' },
-          { id: 'cleaning', label: 'Deep Cleaning, Tank & Pest Control' },
-          { id: 'fixtures', label: 'Grill, Aluminium, Curtain & Decor' },
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setSelectedCategory(tab.id as any)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              selectedCategory === tab.id ? 'bg-sky-600 text-white shadow-xs' : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+        <button
+          type="button"
+          onClick={() => setSelectedCategory('all')}
+          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            selectedCategory === 'all' ? 'bg-sky-600 text-white shadow-xs' : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
+          }`}
+        >
+          All Home Services ({services.length})
+        </button>
+        {subCategories.map((tab) => {
+          const count = services.filter((s) => s.cat === tab.id).length;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSelectedCategory(tab.id)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                selectedCategory === tab.id ? 'bg-sky-600 text-white shadow-xs' : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
+              }`}
+            >
+              {tab.label} ({count})
+            </button>
+          );
+        })}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {filtered.map((s) => (
           <div key={s.id} className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex flex-col justify-between space-y-3">
             <div>
-              <div className="flex items-center justify-between text-[10px] font-bold mb-1.5">
-                <span className="bg-sky-50 text-sky-700 border border-sky-100 px-2 py-0.5 rounded-full">{s.time}</span>
-                <span className="flex items-center gap-0.5 text-amber-600 font-black"><Star size={11} className="fill-amber-500 text-amber-500" /> {s.rating}</span>
+              <div className="flex items-center justify-between gap-1 text-[10px] font-bold mb-1.5">
+                <span className="bg-sky-50 text-sky-700 border border-sky-100 px-2 py-0.5 rounded-full truncate">
+                  {s.subCategoryLabel} · {s.time}
+                </span>
+                <span className="flex items-center gap-0.5 text-amber-600 font-black shrink-0"><Star size={11} className="fill-amber-500 text-amber-500" /> {s.rating}</span>
               </div>
               <h4 className="font-extrabold text-sm text-gray-900 leading-snug">{s.title}</h4>
               <p className="text-xs text-gray-500 mt-1 leading-relaxed">{s.desc}</p>
@@ -1772,7 +2163,7 @@ export const HomeServicesServicePortal: React.FC = () => {
   );
 };
 
-// ======================== 10. PROPERTY BAZAR ========================
+// ======================== 11. PROPERTY BAZAR ========================
 export const PropertyBazarServicePortal: React.FC = () => {
   const { user: authUser } = useAuth();
   const [dealType, setDealType] = useState<'all' | 'Buy' | 'Rent' | 'Commercial' | 'Plots'>('all');
@@ -1833,7 +2224,7 @@ export const PropertyBazarServicePortal: React.FC = () => {
       <div className="bg-gradient-to-r from-emerald-950 via-teal-900 to-slate-900 text-white p-6 rounded-2xl shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 px-2.5 py-1 rounded-full">
-            Category 23 · Verified Real Estate Marketplace
+            Category 24 · Verified Real Estate Marketplace
           </span>
           <h3 className="text-xl font-black mt-2">Property Bazar — Buy, Sell, Rent & Commercial Deals</h3>
           <p className="text-xs text-emerald-100 mt-1 max-w-xl">

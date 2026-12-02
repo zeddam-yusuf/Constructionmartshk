@@ -240,6 +240,7 @@ const roleToClassifiedGroup = (role: string): Exclude<ClassifiedGroup, 'All'> =>
     case 'STRUCTURAL_AUDITOR':
     case 'LEGAL_LIAISON':
       return 'Auditor & Legal';
+    case 'HOME_INTERIORS':
     case 'HOME_SERVICES':
       return 'Home Services';
     case 'PROPERTY_BAZAR':
