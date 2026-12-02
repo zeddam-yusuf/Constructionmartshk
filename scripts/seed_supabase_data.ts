@@ -1,7 +1,5 @@
-import { createClient } from '@supabase/supabase-js';
-
-const SUPABASE_URL = 'https://zcagvktgitwmrccikgas.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_swhL5N6SWjiiP1xchzdV_A_bCCCIbvB';
+const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || '';
+const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || '';
 
 export interface SeedRecord {
   sr: number;
@@ -85,6 +83,9 @@ export const uploadedFile2Data: SeedRecord[] = [
 ];
 
 export async function uploadToSupabase() {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    throw new Error('Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY environment variable.');
+  }
   console.log('--- Seeding Supabase with uploaded records ---');
   
   const allRecords: SeedRecord[] = [...uploadedFile1Data, ...uploadedFile2Data];
