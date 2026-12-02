@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { saveSubmission } from '../../services/supabase';
+import { useAuth, requestLoginPrompt } from '../../services/auth';
 import { 
   Zap, 
   Wrench, 
@@ -25,11 +26,13 @@ import {
   Search,
   Sparkles,
   FlaskConical,
-  Filter
+  Filter,
+  Lock
 } from 'lucide-react';
 
 // ======================== 1. MEP STAFF & LABOUR ========================
 export const MEPServicePortal: React.FC = () => {
+  const { user: authUser } = useAuth();
   const [selectedRole, setSelectedRole] = useState<'all' | 'staff' | 'labour'>('all');
   const [inquiryName, setInquiryName] = useState('');
   const [inquiryPhone, setInquiryPhone] = useState('');
@@ -49,6 +52,10 @@ export const MEPServicePortal: React.FC = () => {
 
   const handleInquiry = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!authUser) {
+      requestLoginPrompt('MEP', 'login');
+      return;
+    }
     if (!inquiryName || !inquiryPhone) return;
     await saveSubmission('inquiry', {
       service: 'MEP Staff and Labour',
@@ -131,10 +138,17 @@ export const MEPServicePortal: React.FC = () => {
                 <span className="text-xs font-black text-gray-900">{p.rate}</span>
               </div>
               <button 
-                onClick={() => { setInquiryReq(`Direct booking for ${p.name} (${p.title})`); }}
-                className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition-colors"
+                onClick={() => {
+                  if (!authUser) {
+                    requestLoginPrompt('MEP', 'login');
+                    return;
+                  }
+                  setInquiryReq(`Direct booking for ${p.name} (${p.title})`);
+                }}
+                className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition-colors flex items-center gap-1"
               >
-                Book Shift
+                {!authUser && <Lock size={11} />}
+                <span>{authUser ? 'Book Shift' : 'Login to Book'}</span>
               </button>
             </div>
           </div>
@@ -360,17 +374,26 @@ export const RMCServicePortal: React.FC = () => {
 
 // ======================== 4. CONSULTANT ========================
 export const ConsultantServicePortal: React.FC = () => {
+  const { user: authUser } = useAuth();
+  const [bookedAuditTitle, setBookedAuditTitle] = useState<string | null>(null);
   return (
     <div className="space-y-6">
       <div className="bg-gradient-to-r from-emerald-950 via-teal-950 to-slate-900 text-white p-6 rounded-2xl shadow-md">
         <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-500/30 text-emerald-300 border border-emerald-400/30 px-2.5 py-1 rounded-full">
-          Open Service · No Password Needed
+          Public Service Directory · Login for Contact
         </span>
         <h3 className="text-xl font-black mt-2">Civil, Structural & Geotechnical Consultants</h3>
         <p className="text-xs text-emerald-200 mt-1 max-w-xl">
           Structural stability certificates, ultrasonic & rebound hammer NDT audits, borewell geotech soil testing, and peer structural reviews.
         </p>
       </div>
+
+      {bookedAuditTitle && (
+        <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-bold flex items-center gap-2">
+          <CheckCircle2 size={15} className="text-emerald-600" />
+          <span>Audit booking request registered for {bookedAuditTitle}. Consultant contact details shared.</span>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {[
@@ -385,8 +408,19 @@ export const ConsultantServicePortal: React.FC = () => {
             </div>
             <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
               <span className="text-xs font-black text-emerald-700">{c.fee}</span>
-              <button className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-colors">
-                Book Audit
+              <button
+                type="button"
+                onClick={() => {
+                  if (!authUser) {
+                    requestLoginPrompt('CONSULTANT', 'login');
+                    return;
+                  }
+                  setBookedAuditTitle(c.title);
+                }}
+                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-colors flex items-center gap-1"
+              >
+                {!authUser && <Lock size={11} />}
+                <span>{authUser ? 'Book Audit' : 'Login to Book'}</span>
               </button>
             </div>
           </div>
@@ -398,17 +432,26 @@ export const ConsultantServicePortal: React.FC = () => {
 
 // ======================== 5. CONSTRUCTION FACTORY ========================
 export const ConstructionFactoryServicePortal: React.FC = () => {
+  const { user: authUser } = useAuth();
+  const [quotedProduct, setQuotedProduct] = useState<string | null>(null);
   return (
     <div className="space-y-6">
       <div className="bg-gradient-to-r from-zinc-900 via-neutral-900 to-slate-900 text-white p-6 rounded-2xl shadow-md">
         <span className="text-[10px] font-black uppercase tracking-wider bg-zinc-500/30 text-zinc-300 border border-zinc-400/30 px-2.5 py-1 rounded-full">
-          Open Service · No Password Needed
+          Public Catalog · Login for Direct Factory Contact
         </span>
         <h3 className="text-xl font-black mt-2">Precast & Off-Site Construction Factory</h3>
         <p className="text-xs text-zinc-300 mt-1 max-w-xl">
           Factory-manufactured precast boundary walls, U-drains, box culverts, lightweight precast wall panels and PEB steel components.
         </p>
       </div>
+
+      {quotedProduct && (
+        <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-bold flex items-center gap-2">
+          <CheckCircle2 size={15} className="text-emerald-600" />
+          <span>Factory quotation requested for {quotedProduct}. Dispatch desk will respond shortly.</span>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {[
@@ -429,8 +472,19 @@ export const ConstructionFactoryServicePortal: React.FC = () => {
                 <span className="text-[10px] text-gray-400 block font-bold">Factory Rate</span>
                 <span className="text-xs font-black text-gray-900">{f.rate}</span>
               </div>
-              <button className="px-3 py-1.5 bg-zinc-800 hover:bg-black text-white text-xs font-bold rounded-lg transition-colors">
-                Request Quote
+              <button
+                type="button"
+                onClick={() => {
+                  if (!authUser) {
+                    requestLoginPrompt('CONSTRUCTION_FACTORY', 'login');
+                    return;
+                  }
+                  setQuotedProduct(f.name);
+                }}
+                className="px-3 py-1.5 bg-zinc-800 hover:bg-black text-white text-xs font-bold rounded-lg transition-colors flex items-center gap-1"
+              >
+                {!authUser && <Lock size={11} />}
+                <span>{authUser ? 'Request Quote' : 'Login for Quote'}</span>
               </button>
             </div>
           </div>
@@ -442,17 +496,26 @@ export const ConstructionFactoryServicePortal: React.FC = () => {
 
 // ======================== 6. CIVIL ENGG AND ARCHITECTURAL COURSES AND SOFTWARES ========================
 export const CivilCoachingServicePortal: React.FC = () => {
+  const { user: authUser } = useAuth();
+  const [enrolledCourse, setEnrolledCourse] = useState<string | null>(null);
   return (
     <div className="space-y-6">
       <div className="bg-gradient-to-r from-red-950 via-slate-900 to-rose-950 text-white p-6 rounded-2xl shadow-md">
         <span className="text-[10px] font-black uppercase tracking-wider bg-rose-500/30 text-rose-300 border border-rose-400/30 px-2.5 py-1 rounded-full">
-          Open Service · No Password Needed
+          Public Course Catalog · Login to Enroll
         </span>
         <h3 className="text-xl font-black mt-2">Civil Engg and architectural courses and softwares (instead of civil engg coaching)</h3>
         <p className="text-xs text-rose-200 mt-1 max-w-xl">
           AutoCAD 2D/3D, Revit BIM Modeling, ETABS structural design, Primavera P6, GATE Civil & State AE/JE competitive exams masterclasses.
         </p>
       </div>
+
+      {enrolledCourse && (
+        <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-bold flex items-center gap-2">
+          <CheckCircle2 size={15} className="text-emerald-600" />
+          <span>Demo seat reserved for {enrolledCourse}! Faculty counselor contact unlocked.</span>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {[
@@ -474,8 +537,19 @@ export const CivilCoachingServicePortal: React.FC = () => {
                 <span className="text-[10px] text-gray-400 block font-bold">Course Fee</span>
                 <span className="text-xs font-black text-rose-700">{c.fee}</span>
               </div>
-              <button className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg transition-colors">
-                Enroll Free Demo
+              <button
+                type="button"
+                onClick={() => {
+                  if (!authUser) {
+                    requestLoginPrompt('CIVIL_COACHING', 'login');
+                    return;
+                  }
+                  setEnrolledCourse(c.title);
+                }}
+                className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg transition-colors flex items-center gap-1"
+              >
+                {!authUser && <Lock size={11} />}
+                <span>{authUser ? 'Enroll Free Demo' : 'Login to Enroll'}</span>
               </button>
             </div>
           </div>
@@ -487,6 +561,8 @@ export const CivilCoachingServicePortal: React.FC = () => {
 
 // ======================== 7. BUILDING AUDIT AND MATERIAL TESTING SERVICES ========================
 export const BuildingAuditServicePortal: React.FC = () => {
+  const { user: authUser } = useAuth();
+  const [auditActionMsg, setAuditActionMsg] = useState<string | null>(null);
   const [selectedSubGroup, setSelectedSubGroup] = useState<'all' | 'audit' | 'lab' | 'ndt' | 'special'>('all');
   const [locationFilter, setLocationFilter] = useState('all');
   const [expFilter, setExpFilter] = useState('all');
@@ -583,6 +659,10 @@ export const BuildingAuditServicePortal: React.FC = () => {
 
   const handleRegisterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!authUser) {
+      requestLoginPrompt('BUILDING_AUDIT', 'login');
+      return;
+    }
     if (!regName || !regPhone || !regLicense) return;
     setRegSuccess(true);
     setTimeout(() => {
@@ -613,7 +693,7 @@ export const BuildingAuditServicePortal: React.FC = () => {
       <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white p-6 rounded-2xl shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span className="text-[10px] font-black uppercase tracking-wider bg-blue-500/30 text-blue-300 border border-blue-400/30 px-2.5 py-1 rounded-full">
-            Category 7 · Open Without Password
+            Category 7 · Public Directory (Login for Contact)
           </span>
           <h3 className="text-xl font-black mt-2">Building Audit and Material Testing Services</h3>
           <p className="text-xs text-blue-200 mt-1 max-w-xl">
@@ -621,12 +701,28 @@ export const BuildingAuditServicePortal: React.FC = () => {
           </p>
         </div>
         <button
-          onClick={() => setShowRegModal(true)}
+          onClick={() => {
+            if (!authUser) {
+              requestLoginPrompt('BUILDING_AUDIT', 'login');
+              return;
+            }
+            setShowRegModal(true);
+          }}
           className="px-5 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-black rounded-xl shadow-md transition-all active:scale-95 shrink-0"
         >
           + Testing Lab / Audit Agency Login
         </button>
       </div>
+
+      {auditActionMsg && (
+        <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-bold flex items-center justify-between gap-2">
+          <span className="flex items-center gap-2">
+            <CheckCircle2 size={15} className="text-emerald-600" />
+            {auditActionMsg}
+          </span>
+          <button type="button" onClick={() => setAuditActionMsg(null)} className="text-emerald-700 underline">Dismiss</button>
+        </div>
+      )}
 
       {/* 4 Sub-groups Overview Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -850,17 +946,32 @@ export const BuildingAuditServicePortal: React.FC = () => {
             {/* Action Buttons */}
             <div className="pt-3 border-t border-gray-100 flex items-center gap-3">
               <button
-                onClick={() => alert(`Requesting Audit Report / Quotation from ${item.name}`)}
-                className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-gray-800 text-xs font-black rounded-xl transition-all text-center"
+                type="button"
+                onClick={() => {
+                  if (!authUser) {
+                    requestLoginPrompt('BUILDING_AUDIT', 'login');
+                    return;
+                  }
+                  setAuditActionMsg(`Audit Report / Quotation requested from ${item.name}. Contact unlocked.`);
+                }}
+                className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-gray-800 text-xs font-black rounded-xl transition-all text-center flex items-center justify-center gap-1"
               >
-                Request Audit Report
+                {!authUser && <Lock size={11} />}
+                <span>{authUser ? 'Request Audit Report' : 'Login for Contact'}</span>
               </button>
               <button
-                onClick={() => alert(`Redirecting to Lab Test Booking for ${item.name} - Fee Rs 1499`)}
+                type="button"
+                onClick={() => {
+                  if (!authUser) {
+                    requestLoginPrompt('BUILDING_AUDIT', 'login');
+                    return;
+                  }
+                  setAuditActionMsg(`Lab Test booking initialized with ${item.name} — Fee ₹1,499.`);
+                }}
                 className="flex-1 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-black rounded-xl shadow-xs transition-all text-center flex items-center justify-center gap-1.5"
               >
-                <Calculator size={13} />
-                Book Lab Test - Rs 1499
+                {authUser ? <Calculator size={13} /> : <Lock size={13} />}
+                <span>{authUser ? 'Book Lab Test - Rs 1499' : 'Login to Book Test'}</span>
               </button>
             </div>
           </div>
@@ -1021,6 +1132,8 @@ export const BuildingAuditServicePortal: React.FC = () => {
 
 // ======================== 8. LEGAL & LIAISON CONSULTANTS ========================
 export const LegalLiaisonServicePortal: React.FC = () => {
+  const { user: authUser } = useAuth();
+  const [legalActionMsg, setLegalActionMsg] = useState<string | null>(null);
   const [selectedSection, setSelectedSection] = useState<'all' | 'legal' | 'liaison'>('all');
   const [locationFilter, setLocationFilter] = useState('all');
   const [expFilter, setExpFilter] = useState('all');
@@ -1133,6 +1246,10 @@ export const LegalLiaisonServicePortal: React.FC = () => {
 
   const handleRegisterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!authUser) {
+      requestLoginPrompt('LEGAL_LIAISON', 'login');
+      return;
+    }
     if (!regName || !regPhone || !regLicense) return;
     setRegSuccess(true);
     setTimeout(() => {
@@ -1163,7 +1280,7 @@ export const LegalLiaisonServicePortal: React.FC = () => {
       <div className="bg-gradient-to-r from-slate-900 via-neutral-900 to-amber-950 text-white p-6 rounded-2xl shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span className="text-[10px] font-black uppercase tracking-wider bg-amber-500/30 text-amber-300 border border-amber-400/30 px-2.5 py-1 rounded-full">
-            Category 21 · Open Without Password
+            Category 5 · Public Directory (Login for Contact)
           </span>
           <h3 className="text-xl font-black mt-2">Legal & Liaison Consultants</h3>
           <p className="text-xs text-slate-300 mt-1 max-w-xl">
@@ -1171,12 +1288,28 @@ export const LegalLiaisonServicePortal: React.FC = () => {
           </p>
         </div>
         <button
-          onClick={() => setShowRegModal(true)}
+          onClick={() => {
+            if (!authUser) {
+              requestLoginPrompt('LEGAL_LIAISON', 'login');
+              return;
+            }
+            setShowRegModal(true);
+          }}
           className="px-5 py-3 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white text-xs font-black rounded-xl shadow-md transition-all active:scale-95 shrink-0"
         >
           + Consultant Login / Register Form
         </button>
       </div>
+
+      {legalActionMsg && (
+        <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-bold flex items-center justify-between gap-2">
+          <span className="flex items-center gap-2">
+            <CheckCircle2 size={15} className="text-emerald-600" />
+            {legalActionMsg}
+          </span>
+          <button type="button" onClick={() => setLegalActionMsg(null)} className="text-emerald-700 underline">Dismiss</button>
+        </div>
+      )}
 
       {/* Sections Overview Grid (Section A & Section B) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1374,18 +1507,32 @@ export const LegalLiaisonServicePortal: React.FC = () => {
             {/* Action Buttons */}
             <div className="grid grid-cols-2 gap-2 pt-4 border-t border-gray-100 mt-4">
               <button
-                onClick={() => alert(`Request Legal Opinion sent to ${consultant.name}. Our team will contact you shortly.`)}
+                type="button"
+                onClick={() => {
+                  if (!authUser) {
+                    requestLoginPrompt('LEGAL_LIAISON', 'login');
+                    return;
+                  }
+                  setLegalActionMsg(`Legal Opinion request sent to ${consultant.name}. Chamber contact details unlocked.`);
+                }}
                 className="py-2.5 px-3 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer active:scale-95"
               >
-                <FileText size={14} />
-                <span>Request Opinion</span>
+                {authUser ? <FileText size={14} /> : <Lock size={14} />}
+                <span>{authUser ? 'Request Opinion' : 'Login for Contact'}</span>
               </button>
               <button
-                onClick={() => alert(`Consultation booked with ${consultant.name}. Fee: ₹999. Redirecting to secure payment gateway...`)}
+                type="button"
+                onClick={() => {
+                  if (!authUser) {
+                    requestLoginPrompt('LEGAL_LIAISON', 'login');
+                    return;
+                  }
+                  setLegalActionMsg(`Consultation slot requested with ${consultant.name} (Fee: ₹999).`);
+                }}
                 className="py-2.5 px-3 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer active:scale-95"
               >
-                <IndianRupee size={14} />
-                <span>Book Consultation - ₹999</span>
+                {authUser ? <IndianRupee size={14} /> : <Lock size={14} />}
+                <span>{authUser ? 'Book Consultation - ₹999' : 'Login to Consult'}</span>
               </button>
             </div>
           </div>
@@ -1533,6 +1680,268 @@ export const LegalLiaisonServicePortal: React.FC = () => {
     </div>
   );
 };
+
+// ======================== 9. HOME SERVICES ========================
+export const HomeServicesServicePortal: React.FC = () => {
+  const { user: authUser } = useAuth();
+  const [selectedCategory, setSelectedCategory] = useState<'all' | 'repairs' | 'cleaning' | 'fixtures'>('all');
+  const [bookedId, setBookedId] = useState<string | null>(null);
+
+  const services = [
+    { id: 'hs-1', cat: 'repairs', title: 'Plumbing & Leakage Repair', price: 'From ₹299 / visit', time: '60 mins arrival', rating: 4.9, desc: 'Tap replacement, concealed pipeline leak detection, bathroom fittings & drainage unclogging.' },
+    { id: 'hs-2', cat: 'repairs', title: 'AC / Fridge / Cooler Repair & Servicing', price: 'From ₹499 / service', time: 'Same-day slot', rating: 4.8, desc: 'Split & window AC jet-pump servicing, gas refilling, compressor & inverter PCB repair.' },
+    { id: 'hs-3', cat: 'repairs', title: 'Fan / Mixer / Gas Stove Repair', price: 'From ₹249 / visit', time: 'Same-day slot', rating: 4.7, desc: 'Ceiling fan capacitor/winding, kitchen chimney, hob/gas burner & home appliance servicing.' },
+    { id: 'hs-4', cat: 'cleaning', title: 'Pest Control & Termite Treatment', price: 'From ₹999 / 1BHK', time: 'Odorless gel & spray', rating: 4.9, desc: 'Cockroach, bedbug, mosquito & anti-termite wood/wall drilling warranty treatment.' },
+    { id: 'hs-5', cat: 'cleaning', title: 'Full Home Deep Cleaning & Mattress Wash', price: 'From ₹2,499 / home', time: '4-5 hrs team', rating: 4.8, desc: 'Mechanized floor scrubbing, kitchen degreasing, bathroom descaling & steam mattress sanitization.' },
+    { id: 'hs-6', cat: 'cleaning', title: 'Overhead & Underground Water Tank Cleaning', price: 'From ₹799 / tank', time: 'UV + vacuum flush', rating: 4.9, desc: '6-stage mechanized dewatering, high-pressure jet wash, antibacterial spray & UV sterilization.' },
+    { id: 'hs-7', cat: 'fixtures', title: 'Curtain Fixing, Grill & Aluminium Glass Work', price: 'From ₹399 / visit', time: 'Custom measurement', rating: 4.8, desc: 'Curtain rod/track drilling, MS safety grill fabrication, mosquito mesh & sliding window rollers.' },
+    { id: 'hs-8', cat: 'fixtures', title: 'Family Function & Home Event Decoration', price: 'From ₹3,500 / setup', time: 'Custom themes', rating: 4.9, desc: 'Floral backdrop, warm fairy lighting, pooja mandap & terrace celebration setup at home.' },
+  ];
+
+  const filtered = services.filter(s => selectedCategory === 'all' || s.cat === selectedCategory);
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-gradient-to-r from-sky-900 via-cyan-900 to-slate-900 text-white p-6 rounded-2xl shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span className="text-[10px] font-black uppercase tracking-wider bg-cyan-500/30 text-cyan-200 border border-cyan-400/30 px-2.5 py-1 rounded-full">
+            Category 22 · Doorstep Technicians
+          </span>
+          <h3 className="text-xl font-black mt-2">Home Services — Repairs, Cleaning & Fixtures</h3>
+          <p className="text-xs text-cyan-100 mt-1 max-w-xl">
+            Verified doorstep specialists for plumbing, AC/fridge repair, pest control, deep cleaning, tank wash, grill & aluminium works, and home event decoration.
+          </p>
+        </div>
+        <div className="text-right hidden sm:block shrink-0">
+          <span className="text-xs text-cyan-300 font-semibold block">Verified Technicians</span>
+          <span className="text-lg font-black text-white">60-Min Express Dispatch</span>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        {[
+          { id: 'all', label: `All Home Services (${services.length})` },
+          { id: 'repairs', label: 'Plumbing & Appliance Repairs' },
+          { id: 'cleaning', label: 'Deep Cleaning, Tank & Pest Control' },
+          { id: 'fixtures', label: 'Grill, Aluminium, Curtain & Decor' },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setSelectedCategory(tab.id as any)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              selectedCategory === tab.id ? 'bg-sky-600 text-white shadow-xs' : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {filtered.map((s) => (
+          <div key={s.id} className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex flex-col justify-between space-y-3">
+            <div>
+              <div className="flex items-center justify-between text-[10px] font-bold mb-1.5">
+                <span className="bg-sky-50 text-sky-700 border border-sky-100 px-2 py-0.5 rounded-full">{s.time}</span>
+                <span className="flex items-center gap-0.5 text-amber-600 font-black"><Star size={11} className="fill-amber-500 text-amber-500" /> {s.rating}</span>
+              </div>
+              <h4 className="font-extrabold text-sm text-gray-900 leading-snug">{s.title}</h4>
+              <p className="text-xs text-gray-500 mt-1 leading-relaxed">{s.desc}</p>
+            </div>
+            <div className="pt-3 border-t border-gray-100 flex items-center justify-between">
+              <span className="text-xs font-black text-sky-700">{s.price}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!authUser) {
+                    requestLoginPrompt('HOME_SERVICES', 'login');
+                    return;
+                  }
+                  setBookedId(s.id);
+                }}
+                className="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1"
+              >
+                {!authUser && <Lock size={11} />}
+                <span>{bookedId === s.id ? 'Requested' : authUser ? 'Select' : 'Login to Book'}</span>
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ======================== 10. PROPERTY BAZAR ========================
+export const PropertyBazarServicePortal: React.FC = () => {
+  const { user: authUser } = useAuth();
+  const [dealType, setDealType] = useState<'all' | 'Buy' | 'Rent' | 'Commercial' | 'Plots'>('all');
+  const [cityFilter, setCityFilter] = useState('all');
+  const [inquirySentId, setInquirySentId] = useState<string | null>(null);
+
+  const listings = [
+    {
+      id: 'pb-1',
+      category: 'Buy',
+      title: '2 & 3 BHK Ready-to-Move Residences (RERA Approved)',
+      location: 'Mumbai',
+      area: '1,180 sq.ft Carpet',
+      price: '₹1.85 Cr',
+      badge: 'Zero Brokerage Direct',
+      highlights: ['OC Received', 'Covered Parking', 'Clubhouse & Gym']
+    },
+    {
+      id: 'pb-2',
+      category: 'Commercial',
+      title: 'Pre-Leased Grade-A IT / Corporate Office Floor (8.6% Yield)',
+      location: 'Pune',
+      area: '4,500 sq.ft',
+      price: '₹4.20 Cr',
+      badge: 'Pre-Leased ROI',
+      highlights: ['9-Year Lock-in', 'MNC Tenant', 'Clear Title']
+    },
+    {
+      id: 'pb-3',
+      category: 'Plots',
+      title: 'NA Residential & Industrial Highway Touch Corner Plot',
+      location: 'Navi Mumbai',
+      area: '8,000 sq.ft',
+      price: '₹3.10 Cr',
+      badge: '7/12 & Clear NA',
+      highlights: ['FSI 2.0 Available', 'CIDCO Vicinity', 'Water & Power Ready']
+    },
+    {
+      id: 'pb-4',
+      category: 'Rent',
+      title: 'High-Street Retail Showroom & Bank Corner Space',
+      location: 'Thane',
+      area: '1,650 sq.ft',
+      price: '₹2.10 L / month',
+      badge: 'Prime Footfall',
+      highlights: ['14 ft Ceiling Height', 'Main Road Frontage', 'Immediate Possession']
+    }
+  ];
+
+  const filtered = listings.filter(l => {
+    if (dealType !== 'all' && l.category !== dealType) return false;
+    if (cityFilter !== 'all' && l.location !== cityFilter) return false;
+    return true;
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-gradient-to-r from-emerald-950 via-teal-900 to-slate-900 text-white p-6 rounded-2xl shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 px-2.5 py-1 rounded-full">
+            Category 23 · Verified Real Estate Marketplace
+          </span>
+          <h3 className="text-xl font-black mt-2">Property Bazar — Buy, Sell, Rent & Commercial Deals</h3>
+          <p className="text-xs text-emerald-100 mt-1 max-w-xl">
+            Direct RERA-verified apartments, pre-leased commercial offices, NA plots, retail showrooms & redevelopment inventory across Mumbai, Thane, Navi Mumbai & Pune.
+          </p>
+        </div>
+        <div className="text-right hidden sm:block shrink-0">
+          <span className="text-xs text-emerald-300 font-semibold block">Verified Inventory</span>
+          <span className="text-lg font-black text-white">Direct Owner & Builder</span>
+        </div>
+      </div>
+
+      {/* Filters */}
+      <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-xs flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap gap-1.5">
+          {(['all', 'Buy', 'Rent', 'Commercial', 'Plots'] as const).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setDealType(tab)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                dealType === tab ? 'bg-emerald-700 text-white shadow-xs' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
+            >
+              {tab === 'all' ? 'All Properties' : tab}
+            </button>
+          ))}
+        </div>
+        <select
+          value={cityFilter}
+          onChange={(e) => setCityFilter(e.target.value)}
+          className="ml-auto p-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-bold text-gray-800 outline-none"
+        >
+          <option value="all">All Cities</option>
+          <option value="Mumbai">Mumbai</option>
+          <option value="Thane">Thane</option>
+          <option value="Navi Mumbai">Navi Mumbai</option>
+          <option value="Pune">Pune</option>
+        </select>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {filtered.map((item) => (
+          <div key={item.id} className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex flex-col justify-between space-y-4">
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                  {item.category} · {item.badge}
+                </span>
+                <span className="text-xs font-bold text-gray-500 flex items-center gap-1">
+                  <MapPin size={12} className="text-emerald-700" /> {item.location}
+                </span>
+              </div>
+              <h4 className="font-black text-base text-gray-900">{item.title}</h4>
+              <div className="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-gray-100">
+                <div>
+                  <span className="text-[10px] text-gray-500 font-bold block">Area / Size</span>
+                  <span className="text-xs font-black text-gray-900">{item.area}</span>
+                </div>
+                <div className="text-right">
+                  <span className="text-[10px] text-gray-500 font-bold block">Asking Price</span>
+                  <span className="text-sm font-black text-emerald-700">{item.price}</span>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {item.highlights.map((h, i) => (
+                  <span key={i} className="text-[10px] font-bold bg-gray-100 text-gray-700 px-2 py-0.5 rounded-md">
+                    ✓ {h}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (!authUser) {
+                  requestLoginPrompt('PROPERTY_BAZAR', 'login');
+                  return;
+                }
+                setInquirySentId(item.id);
+              }}
+              className="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
+            >
+              {inquirySentId === item.id ? (
+                <>
+                  <CheckCircle2 size={14} />
+                  Callback Requested — Owner / Advisor Notified
+                </>
+              ) : authUser ? (
+                <>
+                  <Phone size={13} />
+                  Request Site Visit & Floor Plan
+                </>
+              ) : (
+                <>
+                  <Lock size={13} />
+                  Login to Unlock Owner Contact & Book Visit
+                </>
+              )}
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 
 
 

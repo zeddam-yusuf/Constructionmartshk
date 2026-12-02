@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { saveSubmission } from '../../services/supabase';
+import { useAuth, requestLoginPrompt } from '../../services/auth';
 import { 
   MapPin, 
   Calculator, 
@@ -15,7 +16,10 @@ import {
   Search,
   Scale,
   Handshake,
-  ChevronRight
+  ChevronRight,
+  SlidersHorizontal,
+  RotateCcw,
+  Lock
 } from 'lucide-react';
 
 interface DeveloperLandMandate {
@@ -73,6 +77,7 @@ const LAND_MANDATES: DeveloperLandMandate[] = [
 ];
 
 export const LandOwnerPortal: React.FC = () => {
+  const { user: authUser } = useAuth();
   // Calculator state
   const [landUnit, setLandUnit] = useState<'acres' | 'gunthas' | 'sqyards'>('acres');
   const [landArea, setLandArea] = useState<number>(2.5);
@@ -85,9 +90,57 @@ export const LandOwnerPortal: React.FC = () => {
   const [ownerPhone, setOwnerPhone] = useState('');
   const [landLocation, setLandLocation] = useState('');
   const [surveyNo, setSurveyNo] = useState('');
-  const [monetizationPref, setMonetizationPref] = useState('Joint Development (JDA)');
+  const [monetizationPref, setMonetizationPref] = useState('Joint Development Agreement (JDA - Area Sharing)');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  // Customizable Land Owner CTA Button state
+  const DEFAULT_BTN_CONFIG = {
+    label: 'List My Land / Request Builder Offer',
+    route: 'Joint Development Agreement (JDA - Area Sharing)',
+    color: 'emerald' as 'emerald' | 'amber' | 'sky' | 'rose',
+  };
+  const [customBtnConfig, setCustomBtnConfig] = useState(() => {
+    try {
+      const saved = localStorage.getItem('cm_landowner_custom_btn');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return {
+          label: typeof parsed.label === 'string' && parsed.label.trim() ? parsed.label : DEFAULT_BTN_CONFIG.label,
+          route: typeof parsed.route === 'string' ? parsed.route : DEFAULT_BTN_CONFIG.route,
+          color: ['emerald', 'amber', 'sky', 'rose'].includes(parsed.color) ? parsed.color : DEFAULT_BTN_CONFIG.color,
+        };
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return DEFAULT_BTN_CONFIG;
+  });
+  const [isCustomizingBtn, setIsCustomizingBtn] = useState(false);
+
+  const updateCustomBtn = (updates: Partial<typeof DEFAULT_BTN_CONFIG>) => {
+    setCustomBtnConfig((prev) => {
+      const next = { ...prev, ...updates };
+      try {
+        localStorage.setItem('cm_landowner_custom_btn', JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const handleCustomBtnAction = () => {
+    setMonetizationPref(customBtnConfig.route);
+    document.getElementById('land-proposal-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  const btnColorStyles: Record<'emerald' | 'amber' | 'sky' | 'rose', string> = {
+    emerald: 'from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-emerald-950/50',
+    amber: 'from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 shadow-amber-950/50',
+    sky: 'from-sky-500 to-cyan-500 hover:from-sky-600 hover:to-cyan-600 text-white shadow-sky-950/50',
+    rose: 'from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white shadow-rose-950/50',
+  };
 
   // Normalization to Square Feet
   let areaSqft = 0;
@@ -112,6 +165,10 @@ export const LandOwnerPortal: React.FC = () => {
 
   const handleLandProposalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!authUser) {
+      requestLoginPrompt('LAND_OWNER', 'login');
+      return;
+    }
     setSubmitting(true);
     const payload = {
       type: 'land_monetization_request',
@@ -183,6 +240,99 @@ export const LandOwnerPortal: React.FC = () => {
               <p className="text-xl sm:text-2xl font-black text-orange-400 mt-0.5">45+ Builders</p>
               <span className="text-[10px] text-slate-400 font-medium">Funded & Ready to Sign</span>
             </div>
+          </div>
+
+          {/* Customizable Land Owner Action Button */}
+          <div className="mt-5 pt-4 border-t border-slate-800/80 space-y-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={handleCustomBtnAction}
+                className={`px-5 py-2.5 bg-gradient-to-r ${btnColorStyles[customBtnConfig.color]} rounded-xl text-xs sm:text-sm font-black shadow-lg transition-all flex items-center gap-2 active:scale-95 cursor-pointer`}
+              >
+                <span>{customBtnConfig.label.trim() || DEFAULT_BTN_CONFIG.label}</span>
+                <ArrowRight size={15} />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsCustomizingBtn((prev) => !prev)}
+                className="px-3.5 py-2.5 bg-slate-800/80 hover:bg-slate-800 text-slate-200 border border-slate-700 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+              >
+                <SlidersHorizontal size={13} className="text-emerald-400" />
+                <span>{isCustomizingBtn ? 'Close Customizer' : 'Customize Button'}</span>
+              </button>
+            </div>
+
+            {isCustomizingBtn && (
+              <div className="bg-slate-950/75 border border-slate-700/80 rounded-2xl p-4 space-y-3 backdrop-blur-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-black uppercase tracking-wider text-emerald-300">
+                    Customize Your Land Owner Action Button
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => updateCustomBtn(DEFAULT_BTN_CONFIG)}
+                    className="text-[11px] font-bold text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer"
+                  >
+                    <RotateCcw size={11} />
+                    Reset
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Button Label</label>
+                    <input
+                      type="text"
+                      maxLength={50}
+                      value={customBtnConfig.label}
+                      onChange={(e) => updateCustomBtn({ label: e.target.value })}
+                      placeholder="e.g. Sell My 2-Acre Plot"
+                      className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs font-bold text-white outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">Target Action / Deal Route</label>
+                    <select
+                      value={customBtnConfig.route}
+                      onChange={(e) => updateCustomBtn({ route: e.target.value })}
+                      className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs font-bold text-white outline-none focus:ring-2 focus:ring-emerald-500"
+                    >
+                      <option value="Joint Development Agreement (JDA - Area Sharing)">Joint Development Agreement (JDA - Area Sharing)</option>
+                      <option value="Joint Venture (JV - Revenue / Profit Sharing)">Joint Venture (JV - Revenue / Profit Sharing)</option>
+                      <option value="Outright Sale (Immediate Escrow Cash Exit)">Outright Sale (Immediate Escrow Cash Exit)</option>
+                      <option value="Long-Term Commercial Lease (30+ Years)">Long-Term Commercial Lease (30+ Years)</option>
+                      <option value="Open to Best Builder Proposal">Open to Best Builder Proposal</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase">Button Color:</span>
+                    {(['emerald', 'amber', 'sky', 'rose'] as const).map((clr) => (
+                      <button
+                        key={clr}
+                        type="button"
+                        onClick={() => updateCustomBtn({ color: clr })}
+                        aria-label={`Select ${clr} color`}
+                        className={`w-6 h-6 rounded-full border-2 transition-transform cursor-pointer ${
+                          clr === 'emerald' ? 'bg-emerald-500' : clr === 'amber' ? 'bg-amber-400' : clr === 'sky' ? 'bg-sky-500' : 'bg-rose-500'
+                        } ${customBtnConfig.color === clr ? 'border-white scale-110' : 'border-transparent opacity-70 hover:opacity-100'}`}
+                      />
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsCustomizingBtn(false)}
+                    className="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold cursor-pointer"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -541,14 +691,25 @@ export const LandOwnerPortal: React.FC = () => {
                 </select>
               </div>
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl text-xs font-black shadow-lg transition-all flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50"
-              >
-                <Send size={14} />
-                <span>{submitting ? 'Submitting Parcel...' : 'Request Free Land Evaluation & Builder Matchmaking'}</span>
-              </button>
+              {authUser ? (
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl text-xs font-black shadow-lg transition-all flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50"
+                >
+                  <Send size={14} />
+                  <span>{submitting ? 'Submitting Parcel...' : 'Request Free Land Evaluation & Builder Matchmaking'}</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => requestLoginPrompt('LAND_OWNER', 'login')}
+                  className="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl text-xs font-black shadow-lg transition-all flex items-center justify-center gap-2 active:scale-95"
+                >
+                  <Lock size={14} />
+                  <span>Login to Unlock Builder Contacts & Submit Land Parcel</span>
+                </button>
+              )}
             </form>
           )}
         </div>

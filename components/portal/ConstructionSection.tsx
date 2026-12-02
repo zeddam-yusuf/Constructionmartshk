@@ -18,12 +18,14 @@ import {
   ShieldCheck,
   Star,
   MapPin,
-  ExternalLink
+  ExternalLink,
+  Lock
 } from 'lucide-react';
 import { UserRole } from '../../types';
+import { useAuth, requestLoginPrompt } from '../../services/auth';
 
 interface ConstructionSectionProps {
-  currentRole: UserRole;
+  currentRole?: UserRole | null;
   constructionPart: 'part_a' | 'part_b';
   setConstructionPart: (part: 'part_a' | 'part_b') => void;
   constructionSubTab: 'engineers' | 'labours' | 'vendors' | 'materials' | 'machines' | 'vehicles';
@@ -67,6 +69,7 @@ export const ConstructionSection: React.FC<ConstructionSectionProps> = ({
   appliedSearchQuery,
   setAppliedSearchQuery
 }) => {
+  const { user } = useAuth();
   // Modal overlay state: opens full-screen overlay for the clicked service
   const [activeModalTab, setActiveModalTab] = useState<'engineers' | 'labours' | 'vendors' | 'materials' | 'machines' | 'vehicles' | null>(null);
 
@@ -535,18 +538,36 @@ export const ConstructionSection: React.FC<ConstructionSectionProps> = ({
 
                             <div className="flex items-center gap-2">
                               <button 
-                                onClick={() => showFeedback(`Engineering consultation & recruitment request sent to ${eng.name}!`, 'success')}
+                                onClick={() => {
+                                  if (!user) {
+                                    requestLoginPrompt(currentRole, 'login');
+                                    return;
+                                  }
+                                  showFeedback(`Engineering consultation & recruitment request sent to ${eng.name}!`, 'success');
+                                }}
                                 className="px-4 py-2 text-xs font-black text-white bg-orange-600 hover:bg-orange-700 rounded-xl transition-all shadow-sm active:scale-95 cursor-pointer"
                               >
                                 Book Now
                               </button>
-                              <a 
-                                href={`tel:${eng.phone ? eng.phone.replace(/\s+/g, '') : '+919876543210'}`} 
-                                className="p-2 border border-gray-200 hover:bg-gray-100 rounded-xl text-gray-600 hover:text-orange-600 transition-colors"
-                                title="Call Engineer"
-                              >
-                                <Phone size={14} />
-                              </a>
+                              {user ? (
+                                <a 
+                                  href={`tel:${eng.phone ? eng.phone.replace(/\s+/g, '') : '+919876543210'}`} 
+                                  className="p-2 border border-gray-200 hover:bg-gray-100 rounded-xl text-gray-600 hover:text-orange-600 transition-colors"
+                                  title="Call Engineer"
+                                >
+                                  <Phone size={14} />
+                                </a>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => requestLoginPrompt(currentRole, 'login')}
+                                  className="px-2.5 py-2 border border-orange-200 bg-orange-50 hover:bg-orange-100 rounded-xl text-orange-700 text-[10px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                                  title="Login to view contact details"
+                                >
+                                  <Lock size={12} />
+                                  <span>Contact</span>
+                                </button>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -593,14 +614,32 @@ export const ConstructionSection: React.FC<ConstructionSectionProps> = ({
                             </div>
                             <div className="flex items-center gap-2">
                               <button 
-                                onClick={() => showFeedback(`Direct shift reservation inquiry sent for ${lab.name}`, 'success')}
+                                onClick={() => {
+                                  if (!user) {
+                                    requestLoginPrompt(currentRole, 'login');
+                                    return;
+                                  }
+                                  showFeedback(`Direct shift reservation inquiry sent for ${lab.name}`, 'success');
+                                }}
                                 className="px-3.5 py-2 text-xs font-black bg-teal-600 hover:bg-teal-700 text-white rounded-xl transition-all shadow-sm active:scale-95 cursor-pointer"
                               >
                                 Book Crew
                               </button>
-                              <a href="tel:+919876543210" className="p-2 border border-gray-200 hover:bg-gray-100 rounded-xl text-gray-600">
-                                <Phone size={14} />
-                              </a>
+                              {user ? (
+                                <a href="tel:+919876543210" className="p-2 border border-gray-200 hover:bg-gray-100 rounded-xl text-gray-600">
+                                  <Phone size={14} />
+                                </a>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => requestLoginPrompt(currentRole, 'login')}
+                                  className="px-2.5 py-2 border border-orange-200 bg-orange-50 hover:bg-orange-100 rounded-xl text-orange-700 text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+                                  title="Login to view contact details"
+                                >
+                                  <Lock size={12} />
+                                  <span>Contact</span>
+                                </button>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -642,14 +681,32 @@ export const ConstructionSection: React.FC<ConstructionSectionProps> = ({
                             <span className="text-xs text-gray-500 font-medium">Direct Developer BOQ Quotation</span>
                             <div className="flex items-center gap-2">
                               <button 
-                                onClick={() => showFeedback(`Request for tenders sent to ${v.name}. They will respond with estimation rates.`, 'success')}
+                                onClick={() => {
+                                  if (!user) {
+                                    requestLoginPrompt(currentRole, 'login');
+                                    return;
+                                  }
+                                  showFeedback(`Request for tenders sent to ${v.name}. They will respond with estimation rates.`, 'success');
+                                }}
                                 className="py-2 px-4 bg-sky-600 text-white font-black text-xs rounded-xl hover:bg-sky-700 transition-colors shadow-sm cursor-pointer"
                               >
                                 Request Structural Bid
                               </button>
-                              <a href="tel:+919876543210" className="p-2 border border-gray-200 hover:bg-gray-100 rounded-xl text-gray-600">
-                                <Phone size={14} />
-                              </a>
+                              {user ? (
+                                <a href="tel:+919876543210" className="p-2 border border-gray-200 hover:bg-gray-100 rounded-xl text-gray-600">
+                                  <Phone size={14} />
+                                </a>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => requestLoginPrompt(currentRole, 'login')}
+                                  className="px-2.5 py-2 border border-orange-200 bg-orange-50 hover:bg-orange-100 rounded-xl text-orange-700 text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+                                  title="Login to view contact details"
+                                >
+                                  <Lock size={12} />
+                                  <span>Contact</span>
+                                </button>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -777,7 +834,13 @@ export const ConstructionSection: React.FC<ConstructionSectionProps> = ({
                           <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between">
                             <span className="font-mono text-gray-900 font-bold text-xs">₹{vh.rate} / {vh.unit}</span>
                             <button 
-                              onClick={() => showFeedback(`Requested booking details for vehicle: ${vh.name}`, 'success')}
+                              onClick={() => {
+                                if (!user) {
+                                  requestLoginPrompt(currentRole, 'login');
+                                  return;
+                                }
+                                showFeedback(`Requested booking details for vehicle: ${vh.name}`, 'success');
+                              }}
                               className="bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-[10px] px-3 py-1.5 rounded-xl transition-all shadow-sm cursor-pointer"
                             >
                               Book Now

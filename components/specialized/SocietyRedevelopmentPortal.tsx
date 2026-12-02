@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { saveSubmission } from '../../services/supabase';
+import { useAuth, requestLoginPrompt } from '../../services/auth';
 import { 
   Building2, 
   Calculator, 
@@ -19,7 +20,8 @@ import {
   ChevronRight,
   TrendingUp,
   MapPin,
-  CalendarCheck
+  CalendarCheck,
+  Lock
 } from 'lucide-react';
 
 interface RedevelopmentBuilder {
@@ -82,6 +84,7 @@ const REDEVELOPMENT_BUILDERS: RedevelopmentBuilder[] = [
 ];
 
 export const SocietyRedevelopmentPortal: React.FC = () => {
+  const { user: authUser } = useAuth();
   // Calculator state
   const [plotAreaSqm, setPlotAreaSqm] = useState<number>(1800); // sqm
   const [currentCarpetSqft, setCurrentCarpetSqft] = useState<number>(650); // sq ft per member
@@ -114,6 +117,10 @@ export const SocietyRedevelopmentPortal: React.FC = () => {
 
   const handleSubmitConsultation = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!authUser) {
+      requestLoginPrompt('SOCIETY_REDEVELOPMENT', 'login');
+      return;
+    }
     setSubmitting(true);
     const payload = {
       type: 'society_redevelopment_inquiry',
@@ -535,14 +542,25 @@ export const SocietyRedevelopmentPortal: React.FC = () => {
                 </div>
               </div>
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full py-3.5 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white rounded-xl text-xs font-black shadow-lg transition-all flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50"
-              >
-                <Send size={14} />
-                <span>{submitting ? 'Submitting Request...' : 'Schedule Free Committee Meeting & Feasibility Study'}</span>
-              </button>
+              {authUser ? (
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full py-3.5 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white rounded-xl text-xs font-black shadow-lg transition-all flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50"
+                >
+                  <Send size={14} />
+                  <span>{submitting ? 'Submitting Request...' : 'Schedule Free Committee Meeting & Feasibility Study'}</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => requestLoginPrompt('SOCIETY_REDEVELOPMENT', 'login')}
+                  className="w-full py-3.5 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white rounded-xl text-xs font-black shadow-lg transition-all flex items-center justify-center gap-2 active:scale-95"
+                >
+                  <Lock size={14} />
+                  <span>Login to Connect & Schedule Committee Meeting</span>
+                </button>
+              )}
             </form>
           )}
         </div>

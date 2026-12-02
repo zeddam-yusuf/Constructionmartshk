@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { saveSubmission } from '../services/supabase';
 import { useProfile, ProfilePrompt } from '../services/profile';
+import { useAuth } from '../services/auth';
 import brokerSymbolImg from '../src/assets/images/broker_symbol_1785866178809.jpg';
 import { BrokersPoint } from './BrokersPoint';
 import { 
@@ -30,6 +31,7 @@ import {
 } from 'lucide-react';
 
 export function BrokerProfile() {
+  const { user: authUser } = useAuth();
   const { user, saveProfile } = useProfile();
   const [isEditing, setIsEditing] = useState(false);
   const [agencyName, setAgencyName] = useState(user?.companyName || '');
@@ -106,14 +108,16 @@ export function BrokerProfile() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
-      <ProfilePrompt
-        name={brokerName}
-        phone={phone}
-        city={location}
-        company={agencyName}
-        email={email}
-        onEdit={() => { startEdit(); }}
-      />
+      {authUser && (
+        <ProfilePrompt
+          name={brokerName}
+          phone={phone}
+          city={location}
+          company={agencyName}
+          email={email}
+          onEdit={() => { startEdit(); }}
+        />
+      )}
       {/* Profile Header Banner */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-150 shadow-sm relative overflow-hidden">
         <div className="absolute top-0 right-0 w-80 h-80 bg-gradient-to-bl from-amber-100/50 via-orange-50/20 to-transparent rounded-bl-full pointer-events-none" />
@@ -211,30 +215,31 @@ export function BrokerProfile() {
             </div>
           </div>
 
-          <div className="flex flex-wrap md:flex-col items-center md:items-end gap-2 shrink-0">
-            {isEditing ? (
-              <div className="flex gap-2">
+          {authUser && (
+            <div className="flex flex-wrap md:flex-col items-center md:items-end gap-2 shrink-0">
+              {isEditing ? (
+                <div className="flex gap-2">
+                  <button
+                    onClick={saveEdit}
+                    className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black transition-all shadow-md active:scale-95"
+                  >
+                    <Save size={14} /> Save Profile
+                  </button>
+                  <button
+                    onClick={cancelEdit}
+                    className="flex items-center gap-1.5 px-3 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-xl text-xs font-bold transition-all"
+                  >
+                    <XCircle size={14} /> Cancel
+                  </button>
+                </div>
+              ) : (
                 <button
-                  onClick={saveEdit}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black transition-all shadow-md active:scale-95"
+                  onClick={startEdit}
+                  className="flex items-center gap-1.5 px-4 py-2 bg-white border border-gray-200 hover:border-amber-500 text-gray-700 hover:text-amber-700 rounded-xl text-xs font-bold transition-all shadow-xs"
                 >
-                  <Save size={14} /> Save Profile
+                  <Edit2 size={13} /> Edit Profile Data
                 </button>
-                <button
-                  onClick={cancelEdit}
-                  className="flex items-center gap-1.5 px-3 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-xl text-xs font-bold transition-all"
-                >
-                  <XCircle size={14} /> Cancel
-                </button>
-              </div>
-            ) : (
-              <button
-                onClick={startEdit}
-                className="flex items-center gap-1.5 px-4 py-2 bg-white border border-gray-200 hover:border-amber-500 text-gray-700 hover:text-amber-700 rounded-xl text-xs font-bold transition-all shadow-xs"
-              >
-                <Edit2 size={13} /> Edit Profile Data
-              </button>
-            )}
+              )}
 
             <div className="hidden sm:flex items-center gap-2 pt-2 text-right">
               <div>
@@ -248,6 +253,7 @@ export function BrokerProfile() {
               </div>
             </div>
           </div>
+          )}
         </div>
       </div>
 

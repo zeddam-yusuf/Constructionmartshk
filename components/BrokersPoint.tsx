@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { saveSubmission } from '../services/supabase';
+import { useAuth, requestLoginPrompt } from '../services/auth';
 import { 
   Building2, 
   MapPin, 
@@ -17,7 +18,8 @@ import {
   TrendingUp,
   FileText,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Lock
 } from 'lucide-react';
 
 interface Property {
@@ -101,6 +103,7 @@ const INITIAL_PROPERTIES: Property[] = [
 ];
 
 export const BrokersPoint: React.FC = () => {
+  const { user } = useAuth();
   const [isMinimized, setIsMinimized] = useState(true);
   const [properties, setProperties] = useState<Property[]>(INITIAL_PROPERTIES);
   const [activeActionFilter, setActiveActionFilter] = useState<'all' | 'buy' | 'invest'>('all');
@@ -142,8 +145,12 @@ export const BrokersPoint: React.FC = () => {
 
   const handleAddProperty = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) {
+      requestLoginPrompt('BROKER', 'login');
+      return;
+    }
     if (!newPropTitle || !newPropPrice || !newPropLocation) {
-      alert('Please fill out all required fields.');
+      triggerFeedback('Please fill out all required fields.', 'info');
       return;
     }
 
@@ -182,8 +189,12 @@ export const BrokersPoint: React.FC = () => {
 
   const handleInquirySubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) {
+      requestLoginPrompt('BROKER', 'login');
+      return;
+    }
     if (!clientName || !clientPhone) {
-      alert('Please fill in your name and phone number.');
+      triggerFeedback('Please fill in your name and phone number.', 'info');
       return;
     }
 
@@ -300,7 +311,13 @@ export const BrokersPoint: React.FC = () => {
             Minimize Section
           </button>
           <button
-            onClick={() => setShowListForm(!showListForm)}
+            onClick={() => {
+              if (!user) {
+                requestLoginPrompt('BROKER', 'login');
+                return;
+              }
+              setShowListForm(!showListForm);
+            }}
             className="flex items-center justify-center gap-2 px-5 py-2.5 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-black transition-all shadow-md hover:shadow-orange-200 active:scale-95"
           >
             <Plus size={16} />
@@ -715,7 +732,7 @@ export const BrokersPoint: React.FC = () => {
           <div className="text-[10px] text-slate-500 font-medium leading-normal bg-orange-50/50 p-2.5 rounded-lg border border-dashed border-orange-200 flex items-start gap-2">
             <Coins size={14} className="text-orange-600 shrink-0 mt-0.5" />
             <span>
-              Real estate investments on Construction Mart SHK are backed by title security reviews, ready structural audits and trusted brokerage escrows. Actual rental cashflow may vary according to direct tenant occupancy covenants.
+              Real estate listings on Construction Mart SHK are backed by title security reviews, ready structural audits and 0% platform commission direct contacts. Actual rental cashflow may vary according to direct tenant occupancy covenants.
             </span>
           </div>
         </div>
@@ -818,13 +835,24 @@ export const BrokersPoint: React.FC = () => {
 
                     <div className="border-t border-gray-150 pt-4 space-y-2">
                       <p className="text-[10px] text-gray-400 text-center font-bold uppercase tracking-wider">Immediate Agent Hotline</p>
-                      <a 
-                        href="tel:+919876543210" 
-                        className="flex items-center justify-center gap-2 w-full py-2 border border-gray-200 hover:bg-gray-50 text-xs font-black text-slate-700 rounded-xl transition-all"
-                      >
-                        <Phone size={14} className="text-orange-600" />
-                        Call Head Broker: +91 98765 43210
-                      </a>
+                      {user ? (
+                        <a 
+                          href="tel:+919876543210" 
+                          className="flex items-center justify-center gap-2 w-full py-2 border border-gray-200 hover:bg-gray-50 text-xs font-black text-slate-700 rounded-xl transition-all"
+                        >
+                          <Phone size={14} className="text-orange-600" />
+                          Call Head Broker: +91 98765 43210
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => requestLoginPrompt('BROKER', 'login')}
+                          className="flex items-center justify-center gap-2 w-full py-2.5 border border-orange-200 bg-orange-50 hover:bg-orange-100 text-xs font-bold text-orange-800 rounded-xl transition-colors"
+                        >
+                          <Lock size={13} className="text-orange-700" />
+                          <span>+91 98•••••210 · Login to Unlock Head Broker Contact</span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>

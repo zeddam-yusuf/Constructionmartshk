@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { saveSubmission } from '../../services/supabase';
+import { useAuth, maskPhone, requestLoginPrompt } from '../../services/auth';
 import { 
   Wrench, 
   ShieldCheck, 
@@ -19,7 +20,8 @@ import {
   Send,
   Zap,
   Sparkles,
-  Camera
+  Camera,
+  Lock
 } from 'lucide-react';
 
 interface AMCServiceItem {
@@ -97,6 +99,7 @@ const AMC_SERVICES: AMCServiceItem[] = [
 ];
 
 export const SocietyMaintenancePortal: React.FC = () => {
+  const { user: authUser } = useAuth();
   // Budget Estimator state
   const [flatCount, setFlatCount] = useState<number>(48);
   const [elevatorsCount, setElevatorsCount] = useState<number>(2);
@@ -137,6 +140,10 @@ export const SocietyMaintenancePortal: React.FC = () => {
 
   const handleBookingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!authUser) {
+      requestLoginPrompt('SOCIETY_MAINTENANCE', 'login');
+      return;
+    }
     setSubmitting(true);
     const payload = {
       type: 'society_maintenance_booking',
@@ -229,21 +236,34 @@ export const SocietyMaintenancePortal: React.FC = () => {
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <a
-            href="tel:9326294480"
-            className="px-4 py-2 bg-white text-rose-700 hover:bg-rose-50 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 shadow-md active:scale-95"
-          >
-            <Phone size={14} />
-            <span>Call 9326294480 SOS</span>
-          </a>
-          <a
-            href="https://wa.me/9326294480?text=Urgent%20Society%20Breakdown%20Assistance%20Required"
-            target="_blank"
-            rel="noreferrer"
-            className="px-4 py-2 bg-black/30 hover:bg-black/50 text-white rounded-xl text-xs font-bold transition-all"
-          >
-            WhatsApp SOS
-          </a>
+          {authUser ? (
+            <>
+              <a
+                href="tel:9326294480"
+                className="px-4 py-2 bg-white text-rose-700 hover:bg-rose-50 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 shadow-md active:scale-95"
+              >
+                <Phone size={14} />
+                <span>Call 9326294480 SOS</span>
+              </a>
+              <a
+                href="https://wa.me/9326294480?text=Urgent%20Society%20Breakdown%20Assistance%20Required"
+                target="_blank"
+                rel="noreferrer"
+                className="px-4 py-2 bg-black/30 hover:bg-black/50 text-white rounded-xl text-xs font-bold transition-all"
+              >
+                WhatsApp SOS
+              </a>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => requestLoginPrompt('SOCIETY_MAINTENANCE', 'login')}
+              className="px-4 py-2 bg-white text-rose-700 hover:bg-rose-50 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 shadow-md active:scale-95"
+            >
+              <Lock size={14} />
+              <span>{maskPhone('9326294480')} · Login for SOS Contact</span>
+            </button>
+          )}
         </div>
       </div>
 

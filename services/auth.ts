@@ -24,6 +24,7 @@ export interface RegisterPayload {
   experience?: string;
   charges?: string;
   gstNumber?: string;
+  subscriptionPlan?: '6_MONTHS' | 'ANNUAL';
 }
 
 const TOKEN_KEY = 'cm_token';
@@ -96,6 +97,8 @@ export const seedPlatform = async (): Promise<void> => {
     { id: 'sample-audit-1', name: 'Dr. Sameer Joshi (Building Audit & Material Testing)', phone: '9000000021', role: 'BUILDING_AUDIT', status: 'active', city: 'Mumbai', companyName: 'Apex NDT & Material Testing Lab', email: 'sameer.audit@example.com', created_at: new Date().toISOString() },
     { id: 'sample-legal-1', name: 'Adv. Rajeshwari Sen (Legal & Liaison Consultant)', phone: '9000000022', role: 'LEGAL_LIAISON', status: 'active', city: 'Mumbai', companyName: 'Sen & Associates Legal Chambers', email: 'rajeshwari.legal@example.com', created_at: new Date().toISOString() },
     { id: 'sample-structural-auditor-1', name: 'Er. Milind Kulkarni (Structural Auditor)', phone: '9000000023', role: 'STRUCTURAL_AUDITOR', status: 'active', city: 'Mumbai', companyName: 'Kulkarni Structural Audit & NDT', email: 'milind.auditor@example.com', created_at: new Date().toISOString() },
+    { id: 'sample-homeservices-1', name: 'Suresh Nair (Home Services)', phone: '9000000024', role: 'HOME_SERVICES', status: 'active', city: 'Mumbai', companyName: 'QuickFix Home Care & Repairs', email: 'suresh.home@example.com', created_at: new Date().toISOString() },
+    { id: 'sample-propertybazar-1', name: 'Rohan Malhotra (Property Bazar)', phone: '9000000025', role: 'PROPERTY_BAZAR', status: 'active', city: 'Mumbai', companyName: 'Property Bazar Verified Realty', email: 'rohan.bazar@example.com', created_at: new Date().toISOString() },
   ];
   const { salt: demoSalt, hash: demoHash } = await hashPassword('demo123');
   const all = await dbListUsers();
@@ -145,6 +148,8 @@ export const registerUser = async (payload: RegisterPayload): Promise<{ user: Au
     experience: payload.experience || undefined,
     charges: payload.charges || undefined,
     gstNumber: payload.gstNumber || undefined,
+    subscriptionPlan: payload.subscriptionPlan || '6_MONTHS',
+    subscriptionActivatedAt: new Date().toISOString(),
     created_at: new Date().toISOString(),
   };
 
@@ -168,6 +173,8 @@ export const NO_PASSWORD_ROLES = [
   'BUILDING_AUDIT',
   'LEGAL_LIAISON',
   'STRUCTURAL_AUDITOR',
+  'HOME_SERVICES',
+  'PROPERTY_BAZAR',
 ] as const;
 
 export const isNoPasswordRole = (role?: string | null): boolean => {
@@ -357,6 +364,21 @@ export const useAuth = () => {
     }
   }, []);
 
+  const updateSubscriptionPlan = useCallback(async (plan: '6_MONTHS' | 'ANNUAL') => {
+    const current = getStoredUser();
+    if (!current) return null;
+    const all = await dbListUsers();
+    const full = all.find((u) => u.id === current.id || u.phone === current.phone);
+    const now = new Date().toISOString();
+    if (full) {
+      await dbUpsertUser({ ...full, subscriptionPlan: plan, subscriptionActivatedAt: now });
+    }
+    const updatedUser: AuthUser = { ...current, subscriptionPlan: plan, subscriptionActivatedAt: now };
+    storeUser(updatedUser);
+    setState({ user: updatedUser });
+    return updatedUser;
+  }, []);
+
   return { 
     user: snapshot.user, 
     ready: snapshot.ready, 
@@ -364,6 +386,39 @@ export const useAuth = () => {
     loginWithoutPassword: loginWithoutPasswordAction, 
     register, 
     logout, 
-    refreshUser 
+    refreshUser,
+    updateSubscriptionPlan,
   };
+};
+
+export const maskPhone = (raw?: string | null): string => {
+  if (!raw) return 'Login Required';
+  const digits = String(raw).replace(/[^0-9]/g, '');
+  if (digits.length < 4) return '••••••••••';
+  const prefix = digits.length > 10 ? `+${digits.slice(0, digits.length - 10)} ` : '+91 ';
+  const local = digits.slice(-10);
+  const first = local.slice(0, 2);
+  const last = local.slice(-2);
+  return `${prefix}${first}•••••${last}`;
+};
+
+export const maskEmail = (raw?: string | null): string => {
+  if (!raw) return 'Login Required';
+  const str = String(raw).trim();
+  const atIdx = str.indexOf('@');
+  if (atIdx <= 1) return '••••@••••.com';
+  const local = str.slice(0, atIdx);
+  const domain = str.slice(atIdx + 1);
+  const dotIdx = domain.lastIndexOf('.');
+  const tld = dotIdx >= 0 ? domain.slice(dotIdx) : '';
+  return `${local[0]}••••@${domain[0] || '•'}•••${tld}`;
+};
+
+export const requestLoginPrompt = (role?: string | null, mode: 'login' | 'register' = 'login'): void => {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent('cm-require-login', {
+      detail: { role: role || null, mode },
+    })
+  );
 };

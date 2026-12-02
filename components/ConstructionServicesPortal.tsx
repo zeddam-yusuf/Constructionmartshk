@@ -25,16 +25,19 @@ import {
   HardHat,
   Shield,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Lock
 } from 'lucide-react';
 import { UserRole } from '../types';
 import { fetchAllBookings, saveBooking, removeBooking } from '../services/supabase';
+import { useAuth, requestLoginPrompt } from '../services/auth';
 import { ConstructionSection } from './portal/ConstructionSection';
 import { InteriorSection } from './portal/InteriorSection';
 import { SocietySection } from './portal/SocietySection';
 
 interface ConstructionServicesPortalProps {
-  currentRole: UserRole;
+  currentRole?: UserRole | null;
+  externalSearchQuery?: string;
 }
 
 // --- MOCK DATA FOR SUB-TYPES ---
@@ -565,13 +568,14 @@ interface HourlyBooking {
   timestamp: string;
 }
 
-export const ConstructionServicesPortal: React.FC<ConstructionServicesPortalProps> = ({ currentRole }) => {
+export const ConstructionServicesPortal: React.FC<ConstructionServicesPortalProps> = ({ currentRole, externalSearchQuery = '' }) => {
+  const { user: authUser } = useAuth();
   const [activeSegment, setActiveSegment] = useState<'interior' | 'construction' | 'society' | null>('construction');
   const [constructionPart, setConstructionPart] = useState<'part_a' | 'part_b'>('part_a');
   
   // Search query states
-  const [searchQuery, setSearchQuery] = useState('');
-  const [appliedSearchQuery, setAppliedSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(externalSearchQuery);
+  const [appliedSearchQuery, setAppliedSearchQuery] = useState(externalSearchQuery);
 
   // Sub-tabs
   const [interiorSubTab, setInteriorSubTab] = useState<'engineers' | 'labours' | 'vendors' | 'materials' | 'machines' | 'vehicles'>('engineers');
@@ -586,11 +590,18 @@ export const ConstructionServicesPortal: React.FC<ConstructionServicesPortalProp
   const [societyMaterialMode, setSocietyMaterialMode] = useState<'new' | 'rented'>('new');
   const [societyMachineMode, setSocietyMachineMode] = useState<'new' | 'rented'>('rented');
 
-  // Reset applied search on tab/sub-tab change
   useEffect(() => {
-    setSearchQuery('');
-    setAppliedSearchQuery('');
-  }, [activeSegment, interiorSubTab, constructionSubTab, societySubTab, constructionPart, interiorMaterialMode, interiorMachineMode, constructionMaterialMode, constructionMachineMode, societyMaterialMode, societyMachineMode]);
+    setSearchQuery(externalSearchQuery);
+    setAppliedSearchQuery(externalSearchQuery);
+  }, [externalSearchQuery]);
+
+  // Reset local search on tab/sub-tab change unless externalSearchQuery is active
+  useEffect(() => {
+    if (!externalSearchQuery) {
+      setSearchQuery('');
+      setAppliedSearchQuery('');
+    }
+  }, [activeSegment, interiorSubTab, constructionSubTab, societySubTab, constructionPart, interiorMaterialMode, interiorMachineMode, constructionMaterialMode, constructionMachineMode, societyMaterialMode, societyMachineMode, externalSearchQuery]);
 
   // Filtered lists based on search query
   const filteredInteriorEngineers = useMemo(() => {
@@ -894,6 +905,10 @@ export const ConstructionServicesPortal: React.FC<ConstructionServicesPortalProp
 
   const handleInstantBook = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!authUser) {
+      requestLoginPrompt(currentRole, 'login');
+      return;
+    }
     const newId = `B-${Math.floor(1000 + Math.random() * 9000)}`;
     const newBk: HourlyBooking = {
       id: newId,
@@ -911,6 +926,10 @@ export const ConstructionServicesPortal: React.FC<ConstructionServicesPortalProp
 
   // State update to confirm/finalize order
   const confirmAsLabourManually = (bookingId: string) => {
+    if (!authUser) {
+      requestLoginPrompt(currentRole, 'login');
+      return;
+    }
     setBookings(prev => 
       prev.map(b => {
         if (b.id === bookingId) {
@@ -939,6 +958,10 @@ export const ConstructionServicesPortal: React.FC<ConstructionServicesPortalProp
   };
 
   const finalizeBooking = (bookingId: string) => {
+    if (!authUser) {
+      requestLoginPrompt(currentRole, 'login');
+      return;
+    }
     setBookings(prev => 
       prev.map(b => {
         if (b.id === bookingId) {
@@ -966,7 +989,7 @@ export const ConstructionServicesPortal: React.FC<ConstructionServicesPortalProp
     <div id="construction-services-portal-section" className="bg-white rounded-2xl border border-gray-150 shadow-md p-6 sm:p-8 space-y-6 animate-in fade-in slide-in-from-bottom-6 duration-300">
       
       {/* Header Info Banner */}
-      <div className="pb-4 border-b border-gray-100">
+      <div className="pb-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="p-3 bg-gradient-to-tr from-orange-500 to-amber-600 text-white rounded-2xl shadow-md">
             <Layers className="animate-pulse" size={24} />
@@ -979,10 +1002,20 @@ export const ConstructionServicesPortal: React.FC<ConstructionServicesPortalProp
               </span>
             </h2>
             <p className="text-xs text-gray-500">
-              On-demand construction and interior & renovation services dispatcher for {currentRole === UserRole.CLIENT ? 'Clients' : 'Contractors & Vendors'}
+              On-demand construction and interior & renovation services dispatcher for {currentRole === UserRole.CLIENT ? 'Clients' : currentRole ? 'Contractors & Vendors' : 'Visitors & Teams'}
             </p>
           </div>
         </div>
+        {!authUser && (
+          <button
+            type="button"
+            onClick={() => requestLoginPrompt(currentRole, 'login')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-orange-50 border border-orange-200 hover:bg-orange-100 text-orange-800 text-xs font-black transition-colors self-start sm:self-auto"
+          >
+            <Lock size={13} />
+            <span>Login to Unlock Contacts & Booking</span>
+          </button>
+        )}
       </div>
 
       {feedbackMsg && (

@@ -345,7 +345,7 @@ export function SupplierProfile() {
                 <div className="space-y-2">
                   <h4 className="text-xs font-bold text-gray-800 flex items-center gap-1.5"><TrendingUp size={14} className="text-orange-500" /> Payment & Credit Terms</h4>
                   <p className="text-xs text-gray-500 leading-relaxed">
-                    Supports ConSmart Escrow structure, LC (Letter of Credit), and standard Net-30 payment structures for recurring contractors.
+                    Supports direct client-supplier settlement (0% platform commission), LC (Letter of Credit), and standard Net-30 payment structures for recurring contractors.
                   </p>
                 </div>
               </div>

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useAuth } from '../services/auth';
+import { useAuth, maskPhone, requestLoginPrompt } from '../services/auth';
 import { listLocalWorkRequests, WorkRequest, ROLE_LABELS, timeAgo } from './RequestsBoard';
 import { fetchAllSubmissions } from '../services/supabase';
-import { ClipboardList, MapPin, CalendarDays, Users, Briefcase, HardHat, Phone, X, Search, IndianRupee, Clock, Eye, Plus } from 'lucide-react';
+import { ClipboardList, MapPin, CalendarDays, Users, Briefcase, HardHat, Phone, X, Search, IndianRupee, Clock, Eye, Plus, Lock } from 'lucide-react';
 import { PostRequestModal } from './PostRequestModal';
 
 interface Application {
@@ -88,8 +88,15 @@ export const MyPosting = () => {
 
   if (!user) {
     return (
-      <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center">
-        <p className="text-sm font-semibold text-gray-500">Please log in to see your postings.</p>
+      <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center space-y-4">
+        <p className="text-sm font-semibold text-gray-600">Log in to manage your postings and view applicant contact numbers.</p>
+        <button
+          type="button"
+          onClick={() => requestLoginPrompt(null, 'login')}
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-xs font-black rounded-xl transition-colors"
+        >
+          <Lock size={14} /> Login to View My Postings
+        </button>
       </div>
     );
   }
@@ -205,7 +212,11 @@ export const MyPosting = () => {
                         <td className="px-3 py-2.5 text-xs font-semibold text-gray-700">{a.startDate ? new Date(a.startDate).toLocaleDateString() : '-'}</td>
                         <td className="px-3 py-2.5">
                           {a.applicantPhone ? (
-                            <a href={`https://wa.me/${String(a.applicantPhone).replace(/[^0-9]/g, '')}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-green-700 bg-green-50 border border-green-200 px-2 py-1 rounded-lg hover:bg-green-100"><Phone size={11} />{a.applicantPhone}</a>
+                            user ? (
+                              <a href={`https://wa.me/${String(a.applicantPhone).replace(/[^0-9]/g, '')}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-green-700 bg-green-50 border border-green-200 px-2 py-1 rounded-lg hover:bg-green-100"><Phone size={11} />{a.applicantPhone}</a>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 text-xs font-bold text-orange-700 bg-orange-50 border border-orange-200 px-2 py-1 rounded-lg"><Lock size={11} />{maskPhone(a.applicantPhone)}</span>
+                            )
                           ) : <span className="text-xs text-gray-400">-</span>}
                         </td>
                         <td className="px-3 py-2.5 text-[11px] text-gray-400">{a.created_at ? new Date(a.created_at).toLocaleDateString() : timeAgo(a.created_at)}</td>

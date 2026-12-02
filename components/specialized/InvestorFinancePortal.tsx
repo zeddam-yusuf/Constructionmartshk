@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { saveSubmission } from '../../services/supabase';
+import { useAuth, requestLoginPrompt } from '../../services/auth';
 import { 
   TrendingUp, 
   IndianRupee, 
@@ -106,6 +107,7 @@ const DEALS: InvestmentDeal[] = [
 ];
 
 export const InvestorFinancePortal: React.FC = () => {
+  const { user: authUser } = useAuth();
   // Calculator state
   const [investmentLakhs, setInvestmentLakhs] = useState<number>(50); // In Lakhs
   const [tenureYears, setTenureYears] = useState<number>(2);
@@ -141,6 +143,10 @@ export const InvestorFinancePortal: React.FC = () => {
 
   const handleInquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!authUser) {
+      requestLoginPrompt('INVESTOR', 'login');
+      return;
+    }
     setSubmitting(true);
     const inquiryData = {
       type: 'investor_inquiry',
@@ -613,14 +619,25 @@ export const InvestorFinancePortal: React.FC = () => {
                   <p>Your details are shared directly with the authorized principal promoter and escrow trustee under NDA. Zero spam guaranteed.</p>
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black shadow-md transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
-                >
-                  <Send size={13} />
-                  <span>{submitting ? 'Submitting EOI...' : 'Confirm Expression of Interest & Request Pitch Deck'}</span>
-                </button>
+                {authUser ? (
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black shadow-md transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
+                  >
+                    <Send size={13} />
+                    <span>{submitting ? 'Submitting EOI...' : 'Confirm Expression of Interest & Request Pitch Deck'}</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => requestLoginPrompt('INVESTOR', 'login')}
+                    className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black shadow-md transition-all flex items-center justify-center gap-1.5"
+                  >
+                    <Lock size={13} />
+                    <span>Login to Unlock Promoter Contact & Submit EOI</span>
+                  </button>
+                )}
               </form>
             )}
           </div>

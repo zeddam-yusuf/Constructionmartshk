@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Quotation, QuotationItem, ActivityRate, MaterialRate, Vendor, Project } from '../types';
-import { Plus, Trash2, Printer, Send, Calculator, MapPin, FileText } from 'lucide-react';
+import { Plus, Trash2, Printer, Send, Calculator, MapPin, FileText, Search, Lock } from 'lucide-react';
 import Logo from './Logo';
+import { useAuth, maskPhone, maskEmail, requestLoginPrompt } from '../services/auth';
 
 interface QuotationGeneratorProps {
   vendor: Vendor;
@@ -16,6 +17,7 @@ const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({
   activityRates,
   materialRates
 }) => {
+  const { user: authUser } = useAuth();
   const [items, setItems] = useState<QuotationItem[]>([]);
   const [clientName, setClientName] = useState('');
   const [region, setRegion] = useState(vendor.region || '');
@@ -163,7 +165,18 @@ const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({
                      </div>
                      <h2 className="text-2xl font-black text-gray-900 mb-1">{vendor.name}</h2>
                      <p className="text-sm text-gray-500">{vendor.specialty} Specialist</p>
-                     <p className="text-xs text-gray-400 mt-1">{vendor.phone} • {vendor.email}</p>
+                     {authUser ? (
+                       <p className="text-xs text-gray-400 mt-1">{vendor.phone} • {vendor.email}</p>
+                     ) : (
+                       <button
+                         type="button"
+                         onClick={() => requestLoginPrompt(null, 'login')}
+                         className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-700 bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-lg mt-1.5 hover:bg-orange-100 transition-colors"
+                       >
+                         <Lock size={11} />
+                         <span>{maskPhone(vendor.phone)} • {maskEmail(vendor.email)} · Login to View</span>
+                       </button>
+                     )}
                    </div>
                    <div className="text-right">
                      <h1 className="text-3xl font-bold text-orange-600 uppercase tracking-tighter">QUOTATION</h1>
@@ -243,7 +256,7 @@ const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({
                    <p className="font-bold uppercase text-gray-500">Terms & Conditions:</p>
                    <p>1. Validity of this quotation is 15 days from the date of issue.</p>
                    <p>2. Payment strictly as per milestones defined in the contract.</p>
-                   <p>3. Construction Mart SHK handles 10% service fee from the final vendor payout.</p>
+                   <p>3. Direct client-vendor settlement — 0% platform commission under Construction Mart SHK Subscription Model.</p>
                 </div>
              </div>
           </div>
@@ -254,4 +267,3 @@ const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({
 };
 
 export default QuotationGenerator;
-import { Search } from 'lucide-react';

@@ -17,10 +17,12 @@ import {
   ChevronDown,
   ChevronUp,
   Plus,
-  Trash2
+  Trash2,
+  Lock
 } from 'lucide-react';
 import { UserRole } from '../types';
 import { fetchAllBookings, saveBooking, removeBooking } from '../services/supabase';
+import { useAuth, maskPhone, requestLoginPrompt } from '../services/auth';
 
 interface HourlyBooking {
   id: string;
@@ -37,10 +39,11 @@ interface HourlyBooking {
 }
 
 interface InstantLaboursSectionProps {
-  currentRole: UserRole;
+  currentRole?: UserRole | null;
 }
 
 export const InstantLaboursSection: React.FC<InstantLaboursSectionProps> = ({ currentRole }) => {
+  const { user: authUser } = useAuth();
   const [instantLaborType, setInstantLaborType] = useState('Carpenter Team (Part A)');
   const [instantCount, setInstantCount] = useState(3);
   const [selectedTimeSlot, setSelectedTimeSlot] = useState<'1_day_before' | '2nd_half_of_day' | 'night_work'>('1_day_before');
@@ -160,6 +163,10 @@ export const InstantLaboursSection: React.FC<InstantLaboursSectionProps> = ({ cu
 
   const handleInstantBook = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!authUser) {
+      requestLoginPrompt(currentRole, 'login');
+      return;
+    }
     const newId = `B-${Math.floor(1000 + Math.random() * 9000)}`;
     const newBk: HourlyBooking = {
       id: newId,
@@ -178,6 +185,10 @@ export const InstantLaboursSection: React.FC<InstantLaboursSectionProps> = ({ cu
   };
 
   const finalizeBooking = (bookingId: string) => {
+    if (!authUser) {
+      requestLoginPrompt(currentRole, 'login');
+      return;
+    }
     setBookings(prev => 
       prev.map(b => {
         if (b.id === bookingId) {
@@ -214,7 +225,7 @@ export const InstantLaboursSection: React.FC<InstantLaboursSectionProps> = ({ cu
             <div className="flex items-center gap-2">
               <h3 className="text-lg sm:text-xl font-extrabold tracking-tight">Instant Labour (Labour Naka)</h3>
               <span className="bg-white/20 text-white text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
-                {currentRole === UserRole.CLIENT ? 'Developer Access' : 'Vendor Access'}
+                {currentRole === UserRole.CLIENT ? 'Developer Access' : currentRole ? 'Vendor Access' : 'Live Crew Board'}
               </span>
             </div>
             <p className="text-xs text-red-100 opacity-90 mt-0.5">
@@ -523,10 +534,24 @@ export const InstantLaboursSection: React.FC<InstantLaboursSectionProps> = ({ cu
                                   {bk.rating && <span className="text-orange-500 font-bold">⭐ {bk.rating}</span>}
                                 </p>
                                 {bk.status === 'finalized' && bk.phone && (
-                                  <p className="text-xs text-green-700 font-extrabold flex items-center gap-1.5 mt-1">
-                                    <PhoneCall size={12} />
-                                    Contact Representative: {bk.phone}
-                                  </p>
+                                  authUser ? (
+                                    <p className="text-xs text-green-700 font-extrabold flex items-center gap-1.5 mt-1">
+                                      <PhoneCall size={12} />
+                                      Contact Representative: {bk.phone}
+                                    </p>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        requestLoginPrompt(currentRole, 'login');
+                                      }}
+                                      className="text-xs text-orange-700 bg-orange-50 border border-orange-200 hover:bg-orange-100 px-2.5 py-1 rounded-lg font-extrabold flex items-center gap-1.5 mt-1.5 transition-colors"
+                                    >
+                                      <Lock size={12} />
+                                      Contact: {maskPhone(bk.phone)} · Login to View
+                                    </button>
+                                  )
                                 )}
                               </div>
                             ) : (

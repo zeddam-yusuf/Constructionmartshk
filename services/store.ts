@@ -28,6 +28,8 @@ export const VALID_ROLES = [
   'BUILDING_AUDIT',
   'LEGAL_LIAISON',
   'STRUCTURAL_AUDITOR',
+  'HOME_SERVICES',
+  'PROPERTY_BAZAR',
 ] as const;
 
 export const SUPERADMIN_ROLE = 'SUPERADMIN';
@@ -46,6 +48,8 @@ export interface StoredUser {
   experience?: string;
   charges?: string;
   gstNumber?: string;
+  subscriptionPlan?: '6_MONTHS' | 'ANNUAL';
+  subscriptionActivatedAt?: string;
   created_at: string;
 }
 
@@ -96,6 +100,8 @@ const fromUserRow = (r: any): StoredUser => ({
   experience: r.experience,
   charges: r.charges,
   gstNumber: r.gst_number,
+  subscriptionPlan: r.subscription_plan || r.subscriptionPlan || '6_MONTHS',
+  subscriptionActivatedAt: r.subscription_activated_at || r.subscriptionActivatedAt || r.created_at,
   created_at: r.created_at,
 });
 

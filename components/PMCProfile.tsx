@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { saveSubmission } from '../services/supabase';
 import { useProfile, ProfilePrompt } from '../services/profile';
+import { useAuth, maskPhone, requestLoginPrompt } from '../services/auth';
 import pmcSymbolImg from '../src/assets/images/pmc_symbol_1785866168151.jpg';
 import { 
   User, 
@@ -29,7 +30,8 @@ import {
   Search,
   Plus,
   ChevronRight,
-  FileCheck
+  FileCheck,
+  Lock
 } from 'lucide-react';
 
 interface AuditSnag {
@@ -49,6 +51,7 @@ const INITIAL_SNAGS: AuditSnag[] = [
 ];
 
 export function PMCProfile() {
+  const { user: authUser } = useAuth();
   const { user, saveProfile } = useProfile();
   const [isEditing, setIsEditing] = useState(false);
   const [companyName, setCompanyName] = useState(user?.companyName || '');
@@ -161,6 +164,10 @@ export function PMCProfile() {
 
   const handleRequestPMC = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!authUser) {
+      requestLoginPrompt('PMC', 'login');
+      return;
+    }
     if (!clientName || !clientPhone) return;
 
     await saveSubmission('pmc_consultation_request', {
@@ -177,14 +184,16 @@ export function PMCProfile() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
-      <ProfilePrompt
-        name={leadConsultant}
-        phone={phone}
-        city={location}
-        company={companyName}
-        email={email}
-        onEdit={() => { startEdit(); }}
-      />
+      {authUser && (
+        <ProfilePrompt
+          name={leadConsultant}
+          phone={phone}
+          city={location}
+          company={companyName}
+          email={email}
+          onEdit={() => { startEdit(); }}
+        />
+      )}
       {/* Profile Header Card */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-150 shadow-sm relative overflow-hidden">
         <div className="absolute top-0 right-0 w-80 h-80 bg-gradient-to-bl from-orange-100/50 via-amber-50/20 to-transparent rounded-bl-full pointer-events-none" />
@@ -282,30 +291,31 @@ export function PMCProfile() {
             </div>
           </div>
 
-          <div className="flex flex-wrap md:flex-col items-center md:items-end gap-2 shrink-0">
-            {isEditing ? (
-              <div className="flex gap-2">
+          {authUser && (
+            <div className="flex flex-wrap md:flex-col items-center md:items-end gap-2 shrink-0">
+              {isEditing ? (
+                <div className="flex gap-2">
+                  <button
+                    onClick={saveEdit}
+                    className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black transition-all shadow-md active:scale-95"
+                  >
+                    <Save size={14} /> Save Profile
+                  </button>
+                  <button
+                    onClick={cancelEdit}
+                    className="flex items-center gap-1.5 px-3 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-xl text-xs font-bold transition-all"
+                  >
+                    <XCircle size={14} /> Cancel
+                  </button>
+                </div>
+              ) : (
                 <button
-                  onClick={saveEdit}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black transition-all shadow-md active:scale-95"
+                  onClick={startEdit}
+                  className="flex items-center gap-1.5 px-4 py-2 bg-white border border-gray-200 hover:border-orange-500 text-gray-700 hover:text-orange-600 rounded-xl text-xs font-bold transition-all shadow-xs"
                 >
-                  <Save size={14} /> Save Profile
+                  <Edit2 size={13} /> Edit Profile Data
                 </button>
-                <button
-                  onClick={cancelEdit}
-                  className="flex items-center gap-1.5 px-3 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-xl text-xs font-bold transition-all"
-                >
-                  <XCircle size={14} /> Cancel
-                </button>
-              </div>
-            ) : (
-              <button
-                onClick={startEdit}
-                className="flex items-center gap-1.5 px-4 py-2 bg-white border border-gray-200 hover:border-orange-500 text-gray-700 hover:text-orange-600 rounded-xl text-xs font-bold transition-all shadow-xs"
-              >
-                <Edit2 size={13} /> Edit Profile Data
-              </button>
-            )}
+              )}
 
             <div className="hidden sm:flex items-center gap-2 pt-2 text-right">
               <div>
@@ -319,6 +329,7 @@ export function PMCProfile() {
               </div>
             </div>
           </div>
+          )}
         </div>
       </div>
 
@@ -651,11 +662,22 @@ export function PMCProfile() {
               <span>Standard Consulting Fee:</span>
               <span className="font-bold text-orange-400 font-mono">₹1.25/sq.ft onwards</span>
             </div>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span>Hotline Consultation:</span>
-              <a href="tel:+919820511980" className="text-white hover:text-orange-300 font-bold underline">
-                +91 98205 11980
-              </a>
+              {authUser ? (
+                <a href="tel:+919820511980" className="text-white hover:text-orange-300 font-bold underline">
+                  +91 98205 11980
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => requestLoginPrompt('PMC', 'login')}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-600/20 border border-orange-500/40 text-orange-300 hover:bg-orange-600/30 font-bold transition-colors"
+                >
+                  <Lock size={11} />
+                  <span>{maskPhone('+919820511980')} · Login to View</span>
+                </button>
+              )}
             </div>
           </div>
         </div>

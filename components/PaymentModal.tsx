@@ -27,8 +27,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({ project, onClose, onSuccess
     }, 1500);
   };
 
-  const serviceFee = project.budget * 0.10;
-  const vendorPayout = project.budget - serviceFee;
+  const serviceFee = 0;
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in">
@@ -40,7 +39,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({ project, onClose, onSuccess
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1 text-xs text-green-700 bg-green-50 border border-green-200 px-2 py-0.5 rounded-full font-semibold">
               <ShieldCheck className="text-green-600" size={14} />
-              <span>Secure Escrow</span>
+              <span>0% Commission</span>
             </div>
             <button onClick={onClose} className="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-200/50">
               <X size={18} />
@@ -57,8 +56,8 @@ const PaymentModal: React.FC<PaymentModalProps> = ({ project, onClose, onSuccess
                   <span>₹{project.budget.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-sm mb-2 text-gray-600">
-                  <span>Client Service Fee</span>
-                  <span className="text-green-600 font-medium">Free (₹0.00)</span>
+                  <span>Platform Commission (Subscription Model)</span>
+                  <span className="text-green-600 font-medium">0% (₹{serviceFee}.00)</span>
                 </div>
                 <div className="border-t border-blue-200 my-2 pt-2 flex justify-between font-bold text-lg text-blue-900">
                   <span>Total Payable</span>
@@ -132,7 +131,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({ project, onClose, onSuccess
                 <ShieldCheck size={32} />
               </div>
               <h3 className="text-xl font-bold text-gray-900">Payment Successful!</h3>
-              <p className="text-sm text-gray-500 mt-1">Funds have been deposited into escrow.</p>
+              <p className="text-sm text-gray-500 mt-1">Direct 0% commission settlement confirmed.</p>
             </div>
           )}
         </div>

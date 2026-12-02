@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { saveSubmission } from '../services/supabase';
 import { useProfile, ProfilePrompt } from '../services/profile';
+import { useAuth, maskPhone, maskEmail, requestLoginPrompt } from '../services/auth';
 import freelancerSymbolImg from '../src/assets/images/freelancer_symbol_1785171686295.jpg';
 import { 
   User, 
@@ -24,10 +25,12 @@ import {
   Star,
   ExternalLink,
   Building,
-  HelpCircle
+  HelpCircle,
+  Lock
 } from 'lucide-react';
 
 export function FreelancerProfile() {
+  const { user: authUser } = useAuth();
   const { user, saveProfile } = useProfile();
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState(user?.name || '');
@@ -107,6 +110,10 @@ export function FreelancerProfile() {
 
   const handleRequestService = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!authUser) {
+      requestLoginPrompt('FREELANCER', 'login');
+      return;
+    }
     if (!clientNameInput || !clientPhoneInput) return;
 
     await saveSubmission('freelancer_service_request', {
@@ -157,14 +164,16 @@ export function FreelancerProfile() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-8 animate-in fade-in duration-300">
-      <ProfilePrompt
-        name={name}
-        phone={phone}
-        city={location}
-        company={user?.companyName}
-        email={email}
-        onEdit={() => { startEdit(); }}
-      />
+      {authUser && (
+        <ProfilePrompt
+          name={name}
+          phone={phone}
+          city={location}
+          company={user?.companyName}
+          email={email}
+          onEdit={() => { startEdit(); }}
+        />
+      )}
       {/* Top Banner & Profile Header */}
       <div className="bg-gradient-to-r from-slate-900 via-zinc-900 to-amber-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
         <div className="absolute -right-10 -bottom-10 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -211,31 +220,33 @@ export function FreelancerProfile() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 w-full md:w-auto">
-            {!isEditing ? (
-              <button
-                onClick={startEdit}
-                className="w-full md:w-auto flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 px-5 py-3 rounded-xl font-bold transition-all shadow-lg hover:shadow-amber-500/25"
-              >
-                <Edit2 size={18} /> Edit Profile
-              </button>
-            ) : (
-              <div className="flex items-center gap-2 w-full">
+          {authUser && (
+            <div className="flex items-center gap-3 w-full md:w-auto">
+              {!isEditing ? (
                 <button
-                  onClick={saveEdit}
-                  className="flex-1 flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2.5 rounded-xl font-bold transition-all"
+                  onClick={startEdit}
+                  className="w-full md:w-auto flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 px-5 py-3 rounded-xl font-bold transition-all shadow-lg hover:shadow-amber-500/25"
                 >
-                  <Save size={18} /> Save
+                  <Edit2 size={18} /> Edit Profile
                 </button>
-                <button
-                  onClick={cancelEdit}
-                  className="flex items-center justify-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-white px-4 py-2.5 rounded-xl font-bold transition-all border border-zinc-700"
-                >
-                  <XCircle size={18} /> Cancel
-                </button>
-              </div>
-            )}
-          </div>
+              ) : (
+                <div className="flex items-center gap-2 w-full">
+                  <button
+                    onClick={saveEdit}
+                    className="flex-1 flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2.5 rounded-xl font-bold transition-all"
+                  >
+                    <Save size={18} /> Save
+                  </button>
+                  <button
+                    onClick={cancelEdit}
+                    className="flex items-center justify-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-white px-4 py-2.5 rounded-xl font-bold transition-all border border-zinc-700"
+                  >
+                    <XCircle size={18} /> Cancel
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -543,14 +554,37 @@ export function FreelancerProfile() {
             )}
 
             <div className="mt-6 pt-4 border-t border-zinc-800 space-y-2 text-[11px] text-zinc-400">
-              <p className="flex items-center gap-2">
-                <Phone size={13} className="text-amber-400" />
-                <span>Direct Contact: {phone}</span>
-              </p>
-              <p className="flex items-center gap-2">
-                <Mail size={13} className="text-amber-400" />
-                <span>Email: {email}</span>
-              </p>
+              {authUser ? (
+                <>
+                  <p className="flex items-center gap-2">
+                    <Phone size={13} className="text-amber-400" />
+                    <span>Direct Contact: {phone || 'Not shared yet'}</span>
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <Mail size={13} className="text-amber-400" />
+                    <span>Email: {email || 'Not shared yet'}</span>
+                  </p>
+                </>
+              ) : (
+                <div className="space-y-2">
+                  <p className="flex items-center gap-2">
+                    <Phone size={13} className="text-amber-400" />
+                    <span>Direct Contact: {maskPhone(phone || '+91 98220 11220')}</span>
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <Mail size={13} className="text-amber-400" />
+                    <span>Email: {maskEmail(email || 'consultant@consmart.in')}</span>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => requestLoginPrompt('FREELANCER', 'login')}
+                    className="w-full mt-1 py-2 px-3 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 hover:bg-amber-500/30 font-bold flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <Lock size={12} />
+                    <span>Login to View Direct Contact</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>

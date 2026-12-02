@@ -17,12 +17,14 @@ import {
   ShieldCheck,
   Star,
   MapPin,
-  ExternalLink
+  ExternalLink,
+  Lock
 } from 'lucide-react';
 import { UserRole } from '../../types';
+import { useAuth, requestLoginPrompt } from '../../services/auth';
 
 interface InteriorSectionProps {
-  currentRole: UserRole;
+  currentRole?: UserRole | null;
   interiorSubTab: 'engineers' | 'labours' | 'vendors' | 'materials' | 'machines' | 'vehicles';
   setInteriorSubTab: (tab: 'engineers' | 'labours' | 'vendors' | 'materials' | 'machines' | 'vehicles') => void;
   interiorMaterialMode: 'new' | 'rented';
@@ -62,6 +64,7 @@ export const InteriorSection: React.FC<InteriorSectionProps> = ({
   appliedSearchQuery,
   setAppliedSearchQuery
 }) => {
+  const { user } = useAuth();
   // Modal overlay state: opens full-screen overlay for the clicked service
   const [activeModalTab, setActiveModalTab] = useState<'engineers' | 'labours' | 'vendors' | 'materials' | 'machines' | 'vehicles' | null>(null);
 
@@ -486,18 +489,36 @@ export const InteriorSection: React.FC<InteriorSectionProps> = ({
                             </div>
                             <div className="flex items-center gap-2">
                               <button
-                                onClick={() => showFeedback(`Successfully scheduled an interview / booking with ${eng.name}!`, 'success')}
+                                onClick={() => {
+                                  if (!user) {
+                                    requestLoginPrompt(currentRole, 'login');
+                                    return;
+                                  }
+                                  showFeedback(`Successfully scheduled an interview / booking with ${eng.name}!`, 'success');
+                                }}
                                 className="flex-1 text-xs font-black py-2.5 px-3 bg-amber-600 hover:bg-amber-700 active:scale-98 text-white rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5"
                               >
                                 <span>Book Consultant / Hire</span>
                               </button>
-                              <a
-                                href={`tel:${eng.phone || '+919820112345'}`}
-                                className="p-2.5 bg-gray-100 hover:bg-amber-50 text-gray-700 hover:text-amber-700 rounded-xl border border-gray-200 transition-all flex items-center justify-center"
-                                title="Call Engineer"
-                              >
-                                <Phone size={15} />
-                              </a>
+                              {user ? (
+                                <a
+                                  href={`tel:${eng.phone || '+919820112345'}`}
+                                  className="p-2.5 bg-gray-100 hover:bg-amber-50 text-gray-700 hover:text-amber-700 rounded-xl border border-gray-200 transition-all flex items-center justify-center"
+                                  title="Call Engineer"
+                                >
+                                  <Phone size={15} />
+                                </a>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => requestLoginPrompt(currentRole, 'login')}
+                                  className="px-2.5 py-2.5 bg-orange-50 hover:bg-orange-100 text-orange-700 rounded-xl border border-orange-200 text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+                                  title="Login to view contact details"
+                                >
+                                  <Lock size={13} />
+                                  <span>Contact</span>
+                                </button>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -562,18 +583,36 @@ export const InteriorSection: React.FC<InteriorSectionProps> = ({
 
                           <div className="mt-4 pt-3 border-t border-gray-100 flex items-center gap-2">
                             <button
-                              onClick={() => showFeedback(`Deployment request sent for ${lab.name}! Team dispatched.`, 'success')}
+                              onClick={() => {
+                                if (!user) {
+                                  requestLoginPrompt(currentRole, 'login');
+                                  return;
+                                }
+                                showFeedback(`Deployment request sent for ${lab.name}! Team dispatched.`, 'success');
+                              }}
                               className="flex-1 text-xs font-black py-2.5 px-3 bg-teal-600 hover:bg-teal-700 active:scale-98 text-white rounded-xl shadow-xs transition-all cursor-pointer text-center"
                             >
                               Book / Request Quote
                             </button>
-                            <a
-                              href={`tel:${lab.phone || '+919811100001'}`}
-                              className="p-2.5 bg-gray-100 hover:bg-teal-50 text-gray-700 hover:text-teal-700 rounded-xl border border-gray-200 transition-all flex items-center justify-center"
-                              title="Call Crew Lead"
-                            >
-                              <Phone size={15} />
-                            </a>
+                            {user ? (
+                              <a
+                                href={`tel:${lab.phone || '+919811100001'}`}
+                                className="p-2.5 bg-gray-100 hover:bg-teal-50 text-gray-700 hover:text-teal-700 rounded-xl border border-gray-200 transition-all flex items-center justify-center"
+                                title="Call Crew Lead"
+                              >
+                                <Phone size={15} />
+                              </a>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => requestLoginPrompt(currentRole, 'login')}
+                                className="px-2.5 py-2.5 bg-orange-50 hover:bg-orange-100 text-orange-700 rounded-xl border border-orange-200 text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+                                title="Login to view contact details"
+                              >
+                                <Lock size={13} />
+                                <span>Contact</span>
+                              </button>
+                            )}
                           </div>
                         </div>
                       ))}
@@ -631,18 +670,36 @@ export const InteriorSection: React.FC<InteriorSectionProps> = ({
 
                           <div className="mt-4 pt-3 border-t border-gray-100 flex items-center gap-2">
                             <button
-                              onClick={() => showFeedback(`Inquiry forwarded to ${v.name}. They will view and reach out!`, 'success')}
+                              onClick={() => {
+                                if (!user) {
+                                  requestLoginPrompt(currentRole, 'login');
+                                  return;
+                                }
+                                showFeedback(`Inquiry forwarded to ${v.name}. They will view and reach out!`, 'success');
+                              }}
                               className="flex-1 text-xs font-black py-2.5 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-xl shadow-xs transition-all cursor-pointer text-center"
                             >
                               Request Interior Quote
                             </button>
-                            <a
-                              href={`tel:${v.phone || '+919822211101'}`}
-                              className="p-2.5 bg-gray-100 hover:bg-sky-50 text-gray-700 hover:text-sky-700 rounded-xl border border-gray-200 transition-all flex items-center justify-center"
-                              title="Call Vendor"
-                            >
-                              <Phone size={15} />
-                            </a>
+                            {user ? (
+                              <a
+                                href={`tel:${v.phone || '+919822211101'}`}
+                                className="p-2.5 bg-gray-100 hover:bg-sky-50 text-gray-700 hover:text-sky-700 rounded-xl border border-gray-200 transition-all flex items-center justify-center"
+                                title="Call Vendor"
+                              >
+                                <Phone size={15} />
+                              </a>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => requestLoginPrompt(currentRole, 'login')}
+                                className="px-2.5 py-2.5 bg-orange-50 hover:bg-orange-100 text-orange-700 rounded-xl border border-orange-200 text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+                                title="Login to view contact details"
+                              >
+                                <Lock size={13} />
+                                <span>Contact</span>
+                              </button>
+                            )}
                           </div>
                         </div>
                       ))}
@@ -810,18 +867,35 @@ export const InteriorSection: React.FC<InteriorSectionProps> = ({
                             </div>
                             <div className="flex items-center gap-1.5">
                               <button
-                                onClick={() => showFeedback(`Vehicle dispatch booking initiated for ${veh.name}! Driver assigned.`, 'success')}
+                                onClick={() => {
+                                  if (!user) {
+                                    requestLoginPrompt(currentRole, 'login');
+                                    return;
+                                  }
+                                  showFeedback(`Vehicle dispatch booking initiated for ${veh.name}! Driver assigned.`, 'success');
+                                }}
                                 className="text-xs font-black py-2 px-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-xs transition-all cursor-pointer"
                               >
                                 Book Dispatch
                               </button>
-                              <a
-                                href={`tel:${veh.phone || '+919930110001'}`}
-                                className="p-2 bg-gray-100 hover:bg-rose-50 text-gray-700 hover:text-rose-700 rounded-xl border border-gray-200 transition-all flex items-center justify-center"
-                                title="Call Logistics Hub"
-                              >
-                                <Phone size={14} />
-                              </a>
+                              {user ? (
+                                <a
+                                  href={`tel:${veh.phone || '+919930110001'}`}
+                                  className="p-2 bg-gray-100 hover:bg-rose-50 text-gray-700 hover:text-rose-700 rounded-xl border border-gray-200 transition-all flex items-center justify-center"
+                                  title="Call Logistics Hub"
+                                >
+                                  <Phone size={14} />
+                                </a>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => requestLoginPrompt(currentRole, 'login')}
+                                  className="px-2 py-2 bg-orange-50 hover:bg-orange-100 text-orange-700 rounded-xl border border-orange-200 text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+                                  title="Login to view contact details"
+                                >
+                                  <Lock size={12} />
+                                </button>
+                              )}
                             </div>
                           </div>
                         </div>

@@ -12,14 +12,15 @@ import {
   ConstructionFactoryServicePortal,
   CivilCoachingServicePortal,
   BuildingAuditServicePortal,
-  LegalLiaisonServicePortal
+  LegalLiaisonServicePortal,
+  HomeServicesServicePortal,
+  PropertyBazarServicePortal
 } from './SpecializedServicesHub';
 import { 
   TrendingUp, 
   Building2, 
   MapPin, 
   Wrench, 
-  Sparkles, 
   ChevronRight,
   ShieldCheck,
   CheckCircle2,
@@ -31,7 +32,8 @@ import {
   ArrowRight,
   Search,
   Calculator,
-  FileText
+  FileText,
+  Home
 } from 'lucide-react';
 
 export type SpecializedTab = 
@@ -46,7 +48,9 @@ export type SpecializedTab =
   | 'buildingaudit'
   | 'factory'
   | 'coaching'
-  | 'legalliaison';
+  | 'legalliaison'
+  | 'homeservices'
+  | 'propertybazar';
 
 interface SpecializedServicePagesSectionProps {
   currentRole?: UserRole | null;
@@ -76,6 +80,8 @@ export const SpecializedServicePagesSection: React.FC<SpecializedServicePagesSec
     if (currentRole === UserRole.CONSTRUCTION_FACTORY) return 'factory';
     if (currentRole === UserRole.CIVIL_COACHING) return 'coaching';
     if (currentRole === UserRole.LEGAL_LIAISON) return 'legalliaison';
+    if (currentRole === UserRole.HOME_SERVICES) return 'homeservices';
+    if (currentRole === UserRole.PROPERTY_BAZAR) return 'propertybazar';
     return 'investor';
   };
 
@@ -108,6 +114,10 @@ export const SpecializedServicePagesSection: React.FC<SpecializedServicePagesSec
       setActiveTab('coaching');
     } else if (currentRole === UserRole.LEGAL_LIAISON) {
       setActiveTab('legalliaison');
+    } else if (currentRole === UserRole.HOME_SERVICES) {
+      setActiveTab('homeservices');
+    } else if (currentRole === UserRole.PROPERTY_BAZAR) {
+      setActiveTab('propertybazar');
     }
   }, [currentRole, initialActiveTab]);
 
@@ -241,35 +251,39 @@ export const SpecializedServicePagesSection: React.FC<SpecializedServicePagesSec
       activeBorderCls: 'border-amber-700 bg-amber-50/70 text-amber-950',
       badgeText: 'No Password',
     },
+    {
+      key: 'homeservices',
+      role: UserRole.HOME_SERVICES,
+      label: 'Home Services',
+      subLabel: 'Plumbing, AC Repair, Deep Cleaning & Pest Control',
+      icon: Home,
+      colorCls: 'text-sky-700',
+      activeBorderCls: 'border-sky-700 bg-sky-50/70 text-sky-950',
+      badgeText: 'No Password',
+    },
+    {
+      key: 'propertybazar',
+      role: UserRole.PROPERTY_BAZAR,
+      label: 'Property Bazar',
+      subLabel: 'Buy, Sell, Rent & Commercial Properties',
+      icon: Building2,
+      colorCls: 'text-emerald-700',
+      activeBorderCls: 'border-emerald-700 bg-emerald-50/70 text-emerald-950',
+      badgeText: 'No Password',
+    },
   ];
 
   return (
     <section className={`bg-slate-50 border border-gray-200 rounded-3xl p-4 sm:p-7 shadow-sm space-y-6 ${className}`}>
-      {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-200">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 bg-orange-100 text-orange-600 rounded-lg">
-              <Sparkles size={16} />
-            </span>
-            <h2 className="text-lg sm:text-xl font-black text-gray-900 tracking-tight">
-              Specialized Service Portals & Advisory Hub
-            </h2>
-
-          </div>
-          <p className="text-xs text-gray-500 mt-1">
-            Dedicated vertical service portals open without password: MEP, Architect, RMC, Consultant, Building Audit, Legal & Liaison, Factory, Coaching, Investor & Society Redevelopment.
-          </p>
-        </div>
-
-        {/* Current Role Indicator */}
-        {currentRole && (
-          <span className="text-[11px] font-bold text-gray-600 bg-white border border-gray-200 px-3 py-1.5 rounded-xl shadow-xs self-start sm:self-auto flex items-center gap-1.5 shrink-0">
+      {/* Current Role Indicator */}
+      {currentRole && (
+        <div className="flex justify-end pb-4 border-b border-gray-200">
+          <span className="text-[11px] font-bold text-gray-600 bg-white border border-gray-200 px-3 py-1.5 rounded-xl shadow-xs flex items-center gap-1.5 shrink-0">
             <ShieldCheck size={13} className="text-emerald-600" />
             <span>Viewing as: <strong>{currentRole}</strong></span>
           </span>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Specialized Service Tabs Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 sm:gap-2.5">
@@ -326,6 +340,8 @@ export const SpecializedServicePagesSection: React.FC<SpecializedServicePagesSec
         {activeTab === 'factory' && <ConstructionFactoryServicePortal />}
         {activeTab === 'coaching' && <CivilCoachingServicePortal />}
         {activeTab === 'legalliaison' && <LegalLiaisonServicePortal />}
+        {activeTab === 'homeservices' && <HomeServicesServicePortal />}
+        {activeTab === 'propertybazar' && <PropertyBazarServicePortal />}
       </div>
     </section>
   );

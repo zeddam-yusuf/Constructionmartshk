@@ -12,7 +12,11 @@ import {
   Loader2,
   IndianRupee,
   Layers,
+  Lock,
+  Search,
+  X,
 } from 'lucide-react';
+import { useAuth, maskPhone, requestLoginPrompt } from '../services/auth';
 
 // ---------- Data model ----------
 
@@ -225,11 +229,17 @@ export const ROLE_LABELS: Record<string, string> = {
 
 // ---------- Requests view (board) ----------
 
-export const RequestsView = ({ mode, onPostVacancy }: { mode: 'all' | 'project' | 'available'; onPostVacancy?: () => void }) => {
+export const RequestsView = ({ mode, onPostVacancy, initialSearchQuery = '' }: { mode: 'all' | 'project' | 'available'; onPostVacancy?: () => void; initialSearchQuery?: string }) => {
+  const { user } = useAuth();
   const [requests, setRequests] = useState<WorkRequest[]>([]);
   const [filter, setFilter] = useState<'all' | 'project' | 'available'>('all');
   const [categoryFilter, setCategoryFilter] = useState<'All' | RequirementCategory>('All');
+  const [keyword, setKeyword] = useState(initialSearchQuery);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setKeyword(initialSearchQuery);
+  }, [initialSearchQuery]);
 
   const loadRequests = async () => {
     let items = listLocalWorkRequests();
@@ -265,9 +275,23 @@ export const RequestsView = ({ mode, onPostVacancy }: { mode: 'all' | 'project' 
         const kindOk = effectiveMode === 'all' ? true : r.kind === effectiveMode;
         const cat = r.requirementCategory || 'Labour';
         const catOk = categoryFilter === 'All' ? true : cat === categoryFilter;
-        return kindOk && catOk;
+        const q = keyword.trim().toLowerCase();
+        const searchOk = !q || [
+          r.title,
+          r.description,
+          r.availabilityNotes,
+          r.location,
+          r.userName,
+          r.requirementCategory,
+          r.experienceRequired,
+          ...(r.professions || []),
+          ...(r.workers || []).map((w) => w.profession),
+        ]
+          .filter(Boolean)
+          .some((field) => String(field).toLowerCase().includes(q));
+        return kindOk && catOk && searchOk;
       }),
-    [requests, effectiveMode, categoryFilter]
+    [requests, effectiveMode, categoryFilter, keyword]
   );
 
   const title =
@@ -294,6 +318,27 @@ export const RequestsView = ({ mode, onPostVacancy }: { mode: 'all' | 'project' 
             className="flex items-center gap-1.5 bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-xl text-xs font-black shadow-sm transition-all whitespace-nowrap self-start sm:self-auto"
           >
             Post Vacancy
+          </button>
+        )}
+      </div>
+
+      <div className="relative">
+        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+        <input
+          type="text"
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          placeholder="Search vacancies, trades, engineers, materials, or city (e.g. Mason, Andheri, Engineer)..."
+          className="w-full pl-10 pr-9 py-2.5 bg-white border border-gray-200 rounded-xl text-xs sm:text-sm outline-none focus:ring-2 focus:ring-orange-500 shadow-xs"
+        />
+        {keyword && (
+          <button
+            type="button"
+            onClick={() => setKeyword('')}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            title="Clear search"
+          >
+            <X size={14} />
           </button>
         )}
       </div>
@@ -346,7 +391,7 @@ export const RequestsView = ({ mode, onPostVacancy }: { mode: 'all' | 'project' 
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {visible.map((r) => (
-            <RequestCard key={r.id} req={r} />
+            <RequestCard key={r.id} req={r} isAuthenticated={!!user} />
           ))}
         </div>
       )}
@@ -356,7 +401,7 @@ export const RequestsView = ({ mode, onPostVacancy }: { mode: 'all' | 'project' 
 
 // ---------- Request card ----------
 
-const RequestCard = ({ req }: { req: WorkRequest }) => {
+const RequestCard = ({ req, isAuthenticated }: { req: WorkRequest; isAuthenticated: boolean }) => {
   const isProject = req.kind === 'project';
   const catMeta = MAIN_REQUIREMENT_CATEGORIES.find((c) => c.key === (req.requirementCategory || 'Labour'));
   return (
@@ -438,18 +483,29 @@ const RequestCard = ({ req }: { req: WorkRequest }) => {
         <div className="min-w-0">
           <p className="text-xs font-bold text-gray-800 truncate">{req.userName}</p>
           <p className="text-[10px] text-gray-400">
-            {ROLE_LABELS[req.userRole] || req.userRole}{req.userPhone ? ` · ${req.userPhone}` : ''}
+            {ROLE_LABELS[req.userRole] || req.userRole}
+            {req.userPhone ? ` · ${isAuthenticated ? req.userPhone : maskPhone(req.userPhone)}` : ''}
           </p>
         </div>
         {req.userPhone && (
-          <a
-            href={`https://wa.me/${String(req.userPhone).replace(/[^0-9]/g, '')}`}
-            target="_blank"
-            rel="noreferrer"
-            className="shrink-0 flex items-center gap-1.5 bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors"
-          >
-            <Phone size={12} /> Contact
-          </a>
+          isAuthenticated ? (
+            <a
+              href={`https://wa.me/${String(req.userPhone).replace(/[^0-9]/g, '')}`}
+              target="_blank"
+              rel="noreferrer"
+              className="shrink-0 flex items-center gap-1.5 bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors"
+            >
+              <Phone size={12} /> Contact
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={() => requestLoginPrompt(null, 'login')}
+              className="shrink-0 flex items-center gap-1 bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer"
+            >
+              <Lock size={11} /> Login to View Contact
+            </button>
+          )
         )}
       </div>
     </div>

@@ -15,7 +15,7 @@ const DEFAULT_ITEMS: CarouselItem[] = [
     id: 1,
     title: "Luxury Villa Renovation",
     category: "Interior & Renovation",
-    image: "https://images.unsplash.com/photo-1600607686527-6fb886090705?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80",
+    image: "/src/assets/images/interior.jpg",
     rating: 5,
     description: "Complete interior overhaul including smart home integration and marble flooring."
   },
@@ -23,7 +23,7 @@ const DEFAULT_ITEMS: CarouselItem[] = [
     id: 2,
     title: "Skyline Corporate Tower",
     category: "Construction Services",
-    image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80",
+    image: "/src/assets/images/builder.jpg",
     rating: 5,
     description: "Structural framework and glass facade installation for a 20-story complex."
   },
@@ -53,11 +53,11 @@ const DEFAULT_ITEMS: CarouselItem[] = [
   },
   {
     id: 6,
-    title: "Modern Open Kitchen",
+    title: "Architectural Blueprints & Kitchen Planning",
     category: "Home Services",
-    image: "https://images.unsplash.com/photo-1556911220-bff31c812dba?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80",
+    image: "/src/assets/images/architect.jpg",
     rating: 5,
-    description: "Custom cabinetry and island installation with premium granite finish."
+    description: "Custom cabinetry, modular kitchen layouts, and interior execution with 0% commission direct contacts."
   }
 ];
 

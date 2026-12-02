@@ -23,6 +23,8 @@ import exhibitionSymbolImg from '../src/assets/images/exhibition_sym_17924956734
 import buildingAuditSymbolImg from '../src/assets/images/building_audit_symbol_1792503380613.jpg';
 import legalLiaisonSymbolImg from '../src/assets/images/legal_liaison_symbol_1792520026544.jpg';
 import structuralAuditorSymbolImg from '../src/assets/images/structural_auditor_sym_1795803089696.jpg';
+import homeServicesSymbolImg from '../src/assets/images/home_services_sym_1796058253083.jpg';
+import propertyBazarSymbolImg from '../src/assets/images/property_bazar_sym_1796058253594.jpg';
 
 export interface RoleCardItem {
   role: UserRole;
@@ -36,23 +38,25 @@ export const ROLE_CARDS: RoleCardItem[] = [
   { role: UserRole.INVESTOR, label: 'Investor and Finance Partner', desc: 'Project funding, debt syndication & mezzanine capital', img: builderImg },
   { role: UserRole.SOCIETY_REDEVELOPMENT, label: 'Society Redevelopment', desc: 'Section 79A tendering, feasibility & builder selection', img: buildingRepairImg },
   { role: UserRole.CLIENT, label: 'Developer/Builder', desc: 'Hire services & post civil projects', img: developerSymbolImg },
+  { role: UserRole.LEGAL_LIAISON, label: 'Legal & Liaison Consultants', desc: 'Law, Documentation and Government Approval Experts (Title Search, JDA, RERA, BMC/MCGM Approvals, IOD, CC, OC & NOCs)', img: legalLiaisonSymbolImg },
+  { role: UserRole.CHANNEL_PARTNER, label: 'Channel Partner', desc: 'Refer civil tenders & connect partners directly (0% commission)', img: brokerSymbolImg },
   { role: UserRole.ARCHITECT, label: 'Architect', desc: 'Architectural planning, 3D layouts & elevations', img: architectSymbolImg },
   { role: UserRole.CONSULTANT, label: 'Consultant', desc: 'Structural engineering, geotech & civil advisory', img: consultantSymbolImg },
-  { role: UserRole.BUILDING_AUDIT, label: 'Building Audit and Material Testing Services', desc: 'Structural audit, NDT testing, material lab testing & compliance audits', img: buildingAuditSymbolImg },
   { role: UserRole.PMC, label: 'PMC', desc: 'Project management & quality audits', img: pmcSymbolImg },
   { role: UserRole.VENDOR, label: 'Contractor', desc: 'Contractor / turnkey civil works', img: vendorSymbolImg },
   { role: UserRole.JOB, label: 'Construction & Engineering Staff', desc: 'Engineers, supervisors & technical staff', img: jobSymbolImg },
   { role: UserRole.MEP, label: 'MEP Staff', desc: 'Mechanical, electrical & plumbing staff/labour', img: mepSymbolImg },
   { role: UserRole.LABOUR, label: 'Labour/ sub contractors', desc: 'Technicians, masons & daily shift teams', img: labourSymbolImg },
+  { role: UserRole.BUILDING_AUDIT, label: 'Building Audit and Material Testing Services', desc: 'Structural audit, NDT testing, material lab testing & compliance audits', img: buildingAuditSymbolImg },
   { role: UserRole.FREELANCER, label: 'Freelancers', desc: 'CAD drafts, BBS, estimation & advisory', img: freelancerSymbolImg },
   { role: UserRole.MATERIAL_SUPPLIER, label: 'Material Supplier', desc: 'Cement, steel, sand, tools & heavy gear', img: supplierSymbolImg },
   { role: UserRole.RMC, label: 'RMC Plant', desc: 'Ready mix concrete supply, plant operations & transit', img: rmcSymbolImg },
   { role: UserRole.CONSTRUCTION_FACTORY, label: 'Construction Materials Factory', desc: 'Precast manufacturing, steel & building components', img: constructionFactorySymbolImg },
-  { role: UserRole.CHANNEL_PARTNER, label: 'Channel Partner', desc: 'Refer civil tenders & earn commissions', img: brokerSymbolImg },
   { role: UserRole.SOCIETY_MAINTENANCE, label: 'Society Maintenance', desc: 'Housing society AMC, lift, fire safety & solar setup', img: buildingRepairImg },
   { role: UserRole.CIVIL_COACHING, label: 'Civil Engg and architectural courses and softwares', desc: 'Civil Engg & architectural courses, software training & competitive exams', img: civilCoachingSymbolImg },
   { role: UserRole.EXHIBITIONS, label: 'Civil Engg and architectural Exhibitions.', desc: 'National building expos, materials trade shows & tech exhibitions', img: exhibitionSymbolImg },
-  { role: UserRole.LEGAL_LIAISON, label: 'Legal & Liaison Consultants', desc: 'Law, Documentation and Government Approval Experts (Title Search, JDA, RERA, BMC/MCGM Approvals, IOD, CC, OC & NOCs)', img: legalLiaisonSymbolImg },
+  { role: UserRole.HOME_SERVICES, label: 'Home Services', desc: 'Plumbing, AC/appliance repair, deep cleaning, tank cleaning, pest control & decor', img: homeServicesSymbolImg },
+  { role: UserRole.PROPERTY_BAZAR, label: 'Property Bazar', desc: 'Buy, sell, rent residential flats, commercial offices, shops & NA plots', img: propertyBazarSymbolImg },
 ];
 
 export const ROLE_LABELS: Record<string, string> = {
@@ -79,6 +83,8 @@ export const ROLE_LABELS: Record<string, string> = {
   [UserRole.EXHIBITIONS]: 'Civil Engg and architectural Exhibitions.',
   [UserRole.LEGAL_LIAISON]: 'Legal & Liaison Consultants',
   [UserRole.STRUCTURAL_AUDITOR]: 'Structural Auditor',
+  [UserRole.HOME_SERVICES]: 'Home Services',
+  [UserRole.PROPERTY_BAZAR]: 'Property Bazar',
 };
 
 const inputCls =
@@ -87,11 +93,13 @@ const inputCls =
 export const AuthScreen = ({ 
   onClose, 
   initialMode,
-  initialRole 
+  initialRole,
+  initialPlan,
 }: { 
   onClose?: () => void; 
   initialMode?: 'login' | 'register';
   initialRole?: UserRole | null;
+  initialPlan?: '6_MONTHS' | 'ANNUAL';
 }) => {
   const { login, register, loginWithoutPassword } = useAuth();
   const [mode, setMode] = useState<'login' | 'register'>(initialMode || 'login');
@@ -113,6 +121,7 @@ export const AuthScreen = ({
   const [category, setCategory] = useState('');
   const [experience, setExperience] = useState('3 Years');
   const [charges, setCharges] = useState('');
+  const [subscriptionPlan, setSubscriptionPlan] = useState<'6_MONTHS' | 'ANNUAL'>(initialPlan || '6_MONTHS');
 
   const targetRole = initialRole || regRole;
   const isNoPass = isNoPasswordRole(targetRole);
@@ -176,6 +185,7 @@ export const AuthScreen = ({
         category: category.trim() || (targetRole ? ROLE_LABELS[targetRole] : undefined),
         experience: experience || undefined,
         charges: charges.trim() || undefined,
+        subscriptionPlan,
       };
       await register(payload);
       onClose?.();
@@ -195,13 +205,13 @@ export const AuthScreen = ({
           </div>
         )}
 
-        <div className="relative bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-150">
+        <div className="relative bg-white rounded-xl shadow-xl overflow-hidden border border-stone-300">
           {/* Close (modal mode only) */}
           {onClose && (
             <button
               type="button"
               onClick={onClose}
-              className="absolute top-3 right-3 z-10 bg-gray-50 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-full p-1.5 transition-colors"
+              className="absolute top-3 right-3 z-10 bg-stone-100 text-stone-600 hover:text-stone-900 hover:bg-stone-200 rounded-lg p-1.5 transition-colors cursor-pointer"
               title="Close"
             >
               <X size={18} />
@@ -210,16 +220,16 @@ export const AuthScreen = ({
 
           {/* Targeted Category Header when initialRole is provided */}
           {activeRoleCard && (
-            <div className="bg-gradient-to-r from-orange-600 via-amber-600 to-orange-500 p-4 text-white flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-xl overflow-hidden bg-white/20 ring-2 ring-white/40 shrink-0 shadow-sm">
+            <div className="bg-stone-900 p-4 text-white flex items-center gap-3.5 border-b border-stone-800">
+              <div className="w-12 h-12 rounded-lg overflow-hidden bg-white shrink-0">
                 <img src={activeRoleCard.img} alt={activeRoleCard.label} className="w-full h-full object-cover" />
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase tracking-wider bg-black/20 px-2 py-0.5 rounded-full">
-                  Category Selected
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-orange-400">
+                  Category Selected · 0% Commission
                 </span>
-                <h3 className="text-lg font-black leading-tight mt-0.5">{activeRoleCard.label}</h3>
-                <p className="text-xs text-orange-100 line-clamp-1">{activeRoleCard.desc}</p>
+                <h3 className="font-editorial text-lg font-bold leading-tight mt-0.5">{activeRoleCard.label}</h3>
+                <p className="text-xs text-stone-300 line-clamp-1">{activeRoleCard.desc}</p>
               </div>
             </div>
           )}
@@ -246,28 +256,26 @@ export const AuthScreen = ({
                 <h2 className="text-xl font-extrabold text-gray-900">
                   {activeRoleCard ? `${activeRoleCard.label} Login` : 'Welcome back'}
                 </h2>
-                <p className="text-xs sm:text-sm text-gray-500 mt-1">
-                  {isNoPass 
-                    ? `Open ${activeRoleCard ? activeRoleCard.label : 'this service'} directly without password.`
-                    : activeRoleCard 
-                      ? `Login directly with your verified credentials for ${activeRoleCard.label}.` 
-                      : 'Login with your registered phone number.'}
+                <p className="text-xs sm:text-sm text-stone-600 mt-1">
+                  {activeRoleCard 
+                    ? `Login with your existing ${activeRoleCard.label} account, or switch to Register to create your free profile & unlock all contacts.` 
+                    : 'Login with your registered phone number, or switch to Register to create a free profile and unlock contact numbers.'}
                 </p>
               </div>
 
-              {/* No Password Direct Access Banner */}
+              {/* Quick Portal Access Banner for Specialized Categories */}
               {isNoPass && (
-                <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                <div className="bg-[#FAF7F2] border border-stone-300 text-stone-900 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <span className="p-2 bg-emerald-100 text-emerald-700 rounded-xl shrink-0">
+                    <span className="p-2 bg-orange-100 text-orange-800 rounded-md shrink-0">
                       <Sparkles size={18} />
                     </span>
                     <div>
-                      <p className="text-xs font-black uppercase tracking-wide text-emerald-800">
-                        ⚡ Open Without Password
+                      <p className="text-xs font-bold uppercase tracking-wide text-stone-900">
+                        Instant Member Access
                       </p>
-                      <p className="text-xs text-emerald-700 mt-0.5">
-                        This service is accessible directly. No password required.
+                      <p className="text-xs text-stone-600 mt-0.5">
+                        Create your free profile in Register to save your own contact card, or preview this portal directly.
                       </p>
                     </div>
                   </div>
@@ -275,9 +283,9 @@ export const AuthScreen = ({
                     type="button"
                     onClick={handleOpenWithoutPassword}
                     disabled={busy}
-                    className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black rounded-xl text-xs transition-all flex items-center justify-center gap-1.5 shadow-sm whitespace-nowrap cursor-pointer"
+                    className="px-4 py-2.5 bg-stone-900 hover:bg-stone-800 active:scale-95 text-white font-bold rounded-md text-xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
                   >
-                    <span>Open Now Without Password</span>
+                    <span>Enter Portal</span>
                     <ArrowRight size={14} />
                   </button>
                 </div>
@@ -424,16 +432,64 @@ export const AuthScreen = ({
                 </div>
               </div>
 
-              {error && <div className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2 font-medium">{error}</div>}
+              {/* Subscription Plan Selector (Free Now) */}
+              <div className="bg-[#FAF7F2] border border-stone-300 rounded-lg p-3.5 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-stone-900">
+                    Select Subscription Plan (Unlocks All Contact Numbers)
+                  </span>
+                  <span className="text-[11px] font-bold text-emerald-800">Totally Free Now</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setSubscriptionPlan('6_MONTHS')}
+                    className={`p-3 rounded-lg border text-left transition-colors cursor-pointer ${
+                      subscriptionPlan === '6_MONTHS'
+                        ? 'bg-white border-stone-900 ring-1 ring-stone-900'
+                        : 'bg-white border-stone-200 hover:border-stone-400'
+                    }`}
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-xs font-bold text-stone-900">6 Months Plan</span>
+                      <span className="text-xs font-mono-tab">
+                        <span className="line-through text-stone-400 mr-1">₹50/-</span>
+                        <span className="font-bold text-emerald-700">₹0 FREE</span>
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-stone-500 mt-1">6 months contact & directory access</p>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSubscriptionPlan('ANNUAL')}
+                    className={`p-3 rounded-lg border text-left transition-colors cursor-pointer ${
+                      subscriptionPlan === 'ANNUAL'
+                        ? 'bg-white border-stone-900 ring-1 ring-stone-900'
+                        : 'bg-white border-stone-200 hover:border-stone-400'
+                    }`}
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-xs font-bold text-stone-900">Annual Plan</span>
+                      <span className="text-xs font-mono-tab">
+                        <span className="line-through text-stone-400 mr-1">₹100/-</span>
+                        <span className="font-bold text-emerald-700">₹0 FREE</span>
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-stone-500 mt-1">12 months priority classified access</p>
+                  </button>
+                </div>
+              </div>
 
-              <button type="submit" disabled={busy} className="w-full py-3 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-black rounded-xl transition-all shadow-md active:scale-[0.99] flex items-center justify-center gap-2">
+              {error && <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 font-medium">{error}</div>}
+
+              <button type="submit" disabled={busy} className="w-full py-3 bg-orange-700 hover:bg-orange-800 text-white font-bold rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer">
                 {busy ? <Loader2 size={18} className="animate-spin" /> : <ShieldCheck size={18} />}
-                {busy ? 'Registering...' : activeRoleCard ? `Submit ${activeRoleCard.label} Registration` : 'Register Account'}
+                {busy ? 'Creating Profile...' : activeRoleCard ? `Create ${activeRoleCard.label} Profile (Free)` : 'Create Profile & Unlock Contacts (Free)'}
               </button>
 
-              <div className="text-xs text-center text-gray-500">
+              <div className="text-xs text-center text-stone-500">
                 Already registered?{' '}
-                <button type="button" onClick={() => setMode('login')} className="text-orange-600 font-bold hover:underline">
+                <button type="button" onClick={() => setMode('login')} className="text-orange-700 font-bold hover:underline">
                   Login here
                 </button>
               </div>

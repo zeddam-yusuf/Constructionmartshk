@@ -1,6 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { UserRole, ServiceType, Project, WhatsappContact, PaymentStatus, ChatMessage, Vendor, Client, ChannelPartner, ActivityRate, MaterialRate } from './types';
-import Dashboard from './components/Dashboard';
 import AIAssistant from './components/AIAssistant';
 import PaymentModal from './components/PaymentModal';
 import ServiceCarousel, { CarouselItem } from './components/ServiceCarousel';
@@ -19,8 +18,8 @@ import { JobProfile } from './components/JobProfile';
 import { VendorProfile } from './components/VendorProfile';
 import SupplierDashboard from './components/SupplierDashboard';
 import { fetchAllBookings, saveBooking, saveSubmission, fetchAllSubmissions } from './services/supabase';
-import { listLocalWorkRequests, WorkRequest, RequirementCategory, MAIN_REQUIREMENT_CATEGORIES } from './components/RequestsBoard';
-import { useAuth } from './services/auth';
+import { listLocalWorkRequests, WorkRequest } from './components/RequestsBoard';
+import { useAuth, isNoPasswordRole, requestLoginPrompt, maskPhone, maskEmail } from './services/auth';
 import { AuthScreen } from './components/AuthScreen';
 import { SuperAdminPanel } from './components/SuperAdminPanel';
 import developerSymbolImg from './src/assets/images/developer_symbol_1785094433237.jpg';
@@ -31,12 +30,25 @@ import jobSymbolImg from './src/assets/images/job_symbol_1785094488725.jpg';
 import freelancerSymbolImg from './src/assets/images/freelancer_symbol_1785171686295.jpg';
 import pmcSymbolImg from './src/assets/images/pmc_symbol_1785866168151.jpg';
 import brokerSymbolImg from './src/assets/images/broker_symbol_1785866178809.jpg';
-import architectSymbolImg from './src/assets/images/architect_symbol_1790965373365.jpg';
-import rmcSymbolImg from './src/assets/images/rmc_symbol_1790965385502.jpg';
-import consultantSymbolImg from './src/assets/images/consultant_symbol_1790965398851.jpg';
-import materialSymbolImg from './src/assets/images/material_symbol_1790965413299.jpg';
-import factorySymbolImg from './src/assets/images/factory_symbol_1790966263406.jpg';
-import mepSymbolImg from './src/assets/images/mep_symbol_1791044860644.jpg';
+import mepSymbolImg from './src/assets/images/mep_symbol_1791229079402.jpg';
+import architectSymbolImg from './src/assets/images/architect_sym_1791229121013.jpg';
+import rmcSymbolImg from './src/assets/images/rmc_plant_symbol_1791229051080.jpg';
+import consultantSymbolImg from './src/assets/images/consultant_sym_1791229107643.jpg';
+import constructionFactorySymbolImg from './src/assets/images/const_factory_sym_1791229065350.jpg';
+import civilCoachingSymbolImg from './src/assets/images/civil_coach_sym_1791229095620.jpg';
+import exhibitionSymbolImg from './src/assets/images/exhibition_sym_1792495673417.jpg';
+import buildingAuditSymbolImg from './src/assets/images/building_audit_symbol_1792503380613.jpg';
+import legalLiaisonSymbolImg from './src/assets/images/legal_liaison_symbol_1792520026544.jpg';
+import structuralAuditorSymbolImg from './src/assets/images/structural_auditor_sym_1795803089696.jpg';
+import homeServicesSymbolImg from './src/assets/images/home_services_sym_1796058253083.jpg';
+import propertyBazarSymbolImg from './src/assets/images/property_bazar_sym_1796058253594.jpg';
+import builderImg from './src/assets/images/builder.jpg';
+import buildingRepairImg from './src/assets/images/building_repair_1782069406615.jpg';
+import { SpecializedServicePagesSection } from './components/specialized/SpecializedServicePagesSection';
+import { InvestorFinancePortal } from './components/specialized/InvestorFinancePortal';
+import { SocietyRedevelopmentPortal } from './components/specialized/SocietyRedevelopmentPortal';
+import { LandOwnerPortal } from './components/specialized/LandOwnerPortal';
+import { SocietyMaintenancePortal } from './components/specialized/SocietyMaintenancePortal';
 import { FreelancerProfile } from './components/FreelancerProfile';
 import { PMCProfile } from './components/PMCProfile';
 import { BrokerProfile } from './components/BrokerProfile';
@@ -88,16 +100,8 @@ import {
   FileText,
   Briefcase,
   Loader2,
-  Compass,
-  Truck,
-  FileCheck2,
-  ShieldCheck,
-  GraduationCap,
   Sparkles,
-  Home,
-  Share2,
-  Factory,
-  Wrench
+  Lock
 } from 'lucide-react';
 
 // --- MOCK DATA ---
@@ -592,6 +596,60 @@ const DETAILED_SERVICES = [
     ]
   },
   {
+    category: "MEP (Mechanical, Electrical & Plumbing)",
+    items: [
+      "HVAC Chiller & Ducting Installation", "VRV / VRF Air Conditioning", "LT / HT Electrical Substation & Panels",
+      "Diesel Generator (DG) Synchronizing", "High-Rise Domestic & Storm Water Plumbing", "Sewage Treatment Plant (STP) Piping",
+      "Automated Fire Hydrant & Sprinkler Grids", "Building Management Systems (BMS)", "Cable Trays & Industrial Wiring",
+      "Earthing & Lightning Arrester Grids", "MEP Supervisors & Specialized Technicians"
+    ]
+  },
+  {
+    category: "Architect & Master Planning",
+    items: [
+      "Architectural Concept & Master Plans", "3D Exterior Elevation & VR Walkthroughs", "Municipal Sanction & Approval Drawings",
+      "Landscape Architecture & Urban Planning", "Interior Space Planning & Ergonomics", "BIM 3D/4D Modeling & Clash Detection",
+      "Green Building & GRIHA / IGBC Certification"
+    ]
+  },
+  {
+    category: "RMC Plant & Ready Mix Concrete",
+    items: [
+      "M20, M25, M30, M40, M50 Grade Mix Design", "Transit Mixer Direct Site Dispatch", "Concrete Boom Pump & Line Pump Rental",
+      "Self-Compacting & High-Performance Concrete", "Concrete Cube 7/28-Day Strength QA", "On-Site Batching Plant Setup & Operation",
+      "Slump Inspection & Admixture Chemistry", "RMC Plant Engineers & Batching Operators"
+    ]
+  },
+  {
+    category: "Consultant & Engineering Advisory",
+    items: [
+      "Structural Audit & Stability Certificates", "Geotechnical Soil Investigation & NDT Testing", "Seismic Retrofitting & Column Jacketing",
+      "Independent Civil Tender Peer Review", "Quantity Surveying & Bar Bending BBS Audit", "Environmental & Fire Safety Compliance"
+    ]
+  },
+  {
+    category: "Construction Factory & Precast Manufacturing",
+    items: [
+      "Precast Hollow Core Slabs & Wall Panels", "Precast Concrete Columns, Beams & Lintels", "Precast Boundary Wall & Security Fence",
+      "Pre-Engineered Steel Buildings (PEB)", "Glass Fiber Reinforced Concrete (GFRC) Panels", "Heavy Duty Paver Blocks & Kerbstones"
+    ]
+  },
+  {
+    category: "Civil Engg and architectural courses and softwares (instead of civil engg coaching)",
+    items: [
+      "GATE Civil Engineering Classroom & Online", "State PSC AE / JE Competitive Exam Coaching", "Practical Site Engineering & Billing Mastery",
+      "AutoCAD, Revit BIM & ETABS Software Training", "Bar Bending Schedule (BBS) & Estimation Workshops", "Civil Site Quality QC/QA Certification",
+      "STAAD Pro & Primavera Project Management", "Architectural 3ds Max, SketchUp & Lumion VR"
+    ]
+  },
+  {
+    category: "Civil Engg and architectural Exhibitions.",
+    items: [
+      "National Construction & Infrastructure Expo", "Architectural Design & Innovation Summit", "Building Materials & Heavy Machinery Trade Fair",
+      "BIM & Smart City Technology Exhibition", "Green Building & Sustainable Habitat Expo", "RERA & Real Estate Developers Convention"
+    ]
+  },
+  {
     category: ServiceType.INTERIOR,
     items: [
       "Block work", "Tile/Marble fixing", "Plumbing", "Plaster", "POP & False ceiling", 
@@ -643,56 +701,10 @@ const DETAILED_SERVICES = [
     ]
   },
   {
-    category: "Architect & Design Studio",
+    category: "Property Bazar",
     items: [
-      "2D AutoCAD Floor Plans", "Municipal Sanction Drawings", "Photorealistic 3D Exterior Elevations",
-      "Interior 3D Perspective Modeling", "Vastu Layout Consulting", "Walkthrough Architectural Animations",
-      "Landscape & Master Site Planning", "Working & Structural Coordination Drawings"
-    ]
-  },
-  {
-    category: "RMC (Ready-Mix Concrete) Plant",
-    items: [
-      "M20 to M50 Grade Concrete Mix Design", "Transit Mixer Fleet Dispatch Logistics", "Boom Pump & Stationary Line Pumping",
-      "7-Day & 28-Day Concrete Cube Strength Lab Tests", "Self-Compacting & Flyash Concrete", "Temperature Controlled Mass Concreting"
-    ]
-  },
-  {
-    category: "Civil & Structural Consultancy",
-    items: [
-      "Building Structural Stability & Load Audits", "Geotechnical Soil Bearing Capacity Tests", "Seismic & Wind Load Analysis",
-      "Independent Third-Party QA/QC Verification", "Non-Destructive Rebound Hammer & Ultrasonic Tests", "Bar Bending Schedule (BBS) Verification"
-    ]
-  },
-  {
-    category: "MEP (Mechanical, Electrical & Plumbing)",
-    items: [
-      "HVAC Central Chiller & Ventilation Ducting", "Electrical Substation & HT/LT Panel Setup", "Sanitary Drainage & Internal Water Supply Piping",
-      "Fire Hydrant, Hose Reel & Sprinkler Networks", "Building Management Systems (BMS) Automation", "Diesel Generator (DG) & Solar PV Integration",
-      "Certified MEP Site Supervisors & Plumbers"
-    ]
-  },
-  {
-    category: "Construction Factory & Precast Manufacturing",
-    items: [
-      "Automated Precast Concrete Wall Panels", "Autoclave Aerated Concrete (AAC) Blocks", "Prestressed Hollowcore Concrete Slabs",
-      "Heavy Duty Flyash Bricks & Interlocking Pavers", "Direct Bulk Factory Yard Consignments", "Ready-Mix Batching Plant Manufacturing"
-    ]
-  },
-  {
-    category: "Channel Partner & Referral Network",
-    items: [
-      "Verified Real Estate Buyer Leads", "Developer Turnkey Mandate Referrals", "Escrow Commission Distribution Tracking",
-      "Tiered Institutional Partner Payouts", "Dedicated Partner QR & Referral Code"
-    ]
-  },
-  {
-    category: "Construction Material Marketplace",
-    items: [
-      "Wholesale OPC 53 & PPC 43 Grade Cement", "Fe-550D TMT Reinforcement Steel Rebars",
-      "River Sand, Crushed Stone Sand & Blue Metal 10/20mm", "High Precision Red Clay Bricks & AAC Blocks",
-      "Structural Steel Beams, MS Channels & Angles", "Waterproofing Chemicals, Admixtures & Epoxy Grouts",
-      "Binding Wire, Shuttering Ply & Construction Hardware"
+      "2 & 3 BHK Ready-to-Move RERA Flats", "Pre-Leased Commercial Offices & IT Parks", "High-Street Retail Shops & Showrooms",
+      "NA Residential, Commercial & Industrial Plots", "Direct Owner & Builder Listings", "Verified Resale & Rental Properties"
     ]
   }
 ];
@@ -704,8 +716,8 @@ const Footer = () => {
   return (
     <footer className="bg-white border-t border-gray-200 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div className="col-span-1 md:col-span-1">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="col-span-1">
             <div className="mb-4">
               <Logo size="sm" />
             </div>
@@ -719,22 +731,11 @@ const Footer = () => {
               <a href="#" className="text-gray-400 hover:text-blue-800"><Linkedin size={20} /></a>
             </div>
           </div>
-          
-          <div className="col-span-1">
-            <h4 className="font-semibold text-gray-900 mb-4">Services</h4>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li>Construction</li>
-              <li>Interior Design</li>
-              <li>Society Maintenance</li>
-              <li>Placement Services</li>
-              <li>Home Services</li>
-            </ul>
-          </div>
 
           <div className="col-span-1 md:col-span-2">
              <h4 className="font-semibold text-gray-900 mb-4">Newsletter</h4>
              <p className="text-sm text-gray-500 mb-4">Subscribe to our newsletter for latest updates and offers.</p>
-             <div className="flex gap-2">
+             <div className="flex gap-2 max-w-md">
                <input type="email" placeholder="Enter your email" className="flex-1 bg-gray-50 border border-gray-200 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
                <button className="bg-orange-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-orange-700 transition-colors">Subscribe</button>
              </div>
@@ -749,94 +750,317 @@ const Footer = () => {
   );
 };
 
-export const ROLE_SYMBOLS: Record<UserRole, { img: string; label: string; desc: string; icon: any }> = {
-  // 1. Previous roles up to Channel Partner (kept in order, Material Supplier preserved as earlier)
+export const HOMEPAGE_ROLE_ORDER: UserRole[] = [
+  UserRole.LAND_OWNER,
+  UserRole.INVESTOR,
+  UserRole.SOCIETY_REDEVELOPMENT,
+  UserRole.CLIENT,
+  UserRole.LEGAL_LIAISON,
+  UserRole.CHANNEL_PARTNER,
+  UserRole.ARCHITECT,
+  UserRole.CONSULTANT,
+  UserRole.PMC,
+  UserRole.VENDOR,
+  UserRole.JOB,
+  UserRole.MEP,
+  UserRole.LABOUR,
+  UserRole.BUILDING_AUDIT,
+  UserRole.FREELANCER,
+  UserRole.MATERIAL_SUPPLIER,
+  UserRole.RMC,
+  UserRole.CONSTRUCTION_FACTORY,
+  UserRole.SOCIETY_MAINTENANCE,
+  UserRole.CIVIL_COACHING,
+  UserRole.EXHIBITIONS,
+  UserRole.HOME_SERVICES,
+  UserRole.PROPERTY_BAZAR,
+];
+
+export const ROLE_SYMBOLS: Record<UserRole, { img: string; label: string; desc: string; order: number }> = {
+  [UserRole.LAND_OWNER]: {
+    img: brokerSymbolImg,
+    label: 'Land / Plot Owner',
+    desc: 'Joint Venture (JV/JD), outright sale, FSI calculation & monetization',
+    order: 1
+  },
+  [UserRole.INVESTOR]: {
+    img: builderImg,
+    label: 'Investor and Finance Partner',
+    desc: 'Project funding, debt syndication, mezzanine capital & JD equity',
+    order: 2
+  },
+  [UserRole.SOCIETY_REDEVELOPMENT]: {
+    img: buildingRepairImg,
+    label: 'Society Redevelopment',
+    desc: 'Section 79A tendering, feasibility, PMC & Grade-A builder selection',
+    order: 3
+  },
   [UserRole.CLIENT]: {
     img: developerSymbolImg,
-    label: 'Developer',
+    label: 'Developer/Builder',
     desc: 'I want to hire services & post civil projects',
-    icon: Building2
+    order: 4
   },
-  [UserRole.VENDOR]: {
-    img: vendorSymbolImg,
-    label: 'Vendor',
-    desc: 'I offer contracting & general civil works',
-    icon: Briefcase
-  },
-  [UserRole.PMC]: {
-    img: pmcSymbolImg,
-    label: 'PMC',
-    desc: 'Project Management Consultant / Site Supervision / RA Bill & Quality Audits',
-    icon: ShieldCheck
-  },
-  [UserRole.LABOUR]: {
-    img: labourSymbolImg,
-    label: 'Labour',
-    desc: 'I am a skilled technician/helper seeking shift bookings',
-    icon: HardHat
-  },
-  [UserRole.MATERIAL_SUPPLIER]: {
-    img: supplierSymbolImg,
-    label: 'Material Supplier',
-    desc: 'Supplying bulk cement, TMT steel, sand & construction raw gear',
-    icon: Package
-  },
-  [UserRole.JOB]: {
-    img: jobSymbolImg,
-    label: 'Construction and Engineering Staff',
-    desc: 'Civil site engineers, surveyors, draftsmen & supervisors',
-    icon: GraduationCap
-  },
-  [UserRole.FREELANCER]: {
-    img: freelancerSymbolImg,
-    label: 'Freelancer',
-    desc: 'Drafting plans/3D elevations, steel BBS, billing & advisory',
-    icon: Sparkles
-  },
-  [UserRole.BROKER]: {
-    img: brokerSymbolImg,
-    label: 'Brokers (Real Estate)',
-    desc: 'RERA Real Estate Agents / Outright Properties / Commercial Mandates',
-    icon: Home
+  [UserRole.LEGAL_LIAISON]: {
+    img: legalLiaisonSymbolImg,
+    label: 'Legal & Liaison Consultants',
+    desc: 'Law, Documentation and Government Approval Experts (Title Search, JDA, RERA, BMC/MCGM Approvals, IOD, CC, OC & NOCs)',
+    order: 5
   },
   [UserRole.CHANNEL_PARTNER]: {
     img: brokerSymbolImg,
     label: 'Channel Partner',
     desc: 'Refer projects & clients, earn referral commissions',
-    icon: Share2
+    order: 6
   },
-
-  // 2. Added after Channel Partner: Architect, RMC, Consultant, Construction Factory, MEP
   [UserRole.ARCHITECT]: {
     img: architectSymbolImg,
     label: 'Architect',
-    desc: 'Architectural 2D blueprints, municipal approvals, 3D elevations & planning',
-    icon: Compass
-  },
-  [UserRole.RMC]: {
-    img: rmcSymbolImg,
-    label: 'RMC Plant',
-    desc: 'Ready-mix concrete batching plant, transit mixer logistics & pumping',
-    icon: Truck
+    desc: 'Architectural planning, 3D layouts, elevations & master planning',
+    order: 7
   },
   [UserRole.CONSULTANT]: {
     img: consultantSymbolImg,
     label: 'Consultant',
-    desc: 'Structural engineering, geotech soil tests, MEP & civil quality audits',
-    icon: FileCheck2
+    desc: 'Structural engineering, geotech, stability audits & civil advisory',
+    order: 8
   },
-  [UserRole.CONSTRUCTION_FACTORY]: {
-    img: factorySymbolImg,
-    label: 'Construction Factory',
-    desc: 'Precast panels, AAC blocks, cement batch plant & manufacturing gear',
-    icon: Factory
+  [UserRole.PMC]: {
+    img: pmcSymbolImg,
+    label: 'PMC',
+    desc: 'Project Management Consultant / Site Supervision / RA Bill & Quality Audits',
+    order: 9
+  },
+  [UserRole.VENDOR]: {
+    img: vendorSymbolImg,
+    label: 'Contractor',
+    desc: 'I offer contracting & general civil works',
+    order: 10
+  },
+  [UserRole.JOB]: {
+    img: jobSymbolImg,
+    label: 'Construction & Engineering Staff',
+    desc: 'Engineers, supervisors & technical site staff',
+    order: 11
   },
   [UserRole.MEP]: {
     img: mepSymbolImg,
-    label: 'MEP',
-    desc: 'Mechanical, electrical and plumbing staff/ supervisor and labour',
-    icon: Wrench
+    label: 'MEP Staff',
+    desc: 'Mechanical, electrical and plumbing staff, supervisors & specialized labour',
+    order: 12
+  },
+  [UserRole.LABOUR]: {
+    img: labourSymbolImg,
+    label: 'Labour/ sub contractors',
+    desc: 'I am a technician/helper seeking shift bookings',
+    order: 13
+  },
+  [UserRole.BUILDING_AUDIT]: {
+    img: buildingAuditSymbolImg,
+    label: 'Building Audit and Material Testing Services',
+    desc: 'Structural audit, NDT testing, material lab testing, core cutting & compliance audits',
+    order: 14
+  },
+  [UserRole.FREELANCER]: {
+    img: freelancerSymbolImg,
+    label: 'Freelancers',
+    desc: 'Drafting plans/3D elevations, steel BBS, billing & advisory',
+    order: 15
+  },
+  [UserRole.MATERIAL_SUPPLIER]: {
+    img: supplierSymbolImg,
+    label: 'Material Supplier',
+    desc: 'I supply raw building materials, tools & gear',
+    order: 16
+  },
+  [UserRole.RMC]: {
+    img: rmcSymbolImg,
+    label: 'RMC Plant',
+    desc: 'Ready mix concrete supply, transit mixer fleet & batching plant staff',
+    order: 17
+  },
+  [UserRole.CONSTRUCTION_FACTORY]: {
+    img: constructionFactorySymbolImg,
+    label: 'Construction Materials Factory',
+    desc: 'Precast manufacturing, factory-built structures & industrial components',
+    order: 18
+  },
+  [UserRole.SOCIETY_MAINTENANCE]: {
+    img: buildingRepairImg,
+    label: 'Society Maintenance',
+    desc: 'Housing society AMC, elevator care, fire safety NOC & rooftop solar',
+    order: 19
+  },
+  [UserRole.CIVIL_COACHING]: {
+    img: civilCoachingSymbolImg,
+    label: 'Civil Engg and architectural courses and softwares',
+    desc: 'Civil Engg & architectural courses, software training (AutoCAD, Revit, ETABS, BIM) & competitive exams',
+    order: 20
+  },
+  [UserRole.EXHIBITIONS]: {
+    img: exhibitionSymbolImg,
+    label: 'Civil Engg and architectural Exhibitions.',
+    desc: 'National building expos, architectural design summit, materials trade shows & tech exhibitions',
+    order: 21
+  },
+  [UserRole.HOME_SERVICES]: {
+    img: homeServicesSymbolImg,
+    label: 'Home Services',
+    desc: 'Plumbing, AC/appliance repair, deep cleaning, tank wash, pest control & home decor',
+    order: 22
+  },
+  [UserRole.PROPERTY_BAZAR]: {
+    img: propertyBazarSymbolImg,
+    label: 'Property Bazar',
+    desc: 'Buy, sell, rent residential apartments, commercial offices, retail shops & NA plots',
+    order: 23
+  },
+  [UserRole.BROKER]: {
+    img: brokerSymbolImg,
+    label: 'Brokers',
+    desc: 'RERA Real Estate Agents / Outright Properties / Commercial Mandates',
+    order: 24
+  },
+  [UserRole.STRUCTURAL_AUDITOR]: {
+    img: structuralAuditorSymbolImg,
+    label: 'Structural Auditor',
+    desc: 'Municipal structural stability audits, NDT testing, retrofitting & safety certificates',
+    order: 25
   }
+};
+
+export const OurServicesModal = ({ onClose }: { onClose: () => void }) => {
+  const [search, setSearch] = useState('');
+  const [selectedCat, setSelectedCat] = useState<string>('all');
+
+  const filteredCategories = DETAILED_SERVICES.map(cat => ({
+    ...cat,
+    items: cat.items.filter(item => item.toLowerCase().includes(search.toLowerCase()))
+  })).filter(cat => {
+    if (selectedCat !== 'all' && cat.category !== selectedCat) return false;
+    return cat.items.length > 0;
+  });
+
+  const totalCount = DETAILED_SERVICES.reduce((acc, c) => acc + c.items.length, 0);
+
+  return (
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200">
+      <div className="bg-white w-full max-w-5xl rounded-3xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col max-h-[90vh]">
+        {/* Header */}
+        <div className="px-6 py-5 bg-gradient-to-r from-neutral-900 via-slate-900 to-orange-950 text-white flex items-center justify-between border-b border-orange-500/20 sticky top-0 z-10">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 bg-orange-600/30 rounded-xl border border-orange-500/40 text-orange-400">
+              <Hammer size={24} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-xl font-black tracking-tight text-white">Our Services Directory</h2>
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-600 text-white uppercase tracking-wider">
+                  {totalCount}+ Verified Services
+                </span>
+              </div>
+              <p className="text-xs text-neutral-300 mt-0.5">
+                Complete directory of civil, MEP, architectural, RMC, consulting, factory, coaching & contracting solutions
+              </p>
+            </div>
+          </div>
+          <button 
+            onClick={onClose} 
+            className="p-2 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 rounded-xl transition-all cursor-pointer"
+            title="Close Services Pop-up"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        {/* Search & Category Filter */}
+        <div className="p-4 sm:p-6 border-b border-gray-150 bg-slate-50 space-y-3">
+          <div className="relative">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+            <input 
+              type="text" 
+              placeholder="Search across all services (e.g. Architect, MEP, Concrete, RMC, Plumbing, Coaching)..." 
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none shadow-sm"
+            />
+          </div>
+
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar text-xs">
+            <button
+              onClick={() => setSelectedCat('all')}
+              className={`px-3 py-1.5 rounded-lg font-bold shrink-0 transition-all cursor-pointer ${
+                selectedCat === 'all'
+                  ? 'bg-orange-600 text-white shadow-sm'
+                  : 'bg-white text-gray-700 border border-gray-200 hover:border-orange-300'
+              }`}
+            >
+              All Categories ({totalCount})
+            </button>
+            {DETAILED_SERVICES.map((cat, idx) => (
+              <button
+                key={idx}
+                onClick={() => setSelectedCat(cat.category)}
+                className={`px-3 py-1.5 rounded-lg font-bold shrink-0 transition-all whitespace-nowrap cursor-pointer ${
+                  selectedCat === cat.category
+                    ? 'bg-orange-600 text-white shadow-sm'
+                    : 'bg-white text-gray-700 border border-gray-200 hover:border-orange-300'
+                }`}
+              >
+                {cat.category} ({cat.items.length})
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Content list */}
+        <div className="p-6 overflow-y-auto custom-scrollbar flex-1 space-y-6">
+          {filteredCategories.length === 0 ? (
+            <div className="text-center py-12 text-gray-500">
+              <p className="text-base font-bold">No services found matching "{search}"</p>
+              <p className="text-xs text-gray-400 mt-1">Try another keyword or reset filter</p>
+            </div>
+          ) : (
+            filteredCategories.map((cat, idx) => (
+              <div key={idx} className="bg-slate-50/70 border border-gray-200 rounded-2xl p-5 space-y-3">
+                <div className="flex items-center justify-between border-b border-gray-200 pb-2.5">
+                  <h3 className="font-extrabold text-gray-900 text-sm flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-orange-600"></span>
+                    {cat.category}
+                  </h3>
+                  <span className="text-[11px] font-bold text-gray-500 bg-white px-2.5 py-0.5 rounded-full border border-gray-200">
+                    {cat.items.length} items
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  {cat.items.map((item, i) => (
+                    <div 
+                      key={i} 
+                      className="bg-white p-2.5 rounded-xl border border-gray-150 text-xs font-semibold text-gray-800 flex items-center gap-2 hover:border-orange-400 hover:bg-orange-50/30 transition-all shadow-2xs"
+                    >
+                      <CheckCircle2 size={14} className="text-orange-600 shrink-0" />
+                      <span className="truncate">{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Modal Footer */}
+        <div className="px-6 py-3.5 bg-gray-50 border-t border-gray-200 flex items-center justify-between text-xs text-gray-500">
+          <span>Need custom civil, MEP or architectural solutions? Reach out via direct support.</span>
+          <button 
+            onClick={onClose}
+            className="px-5 py-2 bg-slate-900 hover:bg-black text-white font-bold rounded-xl transition-all shadow-sm cursor-pointer"
+          >
+            Close Services Pop-up
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 };
 
 const RoleSelection = ({ 
@@ -845,7 +1069,9 @@ const RoleSelection = ({
   materialRates,
   onOpenRateExplorer,
   onRegister,
-  onBackToHome
+  onBackToHome,
+  onBrowseRole,
+  onSearchExplore,
 }: { 
   onSelect: (role: UserRole) => void;
   activityRates: ActivityRate[];
@@ -853,12 +1079,15 @@ const RoleSelection = ({
   onOpenRateExplorer: () => void;
   onRegister?: (role: UserRole) => void;
   onBackToHome?: () => void;
+  onBrowseRole?: (role: UserRole) => void;
+  onSearchExplore?: (query: string) => void;
 }) => {
   const [showRegister, setShowRegister] = useState(false);
   const [regRole, setRegRole] = useState<UserRole | null>(null);
-  const [selectedServiceModal, setSelectedServiceModal] = useState<'brokersPoint' | 'pmc' | 'fullCatalog' | null>(null);
-  const [catalogSearch, setCatalogSearch] = useState('');
-  const [catalogCategory, setCatalogCategory] = useState('All');
+  const [selectedServiceModal, setSelectedServiceModal] = useState<'brokersPoint' | 'pmc' | null>(null);
+  const [showServicesModal, setShowServicesModal] = useState(false);
+  const [visitorSearch, setVisitorSearch] = useState('');
+  const [regSuccessMsg, setRegSuccessMsg] = useState('');
 
   // Registration form states
   const [fullName, setFullName] = useState('');
@@ -888,6 +1117,9 @@ const RoleSelection = ({
     else if (role === UserRole.JOB) setCategory('Civil Engineer');
     else if (role === UserRole.FREELANCER) setCategory('Freelance Consultant');
     else if (role === UserRole.BROKER) setCategory('Real Estate Broker / Channel Partner');
+    else if (role === UserRole.STRUCTURAL_AUDITOR) setCategory('Structural Auditor');
+    else if (role === UserRole.HOME_SERVICES) setCategory('Home Services');
+    else if (role === UserRole.PROPERTY_BAZAR) setCategory('Property Bazar');
     else setCategory('Developer / Client');
   };
 
@@ -912,7 +1144,7 @@ const RoleSelection = ({
     };
 
     await saveSubmission('registration', registrationData);
-    alert(`🎉 Registration successful! Professional profile for ${fullName} submitted for Admin Approval. You can now login.`);
+    setRegSuccessMsg(`Registration submitted for ${fullName} for Admin Approval. You can now login.`);
     
     // Reset states
     setFullName('');
@@ -947,17 +1179,14 @@ const RoleSelection = ({
                 {regRole === UserRole.CLIENT ? 'Developer' : 
                  regRole === UserRole.VENDOR ? 'Vendor' : 
                  regRole === UserRole.PMC ? 'PMC / Project Management Consultant' : 
-                 regRole === UserRole.LABOUR ? 'Labour' : 
+                 regRole === UserRole.LABOUR ? 'Labour/Sub Contractor' : 
                  regRole === UserRole.MATERIAL_SUPPLIER ? 'Material Supplier' : 
-                 regRole === UserRole.JOB ? 'Construction and Engineering Staff' : 
+                 regRole === UserRole.JOB ? 'Job / Engineering Candidate' : 
                  regRole === UserRole.FREELANCER ? 'Freelancer' : 
-                 regRole === UserRole.BROKER ? 'Brokers (Real Estate)' : 
-                 regRole === UserRole.CHANNEL_PARTNER ? 'Channel Partner' : 
-                 regRole === UserRole.ARCHITECT ? 'Architect' : 
-                 regRole === UserRole.RMC ? 'RMC Plant' : 
-                 regRole === UserRole.CONSULTANT ? 'Consultant' : 
-                 regRole === UserRole.CONSTRUCTION_FACTORY ? 'Construction Factory' : 
-                 regRole === UserRole.MEP ? 'MEP Staff & Supervisor' : regRole}
+                 regRole === UserRole.BROKER ? 'Brokers (Real Estate)' :
+                 regRole === UserRole.STRUCTURAL_AUDITOR ? 'Structural Auditor' :
+                 regRole === UserRole.HOME_SERVICES ? 'Home Services' :
+                 regRole === UserRole.PROPERTY_BAZAR ? 'Property Bazar' : regRole}
               </p>
             </div>
           </div>
@@ -1059,71 +1288,216 @@ const RoleSelection = ({
         {/* Ads Carousel */}
         <ServiceCarousel items={LANDING_ADS} autoPlayInterval={4000} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-8">
-          {/* Main Content Area: Login & Register */}
-          <div className="lg:col-span-2 space-y-8">
+        {/* Visitor Search & Open Resource Discovery Bar (No Login Required) */}
+        <div className="mt-6 bg-white p-4 sm:p-5 rounded-2xl border border-orange-200 shadow-sm space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="text-2xl font-bold text-gray-800 mb-2">Welcome Back</h2>
-              <p className="text-gray-500 mb-6">Please select your role to login to your dashboard.</p>
-              
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-                {Object.entries(ROLE_SYMBOLS).map(([roleKey, item]) => {
-                  const IconComp = item.icon || Building2;
-                  return (
-                    <button
-                      key={roleKey}
-                      onClick={() => onSelect(roleKey as UserRole)}
-                      className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-150 hover:border-orange-400 flex flex-col items-center text-center group hover:-translate-y-1 relative overflow-hidden"
-                    >
-                      <div className="w-16 h-16 sm:w-20 sm:h-20 mb-3 rounded-2xl overflow-hidden shadow-md ring-2 ring-gray-100 group-hover:ring-orange-500 transition-all relative bg-orange-50 flex items-center justify-center">
-                        <img 
-                          src={item.img} 
-                          alt={item.label} 
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300 relative z-10"
-                          onError={(e) => {
-                            (e.currentTarget as HTMLElement).style.display = 'none';
-                          }}
-                        />
-                        <IconComp size={30} className="text-orange-600 absolute" />
-                      </div>
-                      <h3 className="text-xs sm:text-sm font-extrabold text-gray-900 mb-1 group-hover:text-orange-600 transition-colors flex items-center justify-center gap-1.5">
-                        <IconComp size={14} className="text-orange-500 shrink-0" />
-                        {item.label} Login
-                      </h3>
-                      <p className="text-[10px] text-gray-500 font-medium min-h-[2.25rem] leading-tight line-clamp-2">
-                        {item.desc}
-                      </p>
-                    </button>
-                  );
-                })}
+              <h2 className="text-base sm:text-lg font-extrabold text-gray-900">
+                Search Services, Engineers, Labours, Materials & Properties
+              </h2>
+              <p className="text-xs text-gray-500">
+                Browse all marketplace resources and listings openly without login. Sign in only when you need to unlock contact details.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 self-start sm:self-auto shrink-0">
+              <Lock size={11} /> Contacts Protected · Free Browse
+            </span>
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              onSearchExplore?.(visitorSearch);
+            }}
+            className="flex flex-col sm:flex-row gap-2.5"
+          >
+            <div className="relative flex-1">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+              <input
+                type="text"
+                value={visitorSearch}
+                onChange={(e) => setVisitorSearch(e.target.value)}
+                placeholder="Search category, mason, civil engineer, RMC, architect, structural audit, property..."
+                className="w-full pl-10 pr-9 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:bg-white focus:outline-none"
+              />
+              {visitorSearch && (
+                <button
+                  type="button"
+                  onClick={() => setVisitorSearch('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  title="Clear search"
+                >
+                  <X size={15} />
+                </button>
+              )}
+            </div>
+            <button
+              type="submit"
+              className="px-5 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-xs sm:text-sm font-black rounded-xl transition-colors flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+            >
+              <Search size={15} />
+              <span>Explore Live Requests (No Login)</span>
+            </button>
+          </form>
+        </div>
+
+        {regSuccessMsg && (
+          <div className="mt-4 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-xs font-bold flex items-center justify-between">
+            <span>{regSuccessMsg}</span>
+            <button type="button" onClick={() => setRegSuccessMsg('')} className="text-emerald-700 underline ml-4">Dismiss</button>
+          </div>
+        )}
+
+        {/* Prominent Our Services Button (Tap to open single-click full services directory pop-up) */}
+        <div className="mt-6">
+          <button
+            onClick={() => setShowServicesModal(true)}
+            className="w-full bg-gradient-to-r from-slate-950 via-neutral-900 to-orange-950 hover:from-black hover:to-orange-900 text-white p-4 sm:p-5 rounded-2xl shadow-md hover:shadow-xl transition-all border border-orange-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group cursor-pointer active:scale-[0.99]"
+          >
+            <div className="flex items-center gap-3.5">
+              <div className="p-3 bg-orange-600/30 border border-orange-500/40 rounded-xl text-orange-400 group-hover:scale-110 transition-transform shrink-0">
+                <Hammer size={24} />
+              </div>
+              <div className="text-left">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="text-base sm:text-lg font-black tracking-tight text-white flex items-center gap-2">
+                    Our Services Directory
+                  </h3>
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-600 text-white uppercase tracking-wider">
+                    Tap to Open All 150+ Categories
+                  </span>
+                </div>
+                <p className="text-xs text-neutral-300 mt-0.5">
+                  Single-click pop-up: Civil works, MEP, Architect, RMC Concrete, Consultants, Precast Factory, Coaching, Interior, Society & More
+                </p>
               </div>
             </div>
-
-            <div className="bg-gradient-to-r from-orange-50 to-white rounded-2xl p-6 border border-orange-100 shadow-sm">
-               <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-                  <div>
-                    <h3 className="text-xl font-bold text-gray-900 mb-1">Join Our Platform</h3>
-                    <p className="text-sm text-gray-600">Create a verified account today to start listing or hiring.</p>
-                  </div>
-                  <div className="flex flex-wrap gap-2.5 justify-center">
-                     {Object.entries(ROLE_SYMBOLS).map(([roleKey, item]) => {
-                       const IconComp = item.icon || Building2;
-                       return (
-                         <button 
-                           key={roleKey}
-                           onClick={() => handleRegister(roleKey as UserRole)} 
-                           className="flex items-center gap-2 px-3 py-2 bg-white border border-gray-200 hover:border-orange-400 rounded-xl text-xs font-bold text-gray-800 hover:bg-orange-50/50 shadow-sm transition-all"
-                         >
-                           <div className="w-5 h-5 rounded-md overflow-hidden shrink-0 ring-1 ring-orange-300 bg-orange-50 flex items-center justify-center text-orange-600">
-                             <IconComp size={12} className="text-orange-600 shrink-0" />
-                           </div>
-                           <span>{item.label} Registration</span>
-                         </button>
-                       );
-                     })}
-                  </div>
-               </div>
+            <div className="flex items-center gap-2 bg-orange-600 hover:bg-orange-500 text-white text-xs font-black px-4 py-2.5 rounded-xl transition-all shadow-sm shrink-0 self-start sm:self-center">
+              <span>View All Services List</span>
+              <ArrowRight size={14} />
             </div>
+          </button>
+        </div>
+
+        <div className="space-y-8 mt-8 w-full">
+          {/* Main Categories Section: Browse without login + Login & Register */}
+          <div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 className="text-2xl font-extrabold text-gray-900 tracking-tight">Marketplace Categories</h2>
+                <p className="text-xs sm:text-sm text-gray-500">
+                  Browse information and resources under any category without login. Sign in when you want to view contact details.
+                </p>
+              </div>
+              <span className="text-xs font-bold text-orange-700 bg-orange-50 px-3 py-1 rounded-full border border-orange-200 shrink-0 self-start sm:self-auto">
+                {HOMEPAGE_ROLE_ORDER.length} Categories
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4">
+              {HOMEPAGE_ROLE_ORDER.filter((roleKey) => {
+                const q = visitorSearch.trim().toLowerCase();
+                if (!q) return true;
+                const item = ROLE_SYMBOLS[roleKey];
+                return (
+                  item.label.toLowerCase().includes(q) ||
+                  item.desc.toLowerCase().includes(q) ||
+                  String(roleKey).toLowerCase().includes(q)
+                );
+              }).map((roleKey) => {
+                const idx = HOMEPAGE_ROLE_ORDER.indexOf(roleKey);
+                const item = ROLE_SYMBOLS[roleKey];
+                const isNoPass = isNoPasswordRole(roleKey);
+                return (
+                  <div
+                    key={roleKey}
+                    className="bg-white p-4 sm:p-5 rounded-2xl shadow-xs hover:shadow-xl transition-all duration-300 border border-gray-150 hover:border-orange-400 flex flex-col justify-between group relative overflow-hidden"
+                  >
+                    <div
+                      onClick={() => onBrowseRole?.(roleKey as UserRole)}
+                      className="cursor-pointer"
+                    >
+                      <div className="flex items-start gap-3.5 mb-3">
+                        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden shadow-sm ring-2 ring-gray-100 group-hover:ring-orange-500 transition-all shrink-0 relative">
+                          <img 
+                            src={item.img} 
+                            alt={item.label} 
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                          />
+                          <div className="absolute top-1 left-1 bg-black/75 backdrop-blur-xs text-white text-[10px] font-black px-1.5 py-0.5 rounded shadow-sm">
+                            #{idx + 1}
+                          </div>
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-baseline gap-1.5 mb-0.5">
+                            <span className="text-[11px] font-extrabold text-orange-600 shrink-0">
+                              {idx + 1})
+                            </span>
+                            <h3 className="text-sm sm:text-base font-extrabold text-gray-900 leading-snug group-hover:text-orange-600 transition-colors">
+                              {item.label}
+                            </h3>
+                          </div>
+                          <p className="text-[11px] text-gray-500 font-medium line-clamp-2 mt-0.5 leading-tight">
+                            {item.desc}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Action buttons */}
+                    <div className="space-y-2 pt-3 border-t border-gray-100 mt-2">
+                      <button
+                        type="button"
+                        onClick={() => onBrowseRole ? onBrowseRole(roleKey as UserRole) : onSelect(roleKey as UserRole)}
+                        className="w-full py-2 px-3 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-95 cursor-pointer"
+                        title={`Browse ${item.label} resources without login (contacts hidden until login)`}
+                      >
+                        <Search size={12} />
+                        <span>Browse Resources (No Login)</span>
+                        <ArrowRight size={12} />
+                      </button>
+
+                      {isNoPass ? (
+                        <button
+                          type="button"
+                          onClick={() => onSelect(roleKey as UserRole)}
+                          className="w-full py-1.5 px-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1 cursor-pointer"
+                          title={`${item.label} Login to View Contacts`}
+                        >
+                          <LogIn size={12} />
+                          <span>Login to Unlock Contacts</span>
+                        </button>
+                      ) : (
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => onSelect(roleKey as UserRole)}
+                            className="py-1.5 px-2.5 bg-orange-50 hover:bg-orange-600 text-orange-700 hover:text-white border border-orange-200 hover:border-orange-600 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                            title={`${item.label} Login`}
+                          >
+                            <LogIn size={12} />
+                            <span>Login</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRegister(roleKey as UserRole)}
+                            className="py-1.5 px-2.5 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
+                            title={`${item.label} Registration`}
+                          >
+                            <UserPlus size={12} />
+                            <span>Register</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Specialized Service Pages Section for All Users / Visitors */}
+          <SpecializedServicePagesSection currentRole={null} onSelectRoleLogin={onSelect} className="mt-8" />
 
             {/* Market Rate Explorer Showcase */}
             <div className="bg-white p-6 rounded-2xl border border-gray-150 shadow-sm space-y-4">
@@ -1145,681 +1519,13 @@ const RoleSelection = ({
               </button>
             </div>
 
-            {/* Additional Services & Specialized Portals Section (Dedicated Service Pages for all 8 verticals) */}
-            <div className="bg-white p-6 rounded-2xl border border-gray-150 shadow-sm space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-4">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 bg-orange-100 text-orange-800 text-[10px] font-extrabold rounded-full uppercase tracking-wider">
-                      Specialized Service Pages
-                    </span>
-                  </div>
-                  <h3 className="text-xl font-extrabold text-gray-900 tracking-tight mt-1">
-                    Explore Platform Services & Dedicated Portals
-                  </h3>
-                  <p className="text-xs text-gray-500 mt-0.5">
-                    Access dedicated service pages and tools for Developers, Vendors, PMC, Labour, Material Suppliers, Job Seekers, Freelancers, and Real Estate Brokers.
-                  </p>
-                </div>
-              </div>
-
-              {/* 8 Verticals Service Cards Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* 1. Developer Service Portal */}
-                <div className="bg-slate-50 hover:bg-orange-50/30 border border-gray-200 hover:border-orange-300 rounded-2xl p-5 transition-all flex flex-col justify-between group">
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-xl overflow-hidden shadow-sm ring-1 ring-gray-200 shrink-0">
-                          <img src={ROLE_SYMBOLS[UserRole.CLIENT].img} alt="Developer" className="w-full h-full object-cover" />
-                        </div>
-                        <div>
-                          <h4 className="font-extrabold text-gray-900 text-sm group-hover:text-orange-600 transition-colors">Developer & Client Portal</h4>
-                          <span className="text-[10px] text-gray-500 font-medium">Civil Tenders & Project Escrow</span>
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-bold bg-white text-gray-700 px-2 py-1 rounded-md border border-gray-200">
-                        Vertical 01
-                      </span>
-                    </div>
-                    <p className="text-xs text-gray-600 leading-relaxed mb-3">
-                      Post multi-crore civil works, tender BOQ specifications, hire certified turnkey vendors, and track escrow payments with milestone safety.
-                    </p>
-                    <ul className="text-[11px] text-gray-500 space-y-1 mb-4">
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-orange-500" /> AI Project Scope & BOQ Generator</li>
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-orange-500" /> Instant Labour (Labour Naka) Dispatch</li>
-                    </ul>
-                  </div>
-                  <button 
-                    onClick={() => onSelect(UserRole.CLIENT)}
-                    className="w-full py-2 px-3 bg-white hover:bg-orange-600 hover:text-white border border-gray-200 hover:border-orange-600 text-gray-800 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm"
-                  >
-                    <span>Launch Developer Portal</span>
-                    <ArrowRight size={13} />
-                  </button>
-                </div>
-
-                {/* 2. Vendor & Contractor Hub */}
-                <div className="bg-slate-50 hover:bg-orange-50/30 border border-gray-200 hover:border-orange-300 rounded-2xl p-5 transition-all flex flex-col justify-between group">
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-xl overflow-hidden shadow-sm ring-1 ring-gray-200 shrink-0">
-                          <img src={ROLE_SYMBOLS[UserRole.VENDOR].img} alt="Vendor" className="w-full h-full object-cover" />
-                        </div>
-                        <div>
-                          <h4 className="font-extrabold text-gray-900 text-sm group-hover:text-orange-600 transition-colors">Vendor & Contractor Hub</h4>
-                          <span className="text-[10px] text-gray-500 font-medium">Turnkey Contracting & Estimates</span>
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-bold bg-white text-gray-700 px-2 py-1 rounded-md border border-gray-200">
-                        Vertical 02
-                      </span>
-                    </div>
-                    <p className="text-xs text-gray-600 leading-relaxed mb-3">
-                      Access direct developer requirement feeds, submit competitive bids with 0% middleman fees, and generate verified BOQ quotations.
-                    </p>
-                    <ul className="text-[11px] text-gray-500 space-y-1 mb-4">
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-orange-500" /> Automated BOQ Rate & Quotation Engine</li>
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-orange-500" /> Direct Client Chat & Bidding Station</li>
-                    </ul>
-                  </div>
-                  <button 
-                    onClick={() => onSelect(UserRole.VENDOR)}
-                    className="w-full py-2 px-3 bg-white hover:bg-orange-600 hover:text-white border border-gray-200 hover:border-orange-600 text-gray-800 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm"
-                  >
-                    <span>Launch Vendor Portal</span>
-                    <ArrowRight size={13} />
-                  </button>
-                </div>
-
-                {/* 3. PMC (Project Management Consultancy) */}
-                <div className="bg-slate-50 hover:bg-orange-50/30 border border-gray-200 hover:border-orange-300 rounded-2xl p-5 transition-all flex flex-col justify-between group">
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-xl overflow-hidden shadow-sm ring-1 ring-gray-200 shrink-0">
-                          <img src={ROLE_SYMBOLS[UserRole.PMC].img} alt="PMC" className="w-full h-full object-cover" />
-                        </div>
-                        <div>
-                          <h4 className="font-extrabold text-gray-900 text-sm group-hover:text-orange-600 transition-colors">PMC & Quality Supervision</h4>
-                          <span className="text-[10px] text-gray-500 font-medium">Site QA/QC & RA Bill Audits</span>
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-bold bg-white text-gray-700 px-2 py-1 rounded-md border border-gray-200">
-                        Vertical 03
-                      </span>
-                    </div>
-                    <p className="text-xs text-gray-600 leading-relaxed mb-3">
-                      Independent Project Management Consultants for resident civil supervision, concrete cube testing, reinforcement lap audits & RA bill clearance.
-                    </p>
-                    <ul className="text-[11px] text-gray-500 space-y-1 mb-4">
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-orange-500" /> Active Snag & Non-Conformance Log (NCR)</li>
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-orange-500" /> RA Bill Physical Measurement Book Audit</li>
-                    </ul>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button 
-                      onClick={() => setSelectedServiceModal('pmc')}
-                      className="py-2 px-3 bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 shadow-sm"
-                    >
-                      <span>Explore Service Page</span>
-                    </button>
-                    <button 
-                      onClick={() => onSelect(UserRole.PMC)}
-                      className="py-2 px-3 bg-gray-900 hover:bg-black text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 shadow-sm"
-                    >
-                      <span>PMC Login</span>
-                      <ArrowRight size={13} />
-                    </button>
-                  </div>
-                </div>
-
-                {/* 4. Labour & Sub-Contractor Station */}
-                <div className="bg-slate-50 hover:bg-orange-50/30 border border-gray-200 hover:border-orange-300 rounded-2xl p-5 transition-all flex flex-col justify-between group">
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-xl overflow-hidden shadow-sm ring-1 ring-gray-200 shrink-0">
-                          <img src={ROLE_SYMBOLS[UserRole.LABOUR].img} alt="Labour" className="w-full h-full object-cover" />
-                        </div>
-                        <div>
-                          <h4 className="font-extrabold text-gray-900 text-sm group-hover:text-orange-600 transition-colors">Labour & Sub-Contractor Hub</h4>
-                          <span className="text-[10px] text-gray-500 font-medium">Instant Labour (Labour Naka) Shift Deployment</span>
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-bold bg-white text-gray-700 px-2 py-1 rounded-md border border-gray-200">
-                        Vertical 04
-                      </span>
-                    </div>
-                    <p className="text-xs text-gray-600 leading-relaxed mb-3">
-                      Hire certified masons, bar benders, shuttering carpenters, painters, electricians and helpers for immediate same-day site deployment.
-                    </p>
-                    <ul className="text-[11px] text-gray-500 space-y-1 mb-4">
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-orange-500" /> Instant Labour (Labour Naka) Booking & Dispatch</li>
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-orange-500" /> Transparent Regional Standard Wages</li>
-                    </ul>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button 
-                      onClick={() => onRegister?.(UserRole.LABOUR)}
-                      className="py-2 px-3 bg-white hover:bg-orange-50 text-orange-900 border border-orange-200 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 shadow-xs"
-                    >
-                      <UserPlus size={13} className="text-orange-600" />
-                      <span>Labour Register</span>
-                    </button>
-                    <button 
-                      onClick={() => onSelect(UserRole.LABOUR)}
-                      className="py-2 px-3 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 shadow-xs"
-                    >
-                      <span>Labour Login</span>
-                      <ArrowRight size={13} />
-                    </button>
-                  </div>
-                </div>
-
-                {/* 5. Construction Material Marketplace */}
-                <div className="bg-slate-50 hover:bg-emerald-50/30 border border-gray-200 hover:border-emerald-300 rounded-2xl p-5 transition-all flex flex-col justify-between group">
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-xl overflow-hidden shadow-sm ring-1 ring-gray-200 shrink-0 bg-emerald-50 flex items-center justify-center relative">
-                          <img 
-                            src={ROLE_SYMBOLS[UserRole.MATERIAL_SUPPLIER].img} 
-                            alt="Construction Material" 
-                            className="w-full h-full object-cover relative z-10" 
-                            onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }}
-                          />
-                          <Package size={20} className="text-emerald-600 absolute" />
-                        </div>
-                        <div>
-                          <h4 className="font-extrabold text-gray-900 text-sm group-hover:text-emerald-600 transition-colors">Construction Material Marketplace</h4>
-                          <span className="text-[10px] text-gray-500 font-medium">Cement, Steel, Sand & Raw Materials</span>
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-bold bg-white text-gray-700 px-2 py-1 rounded-md border border-gray-200">
-                        Vertical 05
-                      </span>
-                    </div>
-                    <p className="text-xs text-gray-600 leading-relaxed mb-3">
-                      Procure OPC/PPC Cement, Fe550D TMT Steel, RMC Ready Mix Concrete, River/Crushed Sand, Aggregates and heavy equipment at factory prices.
-                    </p>
-                    <ul className="text-[11px] text-gray-500 space-y-1 mb-4">
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-emerald-500" /> Direct Wholesale Manufacturer Rates</li>
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-emerald-500" /> Instant Truckload & Yard Logistics Dispatch</li>
-                    </ul>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button 
-                      onClick={() => onRegister?.(UserRole.MATERIAL_SUPPLIER)}
-                      className="py-2 px-3 bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 shadow-xs"
-                    >
-                      <UserPlus size={13} className="text-emerald-600" />
-                      <span>Material Register</span>
-                    </button>
-                    <button 
-                      onClick={() => onSelect(UserRole.MATERIAL_SUPPLIER)}
-                      className="py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 shadow-xs"
-                    >
-                      <span>Material Login</span>
-                      <ArrowRight size={13} />
-                    </button>
-                  </div>
-                </div>
-
-                {/* 6. Job & Recruitment Placement */}
-                <div className="bg-slate-50 hover:bg-orange-50/30 border border-gray-200 hover:border-orange-300 rounded-2xl p-5 transition-all flex flex-col justify-between group">
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-xl overflow-hidden shadow-sm ring-1 ring-gray-200 shrink-0">
-                          <img src={ROLE_SYMBOLS[UserRole.JOB].img} alt="Job" className="w-full h-full object-cover" />
-                        </div>
-                        <div>
-                          <h4 className="font-extrabold text-gray-900 text-sm group-hover:text-orange-600 transition-colors">Construction & Engineering Staff</h4>
-                          <span className="text-[10px] text-gray-500 font-medium">Civil Site Engineers & Supervisors</span>
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-bold bg-white text-gray-700 px-2 py-1 rounded-md border border-gray-200">
-                        Vertical 06
-                      </span>
-                    </div>
-                    <p className="text-xs text-gray-600 leading-relaxed mb-3">
-                      Recruitment board connecting site engineers, QA/QC managers, safety officers, quantity surveyors, and technical supervisors directly with developers.
-                    </p>
-                    <ul className="text-[11px] text-gray-500 space-y-1 mb-4">
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-orange-500" /> 100% Direct Recruiter Interview Calls</li>
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-orange-500" /> Transparent Experience-Based Packages</li>
-                    </ul>
-                  </div>
-                  <button 
-                    onClick={() => onSelect(UserRole.JOB)}
-                    className="w-full py-2 px-3 bg-white hover:bg-orange-600 hover:text-white border border-gray-200 hover:border-orange-600 text-gray-800 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm"
-                  >
-                    <span>Launch Construction & Engineering Staff Portal</span>
-                    <ArrowRight size={13} />
-                  </button>
-                </div>
-
-                {/* 7. Freelancer Advisory & CAD */}
-                <div className="bg-slate-50 hover:bg-orange-50/30 border border-gray-200 hover:border-orange-300 rounded-2xl p-5 transition-all flex flex-col justify-between group">
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-xl overflow-hidden shadow-sm ring-1 ring-gray-200 shrink-0">
-                          <img src={ROLE_SYMBOLS[UserRole.FREELANCER].img} alt="Freelancer" className="w-full h-full object-cover" />
-                        </div>
-                        <div>
-                          <h4 className="font-extrabold text-gray-900 text-sm group-hover:text-orange-600 transition-colors">Freelancer Engineering & CAD</h4>
-                          <span className="text-[10px] text-gray-500 font-medium">AutoCAD Blueprints & BBS</span>
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-bold bg-white text-gray-700 px-2 py-1 rounded-md border border-gray-200">
-                        Vertical 07
-                      </span>
-                    </div>
-                    <p className="text-xs text-gray-600 leading-relaxed mb-3">
-                      Hire freelance architectural draftsmen, 3D elevation specialists, Bar Bending Schedule (BBS) steel estimators, and structural consultants.
-                    </p>
-                    <ul className="text-[11px] text-gray-500 space-y-1 mb-4">
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-orange-500" /> Milestone-based Deliverables & Proofing</li>
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-orange-500" /> Quantity Surveying & BOQ Verification</li>
-                    </ul>
-                  </div>
-                  <button 
-                    onClick={() => onSelect(UserRole.FREELANCER)}
-                    className="w-full py-2 px-3 bg-white hover:bg-orange-600 hover:text-white border border-gray-200 hover:border-orange-600 text-gray-800 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm"
-                  >
-                    <span>Launch Freelancer Portal</span>
-                    <ArrowRight size={13} />
-                  </button>
-                </div>
-
-                {/* 8. Brokers Point (Real Estate Advisory) */}
-                <div className="bg-gradient-to-br from-orange-500/10 via-amber-50 to-white border-2 border-orange-400/80 rounded-2xl p-5 transition-all flex flex-col justify-between shadow-sm hover:shadow-md group relative overflow-hidden">
-                  <div className="absolute top-0 right-0 bg-orange-600 text-white text-[9px] font-black px-3 py-1 rounded-bl-xl uppercase tracking-wider shadow-sm">
-                    Featured Marketplace
-                  </div>
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-xl overflow-hidden shadow-md ring-2 ring-orange-400 shrink-0">
-                          <img src={ROLE_SYMBOLS[UserRole.BROKER].img} alt="Brokers Point" className="w-full h-full object-cover" />
-                        </div>
-                        <div>
-                          <h4 className="font-extrabold text-gray-900 text-sm group-hover:text-orange-600 transition-colors">Brokers Point — Real Estate</h4>
-                          <span className="text-[10px] text-orange-700 font-bold">RERA Mandates & Asset Advisory</span>
-                        </div>
-                      </div>
-                    </div>
-                    <p className="text-xs text-gray-700 leading-relaxed mb-3 font-medium">
-                      Verified luxury residential apartments, pre-leased Grade-A commercial office floors (8-9% ROI), society redevelopment mandates & land JV advisory.
-                    </p>
-                    <ul className="text-[11px] text-gray-600 space-y-1 mb-4 font-medium">
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-orange-600" /> Live Real Estate Property Inventory & Filters</li>
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-orange-600" /> Interactive Brokerage Commission Calculator</li>
-                    </ul>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button 
-                      onClick={() => setSelectedServiceModal('brokersPoint')}
-                      className="py-2.5 px-3 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 shadow-md active:scale-95"
-                    >
-                      <Building2 size={14} />
-                      <span>Explore Brokers Point</span>
-                    </button>
-                    <button 
-                      onClick={() => onSelect(UserRole.BROKER)}
-                      className="py-2.5 px-3 bg-gray-900 hover:bg-black text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 shadow-sm"
-                    >
-                      <span>Broker Login</span>
-                      <ArrowRight size={13} />
-                    </button>
-                  </div>
-                </div>
-
-                {/* 9. Channel Partner Portal */}
-                <div className="bg-slate-50 hover:bg-sky-50/30 border border-gray-200 hover:border-sky-300 rounded-2xl p-5 transition-all flex flex-col justify-between group">
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-xl overflow-hidden shadow-sm ring-1 ring-gray-200 shrink-0 bg-sky-50 flex items-center justify-center relative">
-                          <img 
-                            src={brokerSymbolImg} 
-                            alt="Channel Partner" 
-                            className="w-full h-full object-cover relative z-10" 
-                            onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }}
-                          />
-                          <Share2 size={20} className="text-sky-600 absolute" />
-                        </div>
-                        <div>
-                          <h4 className="font-extrabold text-gray-900 text-sm group-hover:text-sky-600 transition-colors">Channel Partner Network</h4>
-                          <span className="text-[10px] text-gray-500 font-medium">Project Referrals & Partner Commission</span>
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-bold bg-white text-gray-700 px-2 py-1 rounded-md border border-gray-200">
-                        Vertical 09
-                      </span>
-                    </div>
-                    <p className="text-xs text-gray-600 leading-relaxed mb-3">
-                      Connect real estate leads, civil developers and contractors to the platform and earn attractive tiered referral payouts and commissions.
-                    </p>
-                    <ul className="text-[11px] text-gray-500 space-y-1 mb-4">
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-sky-500" /> Dedicated Referral Tracking Code</li>
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-sky-500" /> Verified Commission Escrow Payouts</li>
-                    </ul>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button 
-                      onClick={() => onRegister?.(UserRole.CHANNEL_PARTNER)}
-                      className="py-2 px-3 bg-white hover:bg-sky-50 text-sky-900 border border-sky-200 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 shadow-xs"
-                    >
-                      <UserPlus size={13} className="text-sky-600" />
-                      <span>Partner Register</span>
-                    </button>
-                    <button 
-                      onClick={() => onSelect(UserRole.CHANNEL_PARTNER)}
-                      className="py-2 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 shadow-xs"
-                    >
-                      <span>Partner Login</span>
-                      <ArrowRight size={13} />
-                    </button>
-                  </div>
-                </div>
-
-                {/* 10. Architect & Design Studio Portal */}
-                <div className="bg-slate-50 hover:bg-indigo-50/30 border border-gray-200 hover:border-indigo-300 rounded-2xl p-5 transition-all flex flex-col justify-between group">
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-xl overflow-hidden shadow-sm ring-1 ring-gray-200 shrink-0 bg-indigo-50 flex items-center justify-center relative">
-                          <img 
-                            src={architectSymbolImg} 
-                            alt="Architect" 
-                            className="w-full h-full object-cover relative z-10" 
-                            onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }}
-                          />
-                          <Compass size={20} className="text-indigo-600 absolute" />
-                        </div>
-                        <div>
-                          <h4 className="font-extrabold text-gray-900 text-sm group-hover:text-indigo-600 transition-colors">Architect & Design Studio</h4>
-                          <span className="text-[10px] text-gray-500 font-medium">Municipal Sanctions & 3D Elevations</span>
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-bold bg-white text-gray-700 px-2 py-1 rounded-md border border-gray-200">
-                        Vertical 10
-                      </span>
-                    </div>
-                    <p className="text-xs text-gray-600 leading-relaxed mb-3">
-                      Access verified residential and commercial architectural blueprints, AutoCAD sanction drawings, vastu layout planning, and photorealistic 3D exterior/interior elevations.
-                    </p>
-                    <ul className="text-[11px] text-gray-500 space-y-1 mb-4">
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-indigo-500" /> Municipal Sanctions & Layout Approvals</li>
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-indigo-500" /> 3D Elevations & Photorealistic Renders</li>
-                    </ul>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button 
-                      onClick={() => onRegister?.(UserRole.ARCHITECT)}
-                      className="py-2 px-3 bg-white hover:bg-indigo-50 text-indigo-900 border border-indigo-200 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 shadow-xs"
-                    >
-                      <UserPlus size={13} className="text-indigo-600" />
-                      <span>Architect Register</span>
-                    </button>
-                    <button 
-                      onClick={() => onSelect(UserRole.ARCHITECT)}
-                      className="py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 shadow-xs"
-                    >
-                      <span>Architect Login</span>
-                      <ArrowRight size={13} />
-                    </button>
-                  </div>
-                </div>
-
-                {/* 11. RMC (Ready-Mix Concrete) Plant Portal */}
-                <div className="bg-slate-50 hover:bg-amber-50/30 border border-gray-200 hover:border-amber-300 rounded-2xl p-5 transition-all flex flex-col justify-between group">
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-xl overflow-hidden shadow-sm ring-1 ring-gray-200 shrink-0 bg-amber-50 flex items-center justify-center relative">
-                          <img 
-                            src={rmcSymbolImg} 
-                            alt="RMC Plant" 
-                            className="w-full h-full object-cover relative z-10" 
-                            onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }}
-                          />
-                          <Truck size={20} className="text-amber-600 absolute" />
-                        </div>
-                        <div>
-                          <h4 className="font-extrabold text-gray-900 text-sm group-hover:text-amber-600 transition-colors">RMC (Ready Mix Concrete)</h4>
-                          <span className="text-[10px] text-gray-500 font-medium">Batching Plant & Concrete Pumps</span>
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-bold bg-white text-gray-700 px-2 py-1 rounded-md border border-gray-200">
-                        Vertical 11
-                      </span>
-                    </div>
-                    <p className="text-xs text-gray-600 leading-relaxed mb-3">
-                      Order certified ready-mix concrete from M20 to M50 grade, dispatch transit mixer fleets, schedule boom/line concrete pumps, and get 7 & 28-day cube strength certificates.
-                    </p>
-                    <ul className="text-[11px] text-gray-500 space-y-1 mb-4">
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-amber-500" /> Direct Batching Plant Pumping Dispatch</li>
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-amber-500" /> Lab-Tested Cube Strength Certificates</li>
-                    </ul>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button 
-                      onClick={() => onRegister?.(UserRole.RMC)}
-                      className="py-2 px-3 bg-white hover:bg-amber-50 text-amber-900 border border-amber-200 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 shadow-xs"
-                    >
-                      <UserPlus size={13} className="text-amber-600" />
-                      <span>RMC Register</span>
-                    </button>
-                    <button 
-                      onClick={() => onSelect(UserRole.RMC)}
-                      className="py-2 px-3 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 shadow-xs"
-                    >
-                      <span>RMC Login</span>
-                      <ArrowRight size={13} />
-                    </button>
-                  </div>
-                </div>
-
-                {/* 12. Consultant (Civil, Structural & QA/QC) Portal */}
-                <div className="bg-slate-50 hover:bg-blue-50/30 border border-gray-200 hover:border-blue-300 rounded-2xl p-5 transition-all flex flex-col justify-between group">
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-xl overflow-hidden shadow-sm ring-1 ring-gray-200 shrink-0 bg-blue-50 flex items-center justify-center relative">
-                          <img 
-                            src={consultantSymbolImg} 
-                            alt="Consultant" 
-                            className="w-full h-full object-cover relative z-10" 
-                            onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }}
-                          />
-                          <FileCheck2 size={20} className="text-blue-600 absolute" />
-                        </div>
-                        <div>
-                          <h4 className="font-extrabold text-gray-900 text-sm group-hover:text-blue-600 transition-colors">Civil & Structural Consultant</h4>
-                          <span className="text-[10px] text-gray-500 font-medium">Stability Certificates & Geotech</span>
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-bold bg-white text-gray-700 px-2 py-1 rounded-md border border-gray-200">
-                        Vertical 12
-                      </span>
-                    </div>
-                    <p className="text-xs text-gray-600 leading-relaxed mb-3">
-                      Connect with licensed structural consultants for building stability certificates, geotech soil investigation reports, bar bending audits, and independent third-party QA/QC.
-                    </p>
-                    <ul className="text-[11px] text-gray-500 space-y-1 mb-4">
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-blue-500" /> Structural Stability Audit & Certification</li>
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-blue-500" /> Geotech Soil Testing & Foundation Design</li>
-                    </ul>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button 
-                      onClick={() => onRegister?.(UserRole.CONSULTANT)}
-                      className="py-2 px-3 bg-white hover:bg-blue-50 text-blue-900 border border-blue-200 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 shadow-xs"
-                    >
-                      <UserPlus size={13} className="text-blue-600" />
-                      <span>Consultant Register</span>
-                    </button>
-                    <button 
-                      onClick={() => onSelect(UserRole.CONSULTANT)}
-                      className="py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 shadow-xs"
-                    >
-                      <span>Consultant Login</span>
-                      <ArrowRight size={13} />
-                    </button>
-                  </div>
-                </div>
-
-                {/* 13. Construction Factory & Plants */}
-                <div className="bg-slate-50 hover:bg-stone-50/50 border border-gray-200 hover:border-stone-400 rounded-2xl p-5 transition-all flex flex-col justify-between group">
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-xl overflow-hidden shadow-sm ring-1 ring-gray-200 shrink-0 bg-stone-100 flex items-center justify-center relative">
-                          <img 
-                            src={factorySymbolImg} 
-                            alt="Construction Factory" 
-                            className="w-full h-full object-cover relative z-10" 
-                            onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }}
-                          />
-                          <Factory size={20} className="text-stone-700 absolute" />
-                        </div>
-                        <div>
-                          <h4 className="font-extrabold text-gray-900 text-sm group-hover:text-stone-800 transition-colors">Construction Factory & Plants</h4>
-                          <span className="text-[10px] text-gray-500 font-medium">Precast Panels, AAC Blocks & Plants</span>
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-bold bg-white text-gray-700 px-2 py-1 rounded-md border border-gray-200">
-                        Vertical 13
-                      </span>
-                    </div>
-                    <p className="text-xs text-gray-600 leading-relaxed mb-3">
-                      Industrial manufacturing units, automated precast concrete panels, autoclave aerated concrete (AAC) blocks, paver tiles and heavy manufacturing plants.
-                    </p>
-                    <ul className="text-[11px] text-gray-500 space-y-1 mb-4">
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-stone-600" /> Direct Manufacturer Factory Consignments</li>
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-stone-600" /> Bulk Heavy Project Invoicing & Transport</li>
-                    </ul>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button 
-                      onClick={() => onRegister?.(UserRole.CONSTRUCTION_FACTORY)}
-                      className="py-2 px-3 bg-white hover:bg-stone-100 text-stone-900 border border-stone-300 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 shadow-xs"
-                    >
-                      <UserPlus size={13} className="text-stone-700" />
-                      <span>Factory Register</span>
-                    </button>
-                    <button 
-                      onClick={() => onSelect(UserRole.CONSTRUCTION_FACTORY)}
-                      className="py-2 px-3 bg-stone-800 hover:bg-black text-white rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 shadow-xs"
-                    >
-                      <span>Factory Login</span>
-                      <ArrowRight size={13} />
-                    </button>
-                  </div>
-                </div>
-
-                {/* 14. MEP (Mechanical, Electrical & Plumbing) Staff & Labour Portal */}
-                <div className="bg-slate-50 hover:bg-amber-50/40 border border-gray-200 hover:border-amber-400 rounded-2xl p-5 transition-all flex flex-col justify-between group">
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-xl overflow-hidden shadow-sm ring-1 ring-gray-200 shrink-0 bg-amber-50 flex items-center justify-center relative">
-                          <img 
-                            src={mepSymbolImg} 
-                            alt="MEP Portal" 
-                            className="w-full h-full object-cover relative z-10" 
-                            onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }}
-                          />
-                          <Wrench size={20} className="text-amber-800 absolute" />
-                        </div>
-                        <div>
-                          <h4 className="font-extrabold text-gray-900 text-sm group-hover:text-amber-800 transition-colors">MEP Engineering & Staff</h4>
-                          <span className="text-[10px] text-gray-500 font-medium">Mechanical, Electrical, Plumbing & Supervisors</span>
-                        </div>
-                      </div>
-                      <span className="text-[10px] font-bold bg-white text-gray-700 px-2 py-1 rounded-md border border-gray-200">
-                        Vertical 14
-                      </span>
-                    </div>
-                    <p className="text-xs text-gray-600 leading-relaxed mb-3">
-                      Specialized portal for mechanical HVAC engineers, certified electricians, master plumbers, MEP site supervisors and fire fighting technicians.
-                    </p>
-                    <ul className="text-[11px] text-gray-500 space-y-1 mb-4">
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-amber-700" /> HVAC, HT/LT Panels & Fire Fighting</li>
-                      <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-amber-700" /> MEP Supervisors, Foremen & Skilled Labour</li>
-                    </ul>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button 
-                      onClick={() => onRegister?.(UserRole.MEP)}
-                      className="py-2 px-3 bg-white hover:bg-amber-50 text-amber-900 border border-amber-300 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 shadow-xs"
-                    >
-                      <UserPlus size={13} className="text-amber-800" />
-                      <span>MEP Register</span>
-                    </button>
-                    <button 
-                      onClick={() => onSelect(UserRole.MEP)}
-                      className="py-2 px-3 bg-amber-800 hover:bg-amber-900 text-white rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 shadow-xs"
-                    >
-                      <span>MEP Login</span>
-                      <ArrowRight size={13} />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Sidebar: Services List */}
-          <div className="lg:col-span-1">
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden h-full">
-              <div className="bg-gray-900 p-4">
-                 <h3 className="font-bold text-white text-lg flex items-center gap-2">
-                   <Hammer size={20} className="text-orange-500" />
-                   Our Services
-                 </h3>
-              </div>
-              <div className="p-4 space-y-6 max-h-[600px] overflow-y-auto custom-scrollbar">
-                {DETAILED_SERVICES.map((section, idx) => (
-                  <div key={idx} className="border-b border-gray-50 pb-4 last:border-0 last:pb-0">
-                    <h4 className="font-bold text-gray-800 mb-2 flex items-center gap-2 text-sm">
-                      <span className="w-1.5 h-1.5 bg-orange-500 rounded-full"></span>
-                      {section.category}
-                    </h4>
-                    <ul className="space-y-1.5 pl-4">
-                      {section.items.map((item, i) => (
-                        <li key={i} className="text-xs text-gray-500 flex items-start gap-1.5 hover:text-orange-600 transition-colors cursor-default">
-                          <CheckCircle2 size={12} className="shrink-0 mt-0.5 text-gray-300" />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-              <div className="p-3 bg-gradient-to-r from-orange-50 to-amber-50 text-center border-t border-orange-200/80">
-                <button 
-                  onClick={() => setSelectedServiceModal('fullCatalog')}
-                  className="text-xs font-black text-orange-700 hover:text-orange-800 flex items-center justify-center gap-1.5 w-full py-2 bg-white hover:bg-orange-100/60 border border-orange-200 rounded-xl shadow-2xs transition-all active:scale-98"
-                >
-                  <Sparkles size={14} className="text-orange-600 animate-pulse" />
-                  <span>Pop-Up Complete Services Catalog</span>
-                  <ArrowRight size={12} />
-                </button>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
       
       <Footer />
       
       {showRegister && <RegistrationModal />}
+      {showServicesModal && <OurServicesModal onClose={() => setShowServicesModal(false)} />}
 
       {/* Dedicated Service Page Modal: Brokers Point (Real Estate) */}
       {selectedServiceModal === 'brokersPoint' && (
@@ -1944,138 +1650,11 @@ const RoleSelection = ({
           </div>
         </div>
       )}
-
-      {/* Dedicated Service Page Modal: Full Services Catalog */}
-      {selectedServiceModal === 'fullCatalog' && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-sm flex flex-col items-center justify-start p-2 sm:p-6 animate-in fade-in duration-200">
-          <div className="bg-slate-50 w-full max-w-6xl rounded-3xl shadow-2xl overflow-hidden border border-gray-200 my-auto max-h-[92vh] flex flex-col">
-            <div className="px-6 py-4 bg-gradient-to-r from-orange-600 via-amber-600 to-orange-500 text-white flex items-center justify-between sticky top-0 z-20 shadow-md">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white shadow-xs">
-                  <Sparkles size={22} className="animate-pulse" />
-                </div>
-                <div>
-                  <h2 className="text-base sm:text-lg font-black tracking-tight flex items-center gap-2">
-                    Our Services Directory & Multi-Platform Catalog
-                  </h2>
-                  <p className="text-[11px] text-orange-100 font-medium">
-                    85+ Verified Construction, MEP, Structural, Precast, Interior & Real Estate Services
-                  </p>
-                </div>
-              </div>
-              <button 
-                onClick={() => setSelectedServiceModal(null)}
-                className="p-2 bg-black/20 hover:bg-black/35 rounded-xl text-white transition-all active:scale-95"
-                title="Close Catalog"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <div className="p-4 bg-white border-b border-gray-200 space-y-3 shrink-0">
-              <div className="relative">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-                <input
-                  type="text"
-                  placeholder="Search any service (e.g. AutoCAD, RMC Concrete, Soil Test, Precast, MEP, Plumber, TMT Steel...)"
-                  value={catalogSearch}
-                  onChange={(e) => setCatalogSearch(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:bg-white focus:outline-none transition-all"
-                />
-              </div>
-
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 custom-scrollbar text-xs">
-                {['All', ...DETAILED_SERVICES.map(s => s.category)].map((cat) => {
-                  const isSelected = catalogCategory === cat || (cat === 'All' && !catalogCategory);
-                  return (
-                    <button
-                      key={cat}
-                      onClick={() => setCatalogCategory(cat === 'All' ? '' : cat)}
-                      className={`px-3 py-1.5 rounded-full font-bold whitespace-nowrap transition-all text-xs ${
-                        isSelected 
-                          ? 'bg-orange-600 text-white shadow-xs' 
-                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                      }`}
-                    >
-                      {cat.replace(' Services', '')}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 custom-scrollbar bg-slate-50">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {DETAILED_SERVICES
-                  .filter(section => {
-                    if (catalogCategory && catalogCategory !== 'All') {
-                      if (section.category !== catalogCategory) return false;
-                    }
-                    if (catalogSearch.trim()) {
-                      const query = catalogSearch.toLowerCase();
-                      const matchesCategory = section.category.toLowerCase().includes(query);
-                      const matchesItem = section.items.some(i => i.toLowerCase().includes(query));
-                      return matchesCategory || matchesItem;
-                    }
-                    return true;
-                  })
-                  .map((section, idx) => (
-                    <div 
-                      key={idx} 
-                      className="bg-white rounded-2xl p-5 border border-gray-200 shadow-xs hover:border-orange-300 hover:shadow-md transition-all flex flex-col justify-between"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between pb-2 mb-3 border-b border-gray-100">
-                          <h3 className="font-extrabold text-gray-900 text-sm flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-orange-600 shrink-0"></span>
-                            {section.category}
-                          </h3>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200">
-                            {section.items.length} Services
-                          </span>
-                        </div>
-                        <ul className="space-y-1.5">
-                          {section.items.map((item, i) => (
-                            <li key={i} className="text-xs text-gray-600 flex items-start gap-2">
-                              <CheckCircle2 size={13} className="text-orange-500 shrink-0 mt-0.5" />
-                              <span className="leading-snug">{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div className="pt-4 mt-4 border-t border-gray-100 flex items-center justify-between">
-                        <span className="text-[11px] font-semibold text-gray-400">Construction Mart Verified</span>
-                        <button
-                          onClick={() => {
-                            setSelectedServiceModal(null);
-                            onRegister ? onRegister(UserRole.CLIENT) : onSelect(UserRole.CLIENT);
-                          }}
-                          className="px-3 py-1.5 bg-orange-50 hover:bg-orange-600 text-orange-700 hover:text-white rounded-xl text-xs font-bold transition-all border border-orange-200"
-                        >
-                          Book / Inquire →
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-              </div>
-            </div>
-
-            <div className="px-6 py-3.5 bg-white border-t border-gray-200 flex items-center justify-between text-xs text-gray-500">
-              <span>All 85+ multi-platform services backed by certified quality verification & escrow protection.</span>
-              <button 
-                onClick={() => setSelectedServiceModal(null)}
-                className="px-4 py-2 bg-gray-900 hover:bg-black text-white rounded-xl font-bold transition-all"
-              >
-                Close Catalog
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
 
+// 2. Main App Component
 const App: React.FC = () => {
   const auth = useAuth();
   const [currentRole, setCurrentRole] = useState<UserRole | null>(() =>
@@ -2083,10 +1662,12 @@ const App: React.FC = () => {
   );
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [directoryOpen, setDirectoryOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'profile' | 'requests' | 'myPosting' | 'messages' | 'vendorProfile' | 'vendorRates' | 'quotation' | 'marketRates'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'profile' | 'requests' | 'myPosting' | 'messages' | 'vendorProfile' | 'vendorRates' | 'quotation' | 'marketRates' | 'specializedServices'>('dashboard');
+  const [guestBrowsing, setGuestBrowsing] = useState(false);
+  const [guestBrowseRole, setGuestBrowseRole] = useState<UserRole | null>(null);
+  const [actionFeedback, setActionFeedback] = useState<string | null>(null);
   const [showLogin, setShowLogin] = useState(false);
   const [loginInitialMode, setLoginInitialMode] = useState<'login' | 'register'>('login');
-  const [loginInitialRole, setLoginInitialRole] = useState<UserRole | undefined>(undefined);
   const [showSplash, setShowSplash] = useState(true);
   const [splashSecondsLeft, setSplashSecondsLeft] = useState(5);
   const prevUserIdRef = React.useRef<string | null>(auth.user?.id || null);
@@ -2111,17 +1692,54 @@ const App: React.FC = () => {
     return () => clearInterval(interval);
   }, [showSplash]);
 
+  const [loginRole, setLoginRole] = useState<UserRole | null>(null);
+
   const openLogin = (mode: 'login' | 'register' = 'login', role?: UserRole) => {
     setLoginInitialMode(mode);
-    setLoginInitialRole(role);
+    setLoginRole(role || null);
     setShowLogin(true);
   };
+
+  useEffect(() => {
+    const onRequireLogin = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ role?: UserRole | null; mode?: 'login' | 'register' }>).detail || {};
+      openLogin(detail.mode || 'login', detail.role || guestBrowseRole || currentRole || undefined);
+    };
+    window.addEventListener('cm-require-login', onRequireLogin);
+    return () => window.removeEventListener('cm-require-login', onRequireLogin);
+  }, [guestBrowseRole, currentRole]);
+
+  const enterGuestBrowse = (
+    role?: UserRole | null,
+    targetTab: 'dashboard' | 'requests' | 'specializedServices' = 'dashboard',
+    initialQuery?: string
+  ) => {
+    if (typeof initialQuery === 'string') {
+      setSearchQuery(initialQuery);
+    }
+    setGuestBrowseRole(role ?? null);
+    setGuestBrowsing(true);
+    setActiveTab(targetTab);
+    setSidebarOpen(false);
+  };
+
+  const exitToAllCategories = () => {
+    setShowLogin(false);
+    setSidebarOpen(false);
+    setDirectoryOpen(false);
+    setActiveTab('dashboard');
+    setGuestBrowsing(false);
+    setGuestBrowseRole(null);
+  };
+
   const handleLogout = () => {
     setShowLogin(false);
     setSidebarOpen(false);
     setDirectoryOpen(false);
     setActiveTab('dashboard');
     setCurrentRole(null);
+    setGuestBrowsing(false);
+    setGuestBrowseRole(null);
     auth.logout();
     triggerSplash();
   };
@@ -2260,12 +1878,16 @@ const App: React.FC = () => {
   }, [currentRole]);
 
   const handleConfirmSupplierBooking = (bookingId: string) => {
+    if (!auth.user) {
+      openLogin('login', guestBrowseRole || currentRole || UserRole.LABOUR);
+      return;
+    }
     setSupplierBookings(prev => {
       const updated = prev.map(b => b.id === bookingId ? { ...b, status: 'Confirmed' } : b);
       localStorage.setItem('construction_mart_supplier_bookings', JSON.stringify(updated));
       return updated;
     });
-    alert('⚡ Instant booking confirmed! WhatsApp notification alert sent back to material supplier.');
+    setActionFeedback('Instant booking confirmed! Notification alert sent back to material supplier.');
   };
 
   // Dynamic Active Instant Labour Requests from database (Work Project posts)
@@ -2315,18 +1937,12 @@ const App: React.FC = () => {
   const [applyProfession, setApplyProfession] = useState('');
   const [applyStartDate, setApplyStartDate] = useState('');
 
-  // New Project / Requirement State
+  // New Project State (Client only)
   const [showNewProjectModal, setShowNewProjectModal] = useState(false);
-  const [showPostReqDropdown, setShowPostReqDropdown] = useState(false);
-  const [newProjectCategory, setNewProjectCategory] = useState<RequirementCategory>('Vendor');
 
   // Support & About Modals
   const [showAboutModal, setShowAboutModal] = useState(false);
   const [showSupportModal, setShowSupportModal] = useState(false);
-  const [showServicesPopupModal, setShowServicesPopupModal] = useState(false);
-  const [servicesSearchQuery, setServicesSearchQuery] = useState('');
-  const [selectedServiceCategoryTab, setSelectedServiceCategoryTab] = useState<string>('All');
-  const servicesCarouselRef = useRef<HTMLDivElement>(null);
 
   // Client Requires (Vendor page) state
   const [showClientRequiresModal, setShowClientRequiresModal] = useState(false);
@@ -2355,20 +1971,28 @@ const App: React.FC = () => {
     return reqType === selectedRequesterType && reqCat === selectedReqCategory;
   });
 
-  // Derive the active dashboard role from the logged-in user and trigger 5s splash on login/signup/logout
+  // Derive the active dashboard role from the logged-in user and preserve guest context on in-place login
   useEffect(() => {
     if (!auth.ready) return;
     const currentId = auth.user?.id || null;
-    if (prevUserIdRef.current !== currentId) {
-      prevUserIdRef.current = currentId;
-      triggerSplash();
-    }
+    const changed = prevUserIdRef.current !== currentId;
+    prevUserIdRef.current = currentId;
+
     if (auth.user && auth.user.role !== 'SUPERADMIN') {
-      setCurrentRole(auth.user.role as UserRole);
+      const preserveInPlace = guestBrowsing || showLogin;
+      setCurrentRole((prev) => guestBrowseRole || prev || (auth.user?.role as UserRole));
+      setGuestBrowsing(false);
+      setGuestBrowseRole(null);
       setShowLogin(false);
+      if (changed && !preserveInPlace) {
+        triggerSplash();
+      }
     } else if (!auth.user) {
       setCurrentRole(null);
       setShowLogin(false);
+      if (changed) {
+        triggerSplash();
+      }
     }
   }, [auth.user, auth.ready]);
 
@@ -2376,6 +2000,8 @@ const App: React.FC = () => {
   const goBack = () => {
     if (activeTab !== 'dashboard') {
       setActiveTab('dashboard');
+    } else if (!auth.user && guestBrowsing) {
+      exitToAllCategories();
     } else {
       handleLogout();
     }
@@ -2535,27 +2161,29 @@ const App: React.FC = () => {
     </div>
   );
 
-  const loginModal = showLogin && (
+  const loginModal = showLogin && !auth.user && (
     <div className="fixed inset-0 z-50 bg-black/50 overflow-y-auto">
       <div className="min-h-full flex items-center justify-center p-4 sm:p-6 py-10">
         <AuthScreen
           onClose={() => {
             setShowLogin(false);
-            triggerSplash();
+            setLoginRole(null);
           }}
           initialMode={loginInitialMode}
-          initialRole={loginInitialRole}
+          initialRole={loginRole}
         />
       </div>
     </div>
   );
 
-  // Guests: show the home landing page with sliders and role selection.
-  if (!auth.user) {
+  // Guests who haven't entered Guest Browse Mode yet land on RoleSelection home page.
+  if (!auth.user && !guestBrowsing) {
     return (
       <>
         <RoleSelection
           onSelect={(role) => openLogin('login', role)}
+          onBrowseRole={(role) => enterGuestBrowse(role, 'dashboard')}
+          onSearchExplore={(q) => enterGuestBrowse(null, 'requests', q)}
           activityRates={activityRates}
           materialRates={materialRates}
           onOpenRateExplorer={() => setIsRateExplorerOpen(true)}
@@ -2567,6 +2195,8 @@ const App: React.FC = () => {
       </>
     );
   }
+
+  const effectiveRole = currentRole || guestBrowseRole;
 
   return (
     <>
@@ -2588,9 +2218,19 @@ const App: React.FC = () => {
                <button onClick={goForward} className="p-1 hover:text-gray-700 hover:bg-gray-100 rounded"><ChevronRight size={20}/></button>
             </div>
 
-            <div className="flex items-center min-w-0 cursor-pointer" onClick={() => (auth.user ? handleLogout() : openLogin('login'))} title={auth.user ? "Logout" : "Login / Sign Up"}>
+            <div className="flex items-center min-w-0 cursor-pointer" onClick={() => (auth.user ? handleLogout() : exitToAllCategories())} title={auth.user ? "Logout" : "All Categories"}>
               <Logo size="sm" />
             </div>
+
+            {!auth.user && (
+              <button
+                type="button"
+                onClick={exitToAllCategories}
+                className="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-gray-600 hover:text-orange-600 bg-gray-100 hover:bg-orange-50 px-2.5 py-1.5 rounded-lg transition-colors shrink-0 cursor-pointer"
+              >
+                <ChevronLeft size={14} /> All Categories
+              </button>
+            )}
           </div>
 
           {/* Search Bar - Desktop */}
@@ -2599,7 +2239,7 @@ const App: React.FC = () => {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
               <input 
                 type="text" 
-                placeholder="Search projects..." 
+                placeholder="Search resources, workers, engineers, listings..." 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:bg-white focus:outline-none transition-all"
@@ -2608,19 +2248,8 @@ const App: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* + Post Vacancy Button on All Pages */}
-            <button
-              onClick={() => {
-                setShowNewProjectModal(true);
-              }}
-              className="flex items-center gap-1 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white px-3 sm:px-4 py-1.5 rounded-full transition-all text-xs font-black shadow-sm shadow-orange-200 active:scale-95 whitespace-nowrap"
-              title="Post Vacancy"
-            >
-              + Post Vacancy
-            </button>
-
             <div className="w-8 h-8 rounded-full bg-gray-200 overflow-hidden border-2 border-white shadow-sm shrink-0">
-               <img src={`https://picsum.photos/seed/${currentRole || 'guest'}/100/100`} alt="Avatar" className="w-full h-full object-cover" />
+               <img src={`https://picsum.photos/seed/${effectiveRole || 'guest'}/100/100`} alt="Avatar" className="w-full h-full object-cover" />
             </div>
 
             {/* Login / Sign Up (guest) or Logout */}
@@ -2635,12 +2264,12 @@ const App: React.FC = () => {
               </button>
             ) : (
               <button
-                onClick={() => openLogin('login')}
-                className="flex items-center gap-1.5 text-orange-700 hover:text-white hover:bg-orange-600 bg-orange-50 px-2.5 sm:px-3 py-1.5 rounded-full transition-colors border border-orange-200 shrink-0 whitespace-nowrap"
-                title="Login / Sign Up"
+                onClick={() => openLogin('login', effectiveRole || undefined)}
+                className="flex items-center gap-1.5 text-white bg-orange-600 hover:bg-orange-700 px-3 sm:px-3.5 py-1.5 rounded-full transition-colors shadow-xs shrink-0 whitespace-nowrap cursor-pointer"
+                title="Login / Sign Up to View Contacts"
               >
-                <LogIn size={16} />
-                <span className="text-xs font-bold">Login / Sign Up</span>
+                <Lock size={14} />
+                <span className="text-xs font-bold">Login to Unlock Contacts</span>
               </button>
             )}
           </div>
@@ -2652,7 +2281,7 @@ const App: React.FC = () => {
              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
              <input 
                type="text" 
-               placeholder="Search projects..." 
+               placeholder="Search resources, workers, listings..." 
                value={searchQuery}
                onChange={(e) => setSearchQuery(e.target.value)}
                className="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-orange-500 focus:bg-white focus:outline-none transition-all text-sm"
@@ -2663,30 +2292,43 @@ const App: React.FC = () => {
 
       <div className="flex flex-1 max-w-7xl mx-auto w-full">
         {/* Sidebar - Desktop & Mobile Drawer */}
-        <aside className={`
-          fixed lg:static top-0 left-0 z-40 h-full w-64 bg-white border-r border-gray-200 transform transition-transform duration-300 ease-in-out
-          ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
-        `}>
-          <div className="h-full flex flex-col">
-            <div className="p-6 lg:hidden flex justify-end">
-              <button onClick={() => setSidebarOpen(false)}><X size={24} /></button>
+        <aside 
+          className={`
+            fixed lg:sticky top-0 lg:top-16 left-0 z-40 h-[100dvh] lg:h-[calc(100dvh-4rem)] w-72 sm:w-64 bg-white border-r border-gray-200 transform transition-transform duration-300 ease-in-out flex flex-col overflow-y-auto overflow-x-hidden custom-scrollbar
+            ${sidebarOpen ? 'translate-x-0 shadow-2xl lg:shadow-none' : '-translate-x-full lg:translate-x-0'}
+          `}
+          style={{ WebkitOverflowScrolling: 'touch' }}
+        >
+          <div className="h-full flex flex-col min-h-full">
+            {/* Top section: Close (X) button - sticky top */}
+            <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-gray-100 px-4 py-3 flex items-center justify-end shrink-0 shadow-xs lg:hidden">
+              <button 
+                onClick={() => setSidebarOpen(false)}
+                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
+                aria-label="Close sidebar"
+              >
+                <X size={20} />
+              </button>
             </div>
             
-            <nav className="flex-1 p-4 space-y-1">
-              {/* + Post Vacancy in Sidebar */}
-              <button 
-                onClick={() => {
-                  setShowNewProjectModal(true);
-                  if (window.innerWidth < 1024) setSidebarOpen(false);
-                }}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-xs font-black rounded-xl transition-all shadow-sm shadow-orange-200 mb-2"
-              >
-                + Post Vacancy
-              </button>
+            {/* Middle section: All menu items (flex-1 and scrollable with pb-[80px]) */}
+            <nav 
+              className="flex-1 p-4 space-y-1 pb-[80px] overflow-y-auto overflow-x-hidden custom-scrollbar"
+              style={{ WebkitOverflowScrolling: 'touch' }}
+            >
+              {!auth.user && (
+                <button
+                  onClick={exitToAllCategories}
+                  className="w-full flex items-center gap-3 px-4 py-2.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-800 hover:bg-slate-200 transition-colors cursor-pointer mb-2"
+                >
+                  <ChevronLeft size={16} />
+                  All 23 Categories
+                </button>
+              )}
 
               <button 
-                onClick={() => setActiveTab('dashboard')}
-                className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-colors ${activeTab === 'dashboard' ? 'bg-orange-50 text-orange-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                onClick={() => { setActiveTab('dashboard'); setSidebarOpen(false); }}
+                className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-colors cursor-pointer ${activeTab === 'dashboard' ? 'bg-orange-50 text-orange-700 font-bold' : 'text-gray-600 hover:bg-gray-50'}`}
               >
                 <LayoutDashboard size={20} />
                 Dashboard
@@ -2696,44 +2338,71 @@ const App: React.FC = () => {
                 Marketplace
               </div>
               <button 
-                onClick={() => setActiveTab('requests')}
-                className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-colors ${activeTab === 'requests' ? 'bg-orange-50 text-orange-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                onClick={() => { setActiveTab('requests'); setSidebarOpen(false); }}
+                className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-colors cursor-pointer ${activeTab === 'requests' ? 'bg-orange-50 text-orange-700 font-bold' : 'text-gray-600 hover:bg-gray-50'}`}
               >
                 <Search size={20} />
                 Find
               </button>
               <button 
-                onClick={() => setActiveTab('myPosting')}
-                className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-colors ${activeTab === 'myPosting' ? 'bg-orange-50 text-orange-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                onClick={() => {
+                  setSidebarOpen(false);
+                  if (!auth.user) { openLogin('login', effectiveRole || undefined); return; }
+                  setActiveTab('myPosting');
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-colors cursor-pointer ${activeTab === 'myPosting' ? 'bg-orange-50 text-orange-700 font-bold' : 'text-gray-600 hover:bg-gray-50'}`}
               >
                 <FileText size={20} />
-                My Posting
+                <span>My Posting</span>
+                {!auth.user && <Lock size={13} className="ml-auto text-gray-400" />}
               </button>
 
               <button 
-                onClick={() => setActiveTab('messages')}
-                className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-colors ${activeTab === 'messages' ? 'bg-orange-50 text-orange-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                onClick={() => {
+                  setSidebarOpen(false);
+                  if (!auth.user) { openLogin('login', effectiveRole || undefined); return; }
+                  setActiveTab('messages');
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-colors cursor-pointer ${activeTab === 'messages' ? 'bg-orange-50 text-orange-700 font-bold' : 'text-gray-600 hover:bg-gray-50'}`}
               >
                 <MessageSquare size={20} />
-                Chat Window
-                {unreadCount > 0 && (
-                  <span className="ml-auto bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">
+                <span>Chat Window</span>
+                {!auth.user ? (
+                  <Lock size={13} className="ml-auto text-gray-400" />
+                ) : unreadCount > 0 && (
+                  <span className="ml-auto bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">
                     {unreadCount}
                   </span>
                 )}
               </button>
 
-              {currentRole === UserRole.VENDOR && (
+              <button 
+                onClick={() => { setActiveTab('specializedServices'); setSidebarOpen(false); }}
+                className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-colors cursor-pointer ${activeTab === 'specializedServices' ? 'bg-orange-50 text-orange-700 font-bold' : 'text-gray-600 hover:bg-gray-50'}`}
+              >
+                <Sparkles size={20} className="text-orange-600" />
+                Specialized Services
+                <span className="ml-auto text-[9px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">
+                  Open
+                </span>
+              </button>
+
+              {effectiveRole === UserRole.VENDOR && (
                 <>
                   <div className="pt-4 pb-2 px-4 text-xs font-semibold text-gray-400 uppercase tracking-wider">
                     Vendor Workspace
                   </div>
                   <button 
-                    onClick={() => setActiveTab('quotation')}
-                    className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-colors ${activeTab === 'quotation' ? 'bg-orange-50 text-orange-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                    onClick={() => {
+                      setSidebarOpen(false);
+                      if (!auth.user) { openLogin('login', UserRole.VENDOR); return; }
+                      setActiveTab('quotation');
+                    }}
+                    className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-colors cursor-pointer ${activeTab === 'quotation' ? 'bg-orange-50 text-orange-700 font-bold' : 'text-gray-600 hover:bg-gray-50'}`}
                   >
                     <Calculator size={20} />
-                    Estimations
+                    <span>Estimations</span>
+                    {!auth.user && <Lock size={13} className="ml-auto text-gray-400" />}
                   </button>
                 </>
               )}
@@ -2743,8 +2412,8 @@ const App: React.FC = () => {
               </div>
 
               <button 
-                onClick={() => setIsRateExplorerOpen(true)}
-                className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-orange-600 transition-colors"
+                onClick={() => { setIsRateExplorerOpen(true); setSidebarOpen(false); }}
+                className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-orange-600 transition-colors cursor-pointer"
                 id="sidebar-rate-explorer-btn"
               >
                 <TrendingUp size={20} className="text-orange-600" />
@@ -2752,36 +2421,55 @@ const App: React.FC = () => {
               </button>
               
               <button 
-                onClick={() => setActiveTab('profile')}
-                className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-colors ${activeTab === 'profile' ? 'bg-orange-50 text-orange-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                onClick={() => {
+                  setSidebarOpen(false);
+                  if (!auth.user) { openLogin('login', effectiveRole || undefined); return; }
+                  setActiveTab('profile');
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-colors cursor-pointer ${activeTab === 'profile' ? 'bg-orange-50 text-orange-700 font-bold' : 'text-gray-600 hover:bg-gray-50'}`}
               >
                 <User size={20} />
-                Profile
+                <span>Profile</span>
+                {!auth.user && <Lock size={13} className="ml-auto text-gray-400" />}
               </button>
               
               <button 
-                onClick={() => setShowSupportModal(true)} 
-                className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50"
+                onClick={() => { setShowSupportModal(true); setSidebarOpen(false); }} 
+                className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
               >
                 <HelpCircle size={20} />
                 Customer Support
               </button>
               <button 
-                onClick={() => setShowAboutModal(true)} 
-                className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50"
+                onClick={() => { setShowAboutModal(true); setSidebarOpen(false); }} 
+                className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
               >
                 <Info size={20} />
                 About Us
               </button>
             </nav>
 
-            <div className="p-4 border-t border-gray-100">
-               <button 
-                onClick={handleLogout}
-                className="w-full py-2 text-sm text-red-600 font-medium hover:bg-red-50 rounded-lg transition-colors"
-               >
-                 Sign Out
-               </button>
+            {/* Bottom section: Sign Out / Login CTA */}
+            <div className="sticky bottom-0 z-20 bg-white border-t border-gray-150 p-4 shrink-0 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+               {auth.user ? (
+                 <button 
+                  onClick={() => { setSidebarOpen(false); handleLogout(); }}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 text-sm text-red-600 font-bold hover:bg-red-50 active:bg-red-100 rounded-xl transition-all border border-red-200 bg-red-50/50 cursor-pointer shadow-xs"
+                  title="Sign Out / Logout"
+                 >
+                   <LogOut size={17} />
+                   <span>Sign Out</span>
+                 </button>
+               ) : (
+                 <button 
+                  onClick={() => { setSidebarOpen(false); openLogin('login', effectiveRole || undefined); }}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 text-sm text-white font-bold bg-orange-600 hover:bg-orange-700 rounded-xl transition-all cursor-pointer shadow-xs"
+                  title="Login to View Contact Details"
+                 >
+                   <Lock size={16} />
+                   <span>Login / Sign Up</span>
+                 </button>
+               )}
             </div>
           </div>
         </aside>
@@ -2789,44 +2477,75 @@ const App: React.FC = () => {
         {/* Overlay for mobile sidebar */}
         {sidebarOpen && (
           <div 
-            className="fixed inset-0 bg-black/20 z-30 lg:hidden"
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs z-30 lg:hidden transition-opacity cursor-pointer"
             onClick={() => setSidebarOpen(false)}
+            aria-label="Close sidebar backdrop"
           />
         )}
 
         {/* Main Content Area */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
-          {activeTab === 'requests' && <RequestsView mode="all" onPostVacancy={() => setShowNewProjectModal(true)} />}
-          {activeTab === 'myPosting' && <MyPosting />}
+          {!auth.user && (
+            <div className="mb-5 bg-orange-50 border border-orange-200 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 text-xs text-orange-900 font-medium">
+                <Lock size={15} className="text-orange-600 shrink-0" />
+                <span>
+                  <strong>Guest Browse Mode:</strong> All project resources, catalogs, rates & listings are visible without login. Contact details stay hidden until you sign in.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => openLogin('login', effectiveRole || undefined)}
+                className="px-3.5 py-1.5 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-black transition-colors shrink-0 self-start sm:self-auto cursor-pointer"
+              >
+                Login to View Contacts
+              </button>
+            </div>
+          )}
 
-          {activeTab === 'messages' && (
+          {actionFeedback && (
+            <div className="mb-5 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl px-4 py-3 text-xs font-bold flex items-center justify-between">
+              <span>{actionFeedback}</span>
+              <button type="button" onClick={() => setActionFeedback(null)} className="text-emerald-700 underline ml-4">Dismiss</button>
+            </div>
+          )}
+
+          {activeTab === 'requests' && (
+            <RequestsView
+              mode="all"
+              initialSearchQuery={searchQuery}
+              onPostVacancy={() => (auth.user ? setShowNewProjectModal(true) : openLogin('login', effectiveRole || undefined))}
+            />
+          )}
+          {activeTab === 'myPosting' && auth.user && <MyPosting />}
+          {activeTab === 'specializedServices' && (
+            <div className="space-y-6">
+              <SpecializedServicePagesSection currentRole={effectiveRole} />
+            </div>
+          )}
+
+          {activeTab === 'messages' && auth.user && effectiveRole && (
              <ChatWindow 
-               currentUserRole={currentRole} 
+               currentUserRole={effectiveRole} 
                messages={messages} 
                onSendMessage={handleSendMessage} 
              />
           )}
 
-          {activeTab === 'profile' && (
+          {activeTab === 'profile' && auth.user && (
             <div className="space-y-6">
-              {currentRole === UserRole.CLIENT && <ClientProfile />}
-              {currentRole === UserRole.VENDOR && <VendorProfile />}
-              {currentRole === UserRole.PMC && <PMCProfile />}
-              {currentRole === UserRole.LABOUR && <LabourProfile />}
-              {currentRole === UserRole.MATERIAL_SUPPLIER && <SupplierProfile />}
-              {currentRole === UserRole.JOB && <JobProfile />}
-              {currentRole === UserRole.FREELANCER && <FreelancerProfile />}
-              {currentRole === UserRole.BROKER && <BrokerProfile />}
-              {currentRole === UserRole.CHANNEL_PARTNER && <BrokerProfile />}
-              {currentRole === UserRole.ARCHITECT && <FreelancerProfile />}
-              {currentRole === UserRole.RMC && <SupplierProfile />}
-              {currentRole === UserRole.CONSULTANT && <PMCProfile />}
-              {currentRole === UserRole.CONSTRUCTION_FACTORY && <SupplierProfile />}
-              {currentRole === UserRole.MEP && <JobProfile />}
+              {effectiveRole === UserRole.CLIENT && <ClientProfile />}
+              {effectiveRole === UserRole.VENDOR && <VendorProfile />}
+              {effectiveRole === UserRole.PMC && <PMCProfile />}
+              {effectiveRole === UserRole.LABOUR && <LabourProfile />}
+              {effectiveRole === UserRole.MATERIAL_SUPPLIER && <SupplierProfile />}
+              {effectiveRole === UserRole.JOB && <JobProfile />}
+              {effectiveRole === UserRole.FREELANCER && <FreelancerProfile />}
+              {effectiveRole === UserRole.BROKER && <BrokerProfile />}
             </div>
           )}
 
-          {activeTab === 'vendorProfile' && currentRole === UserRole.VENDOR && (
+          {activeTab === 'vendorProfile' && auth.user && effectiveRole === UserRole.VENDOR && (
             <div className="space-y-6">
               <VendorProfileForm 
                 vendor={vendors[0]} 
@@ -2836,7 +2555,7 @@ const App: React.FC = () => {
             </div>
           )}
 
-          {activeTab === 'quotation' && currentRole === UserRole.VENDOR && (
+          {activeTab === 'quotation' && auth.user && effectiveRole === UserRole.VENDOR && (
             <QuotationGenerator 
               vendor={vendors[0]}
               projects={projects}
@@ -2848,40 +2567,53 @@ const App: React.FC = () => {
           {activeTab === 'dashboard' && (
             <div className="space-y-8 animate-in fade-in duration-300">
               {/* Carousel Showcase */}
-              <ServiceCarousel items={currentRole === UserRole.JOB ? JOB_VACANCIES_SLIDES : !currentRole ? LANDING_ADS : undefined} />
+              <ServiceCarousel items={effectiveRole === UserRole.JOB ? JOB_VACANCIES_SLIDES : !effectiveRole ? LANDING_ADS : undefined} />
 
               {/* Welcome Section */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h1 className="text-2xl font-bold text-gray-900">
-                    {currentRole ? (
-                      <>Welcome back, {
+                    {effectiveRole ? (
+                      <>{auth.user ? 'Welcome back, ' : 'Browsing: '}{
                         auth.user?.name
                           ? auth.user.name.replace(/\s*\([^)]*\)\s*$/, '')
-                          : currentRole === UserRole.CLIENT ? 'Developer' : 
-                            currentRole === UserRole.VENDOR ? 'Vendor / Partner' : 
-                            currentRole === UserRole.PMC ? 'PMC / Site Quality Consultant' :
-                            currentRole === UserRole.LABOUR ? 'Skilled Worker' : 
-                            currentRole === UserRole.MATERIAL_SUPPLIER ? 'Material Supplier' :
-                            currentRole === UserRole.JOB ? 'Construction & Engineering Staff' :
-                            currentRole === UserRole.FREELANCER ? 'Freelance Consultant' : 
-                            currentRole === UserRole.BROKER ? 'Real Estate Broker' : 
-                            currentRole === UserRole.CHANNEL_PARTNER ? 'Channel Partner' : 
-                            currentRole === UserRole.ARCHITECT ? 'Architect' :
-                            currentRole === UserRole.RMC ? 'RMC Concrete Partner' :
-                            currentRole === UserRole.CONSULTANT ? 'Structural & Civil Consultant' :
-                            currentRole === UserRole.CONSTRUCTION_FACTORY ? 'Construction Factory' :
-                            currentRole === UserRole.MEP ? 'MEP Staff & Supervisor' : 'User'
+                          : effectiveRole === UserRole.CLIENT ? 'Developer / Builder' : 
+                            effectiveRole === UserRole.VENDOR ? 'Vendor / Contractor' : 
+                            effectiveRole === UserRole.PMC ? 'PMC / Site Quality Consultant' :
+                            effectiveRole === UserRole.LABOUR ? 'Skilled Worker & Labour' : 
+                            effectiveRole === UserRole.MATERIAL_SUPPLIER ? 'Material Supplier' :
+                            effectiveRole === UserRole.JOB ? 'Construction & Engineering Staff' :
+                            effectiveRole === UserRole.FREELANCER ? 'Freelance Consultant' : 
+                            effectiveRole === UserRole.BROKER ? 'Real Estate Broker' :
+                            effectiveRole === UserRole.CHANNEL_PARTNER ? 'Channel Partner' :
+                            effectiveRole === UserRole.MEP ? 'MEP Staff & Labour Specialist' :
+                            effectiveRole === UserRole.ARCHITECT ? 'Architect' :
+                            effectiveRole === UserRole.RMC ? 'RMC Plant / Staff Specialist' :
+                            effectiveRole === UserRole.CONSULTANT ? 'Consultant' :
+                            effectiveRole === UserRole.CONSTRUCTION_FACTORY ? 'Construction Materials Factory' :
+                            effectiveRole === UserRole.CIVIL_COACHING ? 'Civil Engg & Architectural Courses' :
+                            effectiveRole === UserRole.INVESTOR ? 'Investor / Finance Partner' :
+                            effectiveRole === UserRole.SOCIETY_REDEVELOPMENT ? 'Society Redevelopment' :
+                            effectiveRole === UserRole.LAND_OWNER ? 'Land / Plot Owner' :
+                            effectiveRole === UserRole.SOCIETY_MAINTENANCE ? 'Society Maintenance' :
+                            effectiveRole === UserRole.EXHIBITIONS ? 'Civil Engg and Architectural Exhibitions' :
+                            effectiveRole === UserRole.LEGAL_LIAISON ? 'Legal & Liaison Consultants' :
+                            effectiveRole === UserRole.BUILDING_AUDIT ? 'Building Audit & Material Testing' :
+                            effectiveRole === UserRole.STRUCTURAL_AUDITOR ? 'Structural Auditor' :
+                            effectiveRole === UserRole.HOME_SERVICES ? 'Home Services' :
+                            effectiveRole === UserRole.PROPERTY_BAZAR ? 'Property Bazar' : 'User'
                       }</>
                     ) : (
                       <>Welcome to Construction Mart SHK</>
                     )}
                   </h1>
                   <p className="text-gray-500 text-sm mt-1">
-                    {currentRole ? "Here is what's happening with your projects today." : "India's leading construction & interior marketplace. Browse projects, hire labour, compare market rates and more — sign in to unlock your dashboard."}
+                    {auth.user
+                      ? "Here is what's happening with your projects today."
+                      : "All listings, services, rates and technical details are open to browse. Login to reveal contact numbers and connect directly."}
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-3 relative">
+                <div className="flex flex-wrap items-center gap-3">
                   {/* Style block for animations */}
                   <style>{`
                     @keyframes custom-buzz {
@@ -2895,11 +2627,11 @@ const App: React.FC = () => {
                   `}</style>
 
                   {/* Buzzing Client Requires Button */}
-                  {(currentRole === UserRole.VENDOR || 
-                    currentRole === UserRole.LABOUR || 
-                    currentRole === UserRole.MATERIAL_SUPPLIER || 
-                    currentRole === UserRole.JOB ||
-                    currentRole === UserRole.FREELANCER) && (
+                  {(effectiveRole === UserRole.VENDOR || 
+                    effectiveRole === UserRole.LABOUR || 
+                    effectiveRole === UserRole.MATERIAL_SUPPLIER || 
+                    effectiveRole === UserRole.JOB ||
+                    effectiveRole === UserRole.FREELANCER) && (
                     <div className="relative">
                       <button 
                         onClick={() => {
@@ -2945,7 +2677,7 @@ const App: React.FC = () => {
                           >
                             📦 2) Materials Needed
                           </button>
-                          {currentRole === UserRole.JOB && (
+                          {effectiveRole === UserRole.JOB && (
                             <button
                               onClick={() => {
                                 setSelectedRequesterType('Client');
@@ -2964,9 +2696,9 @@ const App: React.FC = () => {
                   )}
 
                   {/* Buzzing Contractor Requires Button */}
-                  {(currentRole === UserRole.LABOUR || 
-                    currentRole === UserRole.MATERIAL_SUPPLIER || 
-                    currentRole === UserRole.JOB) && (
+                  {(effectiveRole === UserRole.LABOUR || 
+                    effectiveRole === UserRole.MATERIAL_SUPPLIER || 
+                    effectiveRole === UserRole.JOB) && (
                     <div className="relative">
                       <button 
                         onClick={() => {
@@ -3012,7 +2744,7 @@ const App: React.FC = () => {
                           >
                             📦 2) Materials Needed
                           </button>
-                          {currentRole === UserRole.JOB && (
+                          {effectiveRole === UserRole.JOB && (
                             <button
                               onClick={() => {
                                 setSelectedRequesterType('Contractor');
@@ -3030,477 +2762,46 @@ const App: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Post New Request Button for all main requirements */}
-                  {Boolean(currentRole) && (
-                    <>
-                      <button 
-                        onClick={() => {
-                          setShowPostReqDropdown(!showPostReqDropdown);
-                          setShowClientRequiresDropdown(false);
-                          setShowContractorRequiresDropdown(false);
-                        }}
-                        className="flex items-center justify-center gap-2 bg-orange-600 text-white px-5 py-2.5 rounded-lg hover:bg-orange-700 transition-colors font-medium shadow-sm shadow-orange-200"
-                      >
-                        + Post Vacancy
-                        <ChevronDown size={16} className={`transition-transform duration-200 ${showPostReqDropdown ? 'rotate-180' : ''}`} />
-                      </button>
-
-                      {showPostReqDropdown && (
-                        <div className="absolute right-0 top-full mt-2 w-72 bg-white border border-gray-200 rounded-xl shadow-2xl z-50 animate-in fade-in slide-in-from-top-2 duration-150 overflow-hidden">
-                          <div className="px-3.5 py-2.5 bg-orange-50 border-b border-orange-100 flex items-center justify-between">
-                            <span className="text-[10px] font-black text-orange-800 uppercase tracking-wider">
-                              Select Requirement Category
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => setShowPostReqDropdown(false)}
-                              className="text-orange-600 hover:text-orange-800"
-                            >
-                              <X size={13} />
-                            </button>
-                          </div>
-                          <div className="max-h-80 overflow-y-auto divide-y divide-gray-100">
-                            {MAIN_REQUIREMENT_CATEGORIES.map((cat) => (
-                              <button
-                                key={cat.key}
-                                type="button"
-                                onClick={() => {
-                                  setNewProjectCategory(cat.key);
-                                  setShowPostReqDropdown(false);
-                                  setShowNewProjectModal(true);
-                                }}
-                                className="w-full text-left px-4 py-2.5 hover:bg-orange-50 transition-colors flex items-start justify-between gap-2 group"
-                              >
-                                <div className="min-w-0">
-                                  <p className="text-xs font-black text-gray-800 group-hover:text-orange-700">
-                                    {cat.label} Requirement
-                                  </p>
-                                  <p className="text-[10px] text-gray-500 truncate mt-0.5">
-                                    {cat.desc}
-                                  </p>
-                                </div>
-                                <span className={`shrink-0 text-[9px] font-black px-2 py-0.5 rounded-full border uppercase ${cat.badgeCls}`}>
-                                  Post
-                                </span>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </>
+                  {/* Post New Request Button */}
+                  {(effectiveRole === UserRole.CLIENT || 
+                    effectiveRole === UserRole.VENDOR || 
+                    effectiveRole === UserRole.LABOUR || 
+                    effectiveRole === UserRole.MATERIAL_SUPPLIER || 
+                    effectiveRole === UserRole.JOB ||
+                    effectiveRole === UserRole.FREELANCER) && (
+                    <button 
+                      onClick={() => {
+                        if (!auth.user) {
+                          openLogin('login', effectiveRole || undefined);
+                          return;
+                        }
+                        setShowNewProjectModal(true);
+                      }}
+                      className="flex items-center justify-center gap-2 bg-orange-600 text-white px-5 py-2.5 rounded-lg hover:bg-orange-700 transition-colors font-medium shadow-sm shadow-orange-200 cursor-pointer"
+                    >
+                      Post Vacancy
+                    </button>
                   )}
                 </div>
               </div>
 
-              {/* DASHBOARD ROLE PORTALS: ALL LOGINS & REGISTRATIONS IN EXACT SEQUENCE */}
-              <div className="bg-white rounded-3xl p-6 sm:p-7 border border-orange-200/90 shadow-sm space-y-6">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-100 pb-4">
-                  <div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-2.5 py-0.5 bg-orange-600 text-white text-[10px] font-black rounded-full uppercase tracking-wider shadow-xs">
-                        Ecosystem Portals Directory
-                      </span>
-                      <span className="text-[11px] font-extrabold text-orange-700 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-full">
-                        All 14 Partner Roles · Login & Registration
-                      </span>
-                    </div>
-                    <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight mt-1.5 flex items-center gap-2">
-                      <Building2 className="text-orange-600" size={24} />
-                      Logins & Registrations
-                    </h2>
-                    <p className="text-xs sm:text-sm text-gray-500 mt-1">
-                      Access specialized logins and registrations in sequence: Developer, Vendor, PMC, Labour, Material Supplier, Construction & Engineering Staff, Freelancer, Broker, Channel Partner, followed by Architect, RMC, Consultant, Construction Factory & MEP.
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      onClick={() => openLogin('login')}
-                      className="px-3.5 py-2 bg-white hover:bg-orange-50 border border-gray-200 hover:border-orange-300 text-gray-800 text-xs font-bold rounded-xl transition-all shadow-xs flex items-center gap-1.5"
-                    >
-                      <LogIn size={14} className="text-orange-600" />
-                      <span>Switch Login</span>
-                    </button>
-                    <button
-                      onClick={() => openLogin('register')}
-                      className="px-3.5 py-2 bg-orange-600 hover:bg-orange-700 text-white text-xs font-black rounded-xl transition-all shadow-sm shadow-orange-200 flex items-center gap-1.5"
-                    >
-                      <UserPlus size={14} />
-                      <span>+ Register Role</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* 1. Previous Logins & Registrations: Developer through Channel Partner */}
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-gray-700 flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-slate-700"></span>
-                      1. Core Platform Roles (Up to Channel Partner)
-                    </span>
-                    <span className="text-[10px] text-gray-400 font-semibold">Previous Portals Maintained</span>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-3.5">
-                    {[
-                      { role: UserRole.CLIENT, label: 'Developer', desc: 'Civil tenders, contracting & escrow', img: developerSymbolImg, icon: Building2, color: 'text-orange-600', ring: 'ring-orange-200', tag: 'Developer' },
-                      { role: UserRole.VENDOR, label: 'Vendor', desc: 'Turnkey civil contracting & bids', img: vendorSymbolImg, icon: Briefcase, color: 'text-teal-600', ring: 'ring-teal-200', tag: 'Contractor' },
-                      { role: UserRole.PMC, label: 'PMC', desc: 'Site QA/QC audits & measurement verification', img: pmcSymbolImg, icon: ShieldCheck, color: 'text-cyan-600', ring: 'ring-cyan-200', tag: 'Supervision' },
-                      { role: UserRole.LABOUR, label: 'Labour', desc: 'Skilled masons, bar benders & helpers', img: labourSymbolImg, icon: HardHat, color: 'text-yellow-600', ring: 'ring-yellow-200', tag: 'Daily Wage' },
-                      { role: UserRole.MATERIAL_SUPPLIER, label: 'Material Supplier', desc: 'Bulk cement, steel, sand & raw gear', img: supplierSymbolImg, icon: Package, color: 'text-emerald-600', ring: 'ring-emerald-200', tag: 'Supplier' },
-                      { role: UserRole.JOB, label: 'Construction and Engineering Staff', desc: 'Civil site engineers, surveyors & technical staff careers', img: jobSymbolImg, icon: GraduationCap, color: 'text-purple-600', ring: 'ring-purple-200', tag: 'Staff' },
-                      { role: UserRole.FREELANCER, label: 'Freelancer', desc: 'AutoCAD drafts, BBS steel & estimation', img: freelancerSymbolImg, icon: Sparkles, color: 'text-pink-600', ring: 'ring-pink-200', tag: 'CAD / BBS' },
-                      { role: UserRole.BROKER, label: 'Broker', desc: 'RERA outright properties & mandates', img: brokerSymbolImg, icon: Home, color: 'text-violet-600', ring: 'ring-violet-200', tag: 'Real Estate' },
-                      { role: UserRole.CHANNEL_PARTNER, label: 'Channel Partner', desc: 'Client referrals & verified commission payouts', img: brokerSymbolImg, icon: Share2, color: 'text-sky-600', ring: 'ring-sky-200', tag: 'Partner' },
-                    ].map((item) => {
-                      const IconComp = item.icon;
-                      return (
-                        <div key={item.role} className="bg-gray-50/70 hover:bg-white border border-gray-200 hover:border-orange-300 rounded-2xl p-4 transition-all flex flex-col justify-between shadow-xs hover:shadow-md group">
-                          <div>
-                            <div className="flex items-start justify-between gap-2 mb-2">
-                              <div className={`w-11 h-11 rounded-xl overflow-hidden shrink-0 ring-1 ${item.ring} bg-white flex items-center justify-center relative shadow-xs`}>
-                                <img 
-                                  src={item.img} 
-                                  alt={item.label} 
-                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform relative z-10" 
-                                  onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }}
-                                />
-                                <IconComp size={20} className={`${item.color} absolute`} />
-                              </div>
-                              <span className="text-[9px] font-bold text-gray-500 bg-white border border-gray-200 px-2 py-0.5 rounded-full">
-                                {item.tag}
-                              </span>
-                            </div>
-                            <h4 className="text-sm font-extrabold text-gray-900 group-hover:text-orange-600 transition-colors">
-                              {item.label}
-                            </h4>
-                            <p className="text-[11px] text-gray-500 leading-snug mt-1 line-clamp-2">
-                              {item.desc}
-                            </p>
-                          </div>
-                          <div className="mt-3 pt-3 border-t border-gray-150 space-y-1.5">
-                            <div className="flex gap-2">
-                              <button
-                                onClick={() => openLogin('login', item.role)}
-                                className="flex-1 py-1.5 px-2 bg-gray-900 hover:bg-black text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 shadow-xs"
-                              >
-                                <LogIn size={12} />
-                                <span>Login</span>
-                              </button>
-                              <button
-                                onClick={() => openLogin('register', item.role)}
-                                className="flex-1 py-1.5 px-2 bg-white hover:bg-orange-50 border border-gray-200 hover:border-orange-300 text-gray-800 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1"
-                              >
-                                <UserPlus size={12} className="text-orange-600" />
-                                <span>Register</span>
-                              </button>
-                            </div>
-                            <button
-                              onClick={() => setCurrentRole(item.role)}
-                              className="w-full py-1 text-[10px] font-bold text-gray-600 hover:text-orange-600 hover:bg-orange-50/50 rounded-lg transition-colors flex items-center justify-center gap-1"
-                            >
-                              <span>Switch View</span>
-                              <ArrowRight size={10} />
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* 2. Added After Channel Partner: Architect, RMC, Consultant, Construction Factory, MEP */}
-                <div className="pt-2 border-t-2 border-dashed border-orange-200">
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-black uppercase tracking-wider text-orange-900 flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-orange-600 animate-pulse"></span>
-                      2. Added After Channel Partner (Architect · RMC · Consultant · Construction Factory · MEP)
-                    </span>
-                    <span className="text-[10px] font-black text-orange-700 bg-orange-100 px-2 py-0.5 rounded-full border border-orange-300">
-                      High Priority Portals
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-                    {/* 10. Architect */}
-                    <div className="bg-gradient-to-b from-indigo-50/50 via-white to-white border-2 border-indigo-200 hover:border-indigo-400 rounded-2xl p-4 transition-all duration-300 shadow-xs hover:shadow-md flex flex-col justify-between group">
-                      <div>
-                        <div className="flex items-start justify-between gap-2 mb-3">
-                          <div className="w-13 h-13 rounded-2xl overflow-hidden shadow-sm ring-2 ring-indigo-200 group-hover:ring-indigo-400 transition-all relative bg-indigo-50 flex items-center justify-center shrink-0">
-                            <img 
-                              src={architectSymbolImg} 
-                              alt="Architect" 
-                              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300 relative z-10"
-                              onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }}
-                            />
-                            <Compass size={26} className="text-indigo-600 absolute" />
-                          </div>
-                          <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">
-                            Architect Studio
-                          </span>
-                        </div>
-                        <h3 className="text-base font-extrabold text-gray-900 group-hover:text-indigo-600 transition-colors flex items-center gap-1.5">
-                          <Compass size={16} className="text-indigo-600 shrink-0" />
-                          Architect
-                        </h3>
-                        <p className="text-[11px] text-gray-500 mt-1 leading-snug">
-                          Architectural drawings, 2D floor plans, municipal sanction drawings & 3D exterior elevations.
-                        </p>
-                      </div>
-                      <div className="mt-4 pt-3 border-t border-indigo-100 space-y-2">
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => openLogin('login', UserRole.ARCHITECT)}
-                            className="flex-1 py-2 px-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 shadow-xs"
-                          >
-                            <LogIn size={13} />
-                            <span>Login</span>
-                          </button>
-                          <button
-                            onClick={() => openLogin('register', UserRole.ARCHITECT)}
-                            className="flex-1 py-2 px-2 bg-white hover:bg-indigo-50 border border-indigo-200 text-indigo-900 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1"
-                          >
-                            <UserPlus size={13} className="text-indigo-600" />
-                            <span>Register</span>
-                          </button>
-                        </div>
-                        <button
-                          onClick={() => setCurrentRole(UserRole.ARCHITECT)}
-                          className="w-full py-1 text-[10px] font-bold text-indigo-700 hover:bg-indigo-50 rounded-lg transition-colors flex items-center justify-center gap-1"
-                        >
-                          <span>Switch Active View to Architect</span>
-                          <ArrowRight size={11} />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* 11. RMC */}
-                    <div className="bg-gradient-to-b from-amber-50/50 via-white to-white border-2 border-amber-200 hover:border-amber-400 rounded-2xl p-4 transition-all duration-300 shadow-xs hover:shadow-md flex flex-col justify-between group">
-                      <div>
-                        <div className="flex items-start justify-between gap-2 mb-3">
-                          <div className="w-13 h-13 rounded-2xl overflow-hidden shadow-sm ring-2 ring-amber-200 group-hover:ring-amber-400 transition-all relative bg-amber-50 flex items-center justify-center shrink-0">
-                            <img 
-                              src={rmcSymbolImg} 
-                              alt="RMC Plant" 
-                              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300 relative z-10"
-                              onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }}
-                            />
-                            <Truck size={26} className="text-amber-600 absolute" />
-                          </div>
-                          <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
-                            Batching Plant
-                          </span>
-                        </div>
-                        <h3 className="text-base font-extrabold text-gray-900 group-hover:text-amber-600 transition-colors flex items-center gap-1.5">
-                          <Truck size={16} className="text-amber-600 shrink-0" />
-                          RMC (Ready Mix)
-                        </h3>
-                        <p className="text-[11px] text-gray-500 mt-1 leading-snug">
-                          Ready-Mix Concrete batching dispatch, transit mixer logistics & boom pump scheduling.
-                        </p>
-                      </div>
-                      <div className="mt-4 pt-3 border-t border-amber-100 space-y-2">
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => openLogin('login', UserRole.RMC)}
-                            className="flex-1 py-2 px-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 shadow-xs"
-                          >
-                            <LogIn size={13} />
-                            <span>Login</span>
-                          </button>
-                          <button
-                            onClick={() => openLogin('register', UserRole.RMC)}
-                            className="flex-1 py-2 px-2 bg-white hover:bg-amber-50 border border-amber-200 text-amber-900 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1"
-                          >
-                            <UserPlus size={13} className="text-amber-600" />
-                            <span>Register</span>
-                          </button>
-                        </div>
-                        <button
-                          onClick={() => setCurrentRole(UserRole.RMC)}
-                          className="w-full py-1 text-[10px] font-bold text-amber-700 hover:bg-amber-50 rounded-lg transition-colors flex items-center justify-center gap-1"
-                        >
-                          <span>Switch Active View to RMC</span>
-                          <ArrowRight size={11} />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* 12. Consultant */}
-                    <div className="bg-gradient-to-b from-blue-50/50 via-white to-white border-2 border-blue-200 hover:border-blue-400 rounded-2xl p-4 transition-all duration-300 shadow-xs hover:shadow-md flex flex-col justify-between group">
-                      <div>
-                        <div className="flex items-start justify-between gap-2 mb-3">
-                          <div className="w-13 h-13 rounded-2xl overflow-hidden shadow-sm ring-2 ring-blue-200 group-hover:ring-blue-400 transition-all relative bg-blue-50 flex items-center justify-center shrink-0">
-                            <img 
-                              src={consultantSymbolImg} 
-                              alt="Consultant" 
-                              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300 relative z-10"
-                              onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }}
-                            />
-                            <FileCheck2 size={26} className="text-blue-600 absolute" />
-                          </div>
-                          <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
-                            Civil & Structural
-                          </span>
-                        </div>
-                        <h3 className="text-base font-extrabold text-gray-900 group-hover:text-blue-600 transition-colors flex items-center gap-1.5">
-                          <FileCheck2 size={16} className="text-blue-600 shrink-0" />
-                          Consultant
-                        </h3>
-                        <p className="text-[11px] text-gray-500 mt-1 leading-snug">
-                          Structural engineering, stability certificates, geotech soil tests & independent quality audits.
-                        </p>
-                      </div>
-                      <div className="mt-4 pt-3 border-t border-blue-100 space-y-2">
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => openLogin('login', UserRole.CONSULTANT)}
-                            className="flex-1 py-2 px-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 shadow-xs"
-                          >
-                            <LogIn size={13} />
-                            <span>Login</span>
-                          </button>
-                          <button
-                            onClick={() => openLogin('register', UserRole.CONSULTANT)}
-                            className="flex-1 py-2 px-2 bg-white hover:bg-blue-50 border border-blue-200 text-blue-900 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1"
-                          >
-                            <UserPlus size={13} className="text-blue-600" />
-                            <span>Register</span>
-                          </button>
-                        </div>
-                        <button
-                          onClick={() => setCurrentRole(UserRole.CONSULTANT)}
-                          className="w-full py-1 text-[10px] font-bold text-blue-700 hover:bg-blue-50 rounded-lg transition-colors flex items-center justify-center gap-1"
-                        >
-                          <span>Switch Active View to Consultant</span>
-                          <ArrowRight size={11} />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* 13. Construction Factory */}
-                    <div className="bg-gradient-to-b from-stone-100/70 via-white to-white border-2 border-stone-300 hover:border-stone-500 rounded-2xl p-4 transition-all duration-300 shadow-xs hover:shadow-md flex flex-col justify-between group">
-                      <div>
-                        <div className="flex items-start justify-between gap-2 mb-3">
-                          <div className="w-13 h-13 rounded-2xl overflow-hidden shadow-sm ring-2 ring-stone-300 group-hover:ring-stone-500 transition-all relative bg-stone-100 flex items-center justify-center shrink-0">
-                            <img 
-                              src={factorySymbolImg} 
-                              alt="Construction Factory" 
-                              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300 relative z-10"
-                              onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }}
-                            />
-                            <Factory size={26} className="text-stone-700 absolute" />
-                          </div>
-                          <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-stone-200 text-stone-800 border border-stone-300">
-                            Manufacturing
-                          </span>
-                        </div>
-                        <h3 className="text-base font-extrabold text-gray-900 group-hover:text-stone-800 transition-colors flex items-center gap-1.5">
-                          <Factory size={16} className="text-stone-700 shrink-0" />
-                          Construction Factory
-                        </h3>
-                        <p className="text-[11px] text-gray-500 mt-1 leading-snug">
-                          Precast concrete panels, AAC blocks, cement batch plant & building manufacturing equipment.
-                        </p>
-                      </div>
-                      <div className="mt-4 pt-3 border-t border-stone-200 space-y-2">
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => openLogin('login', UserRole.CONSTRUCTION_FACTORY)}
-                            className="flex-1 py-2 px-2 bg-stone-800 hover:bg-black text-white rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 shadow-xs"
-                          >
-                            <LogIn size={13} />
-                            <span>Login</span>
-                          </button>
-                          <button
-                            onClick={() => openLogin('register', UserRole.CONSTRUCTION_FACTORY)}
-                            className="flex-1 py-2 px-2 bg-white hover:bg-stone-100 border border-stone-300 text-stone-900 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1"
-                          >
-                            <UserPlus size={13} className="text-stone-700" />
-                            <span>Register</span>
-                          </button>
-                        </div>
-                        <button
-                          onClick={() => setCurrentRole(UserRole.CONSTRUCTION_FACTORY)}
-                          className="w-full py-1 text-[10px] font-bold text-stone-700 hover:bg-stone-100 rounded-lg transition-colors flex items-center justify-center gap-1"
-                        >
-                          <span>Switch Active View to Factory</span>
-                          <ArrowRight size={11} />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* 14. MEP */}
-                    <div className="bg-gradient-to-b from-amber-50/50 via-white to-white border-2 border-amber-300 hover:border-amber-500 rounded-2xl p-4 transition-all duration-300 shadow-xs hover:shadow-md flex flex-col justify-between group">
-                      <div>
-                        <div className="flex items-start justify-between gap-2 mb-3">
-                          <div className="w-13 h-13 rounded-2xl overflow-hidden shadow-sm ring-2 ring-amber-300 group-hover:ring-amber-500 transition-all relative bg-amber-50 flex items-center justify-center shrink-0">
-                            <img 
-                              src={mepSymbolImg} 
-                              alt="MEP" 
-                              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300 relative z-10" 
-                              onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }}
-                            />
-                            <Wrench size={26} className="text-amber-800 absolute" />
-                          </div>
-                          <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
-                            MEP Services
-                          </span>
-                        </div>
-                        <h3 className="text-base font-extrabold text-gray-900 group-hover:text-amber-800 transition-colors flex items-center gap-1.5">
-                          <Wrench size={16} className="text-amber-800 shrink-0" />
-                          MEP Staff & Supervisor
-                        </h3>
-                        <p className="text-[11px] text-gray-500 mt-1 leading-snug">
-                          Mechanical, electrical & plumbing staff, supervisors, engineers & labour.
-                        </p>
-                      </div>
-                      <div className="mt-4 pt-3 border-t border-amber-200 space-y-2">
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => openLogin('login', UserRole.MEP)}
-                            className="flex-1 py-2 px-2 bg-amber-800 hover:bg-amber-900 text-white rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 shadow-xs"
-                          >
-                            <LogIn size={13} />
-                            <span>Login</span>
-                          </button>
-                          <button
-                            onClick={() => openLogin('register', UserRole.MEP)}
-                            className="flex-1 py-2 px-2 bg-white hover:bg-amber-50 border border-amber-300 text-amber-900 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1"
-                          >
-                            <UserPlus size={13} className="text-amber-800" />
-                            <span>Register</span>
-                          </button>
-                        </div>
-                        <button
-                          onClick={() => setCurrentRole(UserRole.MEP)}
-                          className="w-full py-1 text-[10px] font-bold text-amber-800 hover:bg-amber-100/60 rounded-lg transition-colors flex items-center justify-center gap-1"
-                        >
-                          <span>Switch Active View to MEP</span>
-                          <ArrowRight size={11} />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Instant Labour (Labour Naka) Separate Section */}
-              {(currentRole === UserRole.CLIENT || currentRole === UserRole.VENDOR || currentRole === UserRole.PMC || currentRole === UserRole.MATERIAL_SUPPLIER || currentRole === UserRole.BROKER || currentRole === UserRole.CHANNEL_PARTNER || currentRole === UserRole.FREELANCER || currentRole === UserRole.ARCHITECT || currentRole === UserRole.RMC || currentRole === UserRole.CONSULTANT || currentRole === UserRole.CONSTRUCTION_FACTORY || currentRole === UserRole.MEP) && (
-                <InstantLaboursSection currentRole={currentRole} />
+              {/* Instant Labours Separate Section for Developer and Vendor */}
+              {(effectiveRole === UserRole.CLIENT || effectiveRole === UserRole.VENDOR || !effectiveRole) && (
+                <InstantLaboursSection currentRole={effectiveRole} />
               )}
 
               {/* Construction Mart Pro Services (Interior, Civil, etc.) */}
-              {(currentRole === UserRole.CLIENT || currentRole === UserRole.VENDOR) && (
-                <ConstructionServicesPortal currentRole={currentRole} />
+              {(effectiveRole === UserRole.CLIENT || effectiveRole === UserRole.VENDOR || !effectiveRole) && (
+                <ConstructionServicesPortal currentRole={effectiveRole} externalSearchQuery={searchQuery} />
               )}
 
               {/* SPECIFIC DASHBOARD VIEW FOR SKILLED LABOURES */}
-              {currentRole === UserRole.LABOUR && (
+              {effectiveRole === UserRole.LABOUR && (
                 <div className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm col-span-2">
                       <h3 className="text-base font-bold text-gray-800 mb-4 flex items-center gap-2">
-                        👷 Active Instant Labour (Labour Naka) Requests
+                        👷 Active Instant Labour Requests
                       </h3>
                       <div className="space-y-3">
                         {labourRequests.length === 0 ? (
@@ -3524,17 +2825,27 @@ const App: React.FC = () => {
                                 </div>
                                 <p className="text-xs text-gray-500 mt-1 truncate">Required: {strengthLabel} | Timing: {req.timings || 'Flexible'}</p>
                                 <p className="text-xs text-indigo-600 font-bold mt-0.5 truncate">Offered wage: {req.paymentPerDay || 'As per discussion'}</p>
-                                {req.location && <p className="text-[11px] text-gray-400 mt-0.5 truncate">📍 {req.location} · by {req.userName}</p>}
+                                {req.location && (
+                                  <p className="text-[11px] text-gray-400 mt-0.5 truncate">
+                                    📍 {req.location} · by {req.userName}
+                                    {req.userPhone ? ` · ${auth.user ? req.userPhone : maskPhone(req.userPhone)}` : ''}
+                                  </p>
+                                )}
                               </div>
                               <button 
                                 onClick={() => {
+                                  if (!auth.user) {
+                                    openLogin('login', UserRole.LABOUR);
+                                    return;
+                                  }
                                   setApplyReq(req);
                                   setApplyProfession(req.workers?.[0]?.profession || 'Mason');
                                   setApplyStartDate(new Date().toISOString().split('T')[0]);
                                 }}
-                                className="text-xs font-bold px-4 py-2 bg-slate-900 hover:bg-black text-white rounded-lg transition-colors shrink-0"
+                                className="text-xs font-bold px-4 py-2 bg-slate-900 hover:bg-black text-white rounded-lg transition-colors shrink-0 flex items-center gap-1 cursor-pointer"
                               >
-                                Apply
+                                {!auth.user && <Lock size={11} />}
+                                {auth.user ? 'Apply' : 'Login to Apply'}
                               </button>
                             </div>
                           );
@@ -3544,7 +2855,7 @@ const App: React.FC = () => {
                       {/* Section for Material Supplier Instant Yard Bookings */}
                       <div className="mt-8 pt-6 border-t border-gray-100">
                         <h3 className="text-sm font-black text-gray-800 mb-4 flex items-center gap-2">
-                          ⚡ Instant Yard Labour (Labour Naka) Requirements (From Material Suppliers)
+                          ⚡ Instant Yard Labour Requirements (From Material Suppliers)
                         </h3>
                         {supplierBookings.length === 0 ? (
                           <p className="text-xs text-gray-500 font-medium">No active material yard labour requests at this moment.</p>
@@ -3570,9 +2881,10 @@ const App: React.FC = () => {
                                   ) : (
                                     <button 
                                       onClick={() => handleConfirmSupplierBooking(booking.id)}
-                                      className="text-xs font-black px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors flex items-center gap-1 shadow-sm"
+                                      className="text-xs font-black px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors flex items-center gap-1 shadow-sm cursor-pointer"
                                     >
-                                      Confirm Booking
+                                      {!auth.user && <Lock size={11} />}
+                                      {auth.user ? 'Confirm Booking' : 'Login to Book'}
                                     </button>
                                   )}
                                 </div>
@@ -3659,8 +2971,12 @@ const App: React.FC = () => {
                             </button>
                             <button
                               onClick={async () => {
+                                if (!auth.user) {
+                                  openLogin('login', UserRole.LABOUR);
+                                  return;
+                                }
                                 if (!applyProfession || !applyStartDate) {
-                                  alert('Please select a role and start date.');
+                                  setActionFeedback('Please select a role and start date before submitting.');
                                   return;
                                 }
                                 const applicant = auth.user;
@@ -3680,7 +2996,7 @@ const App: React.FC = () => {
                                   created_at: new Date().toISOString(),
                                   status: 'Applied',
                                 });
-                                alert(`Applied as ${applyProfession} starting ${applyStartDate}. The poster (${applyReq.userName}) has been notified.`);
+                                setActionFeedback(`Applied as ${applyProfession} starting ${applyStartDate}. The poster (${applyReq.userName}) has been notified.`);
                                 setApplyReq(null);
                               }}
                               className="flex-1 py-2.5 rounded-lg bg-slate-900 hover:bg-black text-white text-sm font-bold"
@@ -3696,7 +3012,7 @@ const App: React.FC = () => {
               )}
 
               {/* SPECIFIC DASHBOARD VIEW FOR JOB SEEKERS */}
-              {currentRole === UserRole.JOB && (
+              {effectiveRole === UserRole.JOB && (
                 <div className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm col-span-2">
@@ -3719,10 +3035,17 @@ const App: React.FC = () => {
                               </div>
                             </div>
                             <button 
-                              onClick={() => alert(`Application for safety/engineering listing submitted! Your profile details have been sent to hiring supervisors.`)}
-                              className="text-xs font-bold px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors whitespace-nowrap"
+                              onClick={() => {
+                                if (!auth.user) {
+                                  openLogin('login', UserRole.JOB);
+                                  return;
+                                }
+                                setActionFeedback(`Application for ${job.title} at ${job.company} submitted! Hiring supervisors will connect with you.`);
+                              }}
+                              className="text-xs font-bold px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer"
                             >
-                              Apply Now
+                              {!auth.user && <Lock size={12} />}
+                              {auth.user ? 'Apply Now' : 'Login to Apply'}
                             </button>
                           </div>
                         ))}
@@ -3733,11 +3056,23 @@ const App: React.FC = () => {
                       <div>
                         <h4 className="font-bold text-gray-800 text-base mb-3">Post Your Resume</h4>
                         <p className="text-xs text-gray-500 mb-4 leading-relaxed">Let top-tier builders, architects, and engineering consultants find your application directly in the Directory.</p>
-                        <div className="border-2 border-dashed border-gray-200 hover:border-orange-500 rounded-xl p-6 text-center cursor-pointer transition-colors">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!auth.user) {
+                              openLogin('login', UserRole.JOB);
+                              return;
+                            }
+                            setActionFeedback('Resume upload portal opened — your profile is active for registered hiring partners.');
+                          }}
+                          className="w-full border-2 border-dashed border-gray-200 hover:border-orange-500 rounded-xl p-6 text-center cursor-pointer transition-colors"
+                        >
                           <Plus className="mx-auto text-gray-400 mb-2" size={24} />
-                          <p className="text-xs font-bold text-gray-700">Upload PDF Resume</p>
+                          <p className="text-xs font-bold text-gray-700">
+                            {auth.user ? 'Upload PDF Resume' : 'Login to Upload Resume'}
+                          </p>
                           <p className="text-[10px] text-gray-400 mt-1">Maximum file size: 5MB</p>
-                        </div>
+                        </button>
                       </div>
                       <div className="mt-6 pt-4 border-t border-gray-100 text-[10px] text-gray-400">
                         * Once uploaded, your professional parameters are accessible by registered contracting partners.
@@ -3747,24 +3082,139 @@ const App: React.FC = () => {
                 </div>
               )}
 
-              {currentRole === UserRole.MATERIAL_SUPPLIER && (
+              {effectiveRole === UserRole.MATERIAL_SUPPLIER && (
                 <SupplierDashboard />
               )}
 
-              {currentRole === UserRole.FREELANCER && (
+              {effectiveRole === UserRole.FREELANCER && (
                 <FreelancerProfile />
               )}
 
-              {currentRole === UserRole.PMC && (
+              {effectiveRole === UserRole.PMC && (
                 <PMCProfile />
               )}
 
-              {currentRole === UserRole.BROKER && (
+              {effectiveRole === UserRole.BROKER && (
                 <BrokerProfile />
               )}
 
+              {effectiveRole === UserRole.CHANNEL_PARTNER && (
+                <div className="space-y-6">
+                  <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-5">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
+                      <div>
+                        <h3 className="text-lg font-black text-gray-900">Channel Partner Mandates & Active Partner Network</h3>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          Explore RERA builder project mandates, referral payouts (1%–2.5%), and verified channel partners.
+                        </p>
+                      </div>
+                      {!auth.user && (
+                        <button
+                          type="button"
+                          onClick={() => openLogin('login', UserRole.CHANNEL_PARTNER)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-black transition-colors cursor-pointer shrink-0"
+                        >
+                          <Lock size={13} /> Login to Connect & Submit Referrals
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      {MOCK_CHANNEL_PARTNERS.map((partner) => (
+                        <div key={partner.id} className="bg-slate-50 border border-gray-200 rounded-xl p-4 flex flex-col justify-between space-y-3">
+                          <div>
+                            <div className="flex items-center justify-between gap-2">
+                              <h4 className="font-bold text-gray-900 text-sm">{partner.name}</h4>
+                              <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">
+                                {partner.activeMatches} Active Mandates
+                              </span>
+                            </div>
+                            <p className="text-xs text-gray-500 mt-1">Experience: {partner.experience}</p>
+                            <p className="text-xs text-gray-600 mt-2">
+                              {auth.user
+                                ? `${partner.phone} · ${partner.email}`
+                                : `${maskPhone(partner.phone)} · ${maskEmail(partner.email)}`}
+                            </p>
+                          </div>
+                          {auth.user ? (
+                            <button
+                              type="button"
+                              onClick={() => setActionFeedback(`Referral mandate request sent to ${partner.name}.`)}
+                              className="w-full py-2 bg-slate-900 hover:bg-black text-white rounded-lg text-xs font-bold cursor-pointer"
+                            >
+                              Connect Partner
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => openLogin('login', UserRole.CHANNEL_PARTNER)}
+                              className="w-full py-2 bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                            >
+                              <Lock size={12} /> Login to View Contact
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <BrokersPoint />
+                </div>
+              )}
+
+              {effectiveRole === UserRole.EXHIBITIONS && (
+                <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
+                    <div>
+                      <h3 className="text-lg font-black text-gray-900">Civil Engg & Architectural Exhibitions Calendar</h3>
+                      <p className="text-xs text-gray-500 mt-0.5">
+                        Upcoming building expos, machinery summits, BIM conferences & material trade shows across India.
+                      </p>
+                    </div>
+                    {!auth.user && (
+                      <button
+                        type="button"
+                        onClick={() => openLogin('login', UserRole.EXHIBITIONS)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-black transition-colors cursor-pointer shrink-0"
+                      >
+                        <Lock size={13} /> Login for Organizer Contact & Stall Booking
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {[
+                      { title: 'National Construction & Infrastructure Expo 2026', city: 'Bombay Exhibition Centre, Mumbai', date: '18–21 Nov 2026', focus: 'Heavy Machinery, Precast & Formwork' },
+                      { title: 'Architectural Design & BIM Innovation Summit', city: 'Pragati Maidan, New Delhi', date: '04–06 Dec 2026', focus: 'BIM, Green Buildings & Facade Engineering' },
+                      { title: 'Building Materials & Smart Habitat Trade Fair', city: 'BIEC, Bengaluru', date: '15–17 Jan 2027', focus: 'RMC, Modular Interiors & MEP Automation' }
+                    ].map((expo, idx) => (
+                      <div key={idx} className="bg-slate-50 border border-gray-200 rounded-xl p-4 flex flex-col justify-between space-y-3">
+                        <div>
+                          <span className="text-[10px] font-black text-orange-700 bg-orange-100 px-2 py-0.5 rounded uppercase">{expo.date}</span>
+                          <h4 className="font-extrabold text-sm text-gray-900 mt-2">{expo.title}</h4>
+                          <p className="text-xs text-gray-600 mt-1">{expo.city}</p>
+                          <p className="text-[11px] text-gray-500 mt-1.5">Focus: {expo.focus}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!auth.user) {
+                              openLogin('login', UserRole.EXHIBITIONS);
+                              return;
+                            }
+                            setActionFeedback(`Visitor pass / exhibitor inquiry registered for ${expo.title}.`);
+                          }}
+                          className="w-full py-2 bg-slate-900 hover:bg-black text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          {!auth.user && <Lock size={12} />}
+                          {auth.user ? 'Book Visitor Pass / Stall' : 'Login to Book Stall / View Organizer'}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Services Grid (Visible to Client mostly, or for info) - WITHOUT SERVICES LOGOS */}
-              {false && currentRole === UserRole.CLIENT && (
+              {false && effectiveRole === UserRole.CLIENT && (
                  <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                     {SERVICES_LIST.map((service) => (
                       <div key={service.type} className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow text-center cursor-pointer group">
@@ -3776,237 +3226,114 @@ const App: React.FC = () => {
                  </div>
               )}
 
-              {/* Analytics Dashboard */}
-              {(currentRole !== UserRole.LABOUR && currentRole !== UserRole.JOB && currentRole !== UserRole.MATERIAL_SUPPLIER && currentRole !== UserRole.FREELANCER && currentRole !== UserRole.PMC && currentRole !== UserRole.BROKER) && (
-                <>
-                  <Dashboard role={currentRole} projects={filteredProjects} />
 
-                  {/* Project List with Payment Options */}
-                  <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                    <div className="p-6 border-b border-gray-100 flex justify-between items-center">
-                       <h3 className="font-bold text-gray-800">Your Projects</h3>
-                       {searchQuery && (
-                         <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
-                           Filtering by: "{searchQuery}"
-                         </span>
-                       )}
+              {/* GLOBAL OUR SERVICES IN HORIZONTAL ORIENTATION FOR ALL LOGIN PAGES */}
+              {(effectiveRole === UserRole.CLIENT || effectiveRole === UserRole.VENDOR || effectiveRole === UserRole.LABOUR || effectiveRole === UserRole.JOB || effectiveRole === UserRole.FREELANCER || !effectiveRole) && (
+                <div className="bg-white p-6 rounded-2xl border border-gray-150 shadow-sm transition-all duration-300">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 pb-3 border-b border-gray-100">
+                    <h3 className="font-bold text-gray-800 text-base flex items-center gap-2">
+                      <Hammer size={18} className="text-orange-500" />
+                      Our Services
+                    </h3>
+                    
+                    {/* Sliding Control Bar */}
+                    <div className="flex items-center gap-3 bg-orange-50/50 px-3 py-1.5 rounded-xl border border-orange-200/80 self-start sm:self-auto shadow-sm">
+                      <span className="text-[10px] font-bold text-orange-850 uppercase select-none tracking-wider">
+                        Height Slider: {servicesHeight === 0 ? "Minimized" : servicesHeight === 100 ? "Expanded" : `${servicesHeight}%`}
+                      </span>
+                      
+                      {/* Range Input Slider (Slide to control height) */}
+                      <input 
+                        type="range"
+                        min="0"
+                        max="100"
+                        value={servicesHeight}
+                        onChange={(e) => setServicesHeight(Number(e.target.value))}
+                        className="w-24 sm:w-32 h-1.5 bg-orange-100 rounded-lg appearance-none cursor-pointer accent-orange-600 transition-all focus:outline-none"
+                        style={{
+                          background: `linear-gradient(to right, #ea580c 0%, #ea580c ${servicesHeight}%, #fed7aa ${servicesHeight}%, #fed7aa 100%)`
+                        }}
+                        title="Slide UP / DOWN to adjust height"
+                      />
+                      
+                      {/* Quick up / down slide buttons */}
+                      <div className="flex items-center border-l border-orange-200/80 pl-2 gap-1">
+                        <button
+                          onClick={() => setServicesHeight(0)}
+                          className={`p-1 rounded hover:bg-orange-100/80 transition-colors ${servicesHeight === 0 ? 'text-orange-600 bg-orange-100' : 'text-orange-500'}`}
+                          title="Slide Up (Minimize)"
+                        >
+                          <ChevronUp size={14} />
+                        </button>
+                        <button
+                          onClick={() => setServicesHeight(35)}
+                          className={`p-1 rounded hover:bg-orange-100/80 transition-colors ${servicesHeight === 35 ? 'text-orange-600 bg-orange-100 font-black' : 'text-orange-500 font-bold'}`}
+                          title="Compact View"
+                        >
+                          <span className="text-[9px] px-0.5">MID</span>
+                        </button>
+                        <button
+                          onClick={() => setServicesHeight(100)}
+                          className={`p-1 rounded hover:bg-orange-100/80 transition-colors ${servicesHeight === 100 ? 'text-orange-600 bg-orange-100' : 'text-orange-500'}`}
+                          title="Slide Down (Expand Fully)"
+                        >
+                          <ChevronDown size={14} />
+                        </button>
+                      </div>
                     </div>
-                    {/* Desktop View Table */}
-                    <div className="hidden md:block overflow-x-auto">
-                      <table className="w-full text-sm text-left">
-                        <thead className="text-xs text-gray-500 uppercase bg-gray-50">
-                           <tr>
-                             <th className="px-6 py-3">Title</th>
-                             <th className="px-6 py-3">Status</th>
-                             <th className="px-6 py-3">Payment</th>
-                             <th className="px-6 py-3">Amount</th>
-                             <th className="px-6 py-3">Action</th>
-                           </tr>
-                        </thead>
-                        <tbody>
-                           {filteredProjects.map((project) => (
-                             <tr key={project.id} className="border-b border-gray-50 hover:bg-gray-50/50">
-                               <td className="px-6 py-4 font-medium text-gray-900">{project.title}</td>
-                               <td className="px-6 py-4">
-                                 <span className={`px-2 py-1 rounded text-xs ${
-                                   project.status === 'Completed' ? 'bg-green-100 text-green-700' :
-                                   project.status === 'In Progress' ? 'bg-blue-100 text-blue-700' : 'bg-yellow-100 text-yellow-700'
-                                 }`}>{project.status}</span>
-                               </td>
-                               <td className="px-6 py-4">
-                                  <div className="flex items-center gap-2">
-                                    <div className={`w-2 h-2 rounded-full ${project.paymentStatus === PaymentStatus.PAID ? 'bg-green-500' : 'bg-orange-500'}`} />
-                                    <span className="text-gray-600">{project.paymentStatus}</span>
-                                  </div>
-                               </td>
-                               <td className="px-6 py-4 font-mono">₹{project.budget.toLocaleString()}</td>
-                               <td className="px-6 py-4">
-                                 {currentRole === UserRole.CLIENT && project.paymentStatus === PaymentStatus.PENDING && (
-                                   <button 
-                                     onClick={() => setSelectedProjectForPayment(project)}
-                                     className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-900 text-white text-xs rounded-lg hover:bg-black transition-colors"
-                                   >
-                                     <Wallet size={14} /> Pay Now
-                                   </button>
-                                 )}
-                                 {currentRole === UserRole.VENDOR && project.paymentStatus === PaymentStatus.PAID && (
-                                   <span className="text-green-600 text-xs font-semibold flex items-center gap-1">
-                                     <Clock size={14} /> Payout Soon
-                                   </span>
-                                 )}
-                               </td>
-                             </tr>
-                           ))}
-                           {filteredProjects.length === 0 && (
-                             <tr>
-                               <td colSpan={5} className="px-6 py-8 text-center text-gray-400">
-                                 No projects found matching "{searchQuery}"
-                               </td>
-                             </tr>
-                           )}
-                        </tbody>
-                      </table>
+                  </div>
+
+                  {/* Minimized alert message */}
+                  {servicesHeight === 0 ? (
+                    <div 
+                      onClick={() => setServicesHeight(100)} 
+                      className="bg-orange-50/50 hover:bg-orange-100/55 border border-dashed border-orange-200 p-4 rounded-xl flex items-center justify-between cursor-pointer transition-all group"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="w-2 h-2 bg-orange-500 rounded-full animate-pulse"></span>
+                        <span className="text-xs font-semibold text-orange-850">Our Services Catalog is Minimized</span>
+                        <span className="hidden sm:inline text-[10px] text-gray-400">(Drag the slider right or click this bar to slide it down)</span>
+                      </div>
+                      <span className="text-xs font-bold text-orange-600 flex items-center gap-1 group-hover:translate-y-0.5 transition-transform">
+                        Slide Down Customizer<ChevronDown size={14} />
+                      </span>
                     </div>
+                  ) : null}
 
-                    {/* Mobile Card-based View without any horizontal scrolling */}
-                    <div className="block md:hidden divide-y divide-gray-100">
-                      {filteredProjects.map((project) => (
-                        <div key={project.id} className="p-4 space-y-3">
-                          <div className="flex items-start justify-between gap-2">
-                            <h4 className="font-bold text-gray-900 text-sm leading-snug">{project.title}</h4>
-                            <span className={`shrink-0 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                              project.status === 'Completed' ? 'bg-green-100 text-green-700' :
-                              project.status === 'In Progress' ? 'bg-blue-100 text-blue-700' : 'bg-yellow-100 text-yellow-700'
-                            }`}>{project.status}</span>
-                          </div>
-                          
-                          <div className="flex items-center justify-between text-xs pt-1">
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-gray-400 font-medium">Payment:</span>
-                              <div className="flex items-center gap-1">
-                                <div className={`w-1.5 h-1.5 rounded-full ${project.paymentStatus === PaymentStatus.PAID ? 'bg-green-500' : 'bg-orange-500'}`} />
-                                <span className="text-gray-700 font-medium">{project.paymentStatus}</span>
-                              </div>
-                            </div>
-                            <div className="text-right">
-                              <span className="text-gray-400 font-medium mr-1.5">Budget:</span>
-                              <span className="font-mono font-bold text-gray-900">₹{project.budget.toLocaleString()}</span>
-                            </div>
-                          </div>
-
-                          {((currentRole === UserRole.CLIENT && project.paymentStatus === PaymentStatus.PENDING) || 
-                            (currentRole === UserRole.VENDOR && project.paymentStatus === PaymentStatus.PAID)) && (
-                            <div className="pt-2">
-                              {currentRole === UserRole.CLIENT && project.paymentStatus === PaymentStatus.PENDING && (
-                                <button 
-                                  onClick={() => setSelectedProjectForPayment(project)}
-                                  className="w-full flex items-center justify-center gap-1.5 py-2 bg-gray-900 text-white text-xs font-bold rounded-lg hover:bg-black transition-colors shadow-sm"
-                                >
-                                  <Wallet size={14} /> Pay Now
-                                </button>
-                              )}
-                              {currentRole === UserRole.VENDOR && project.paymentStatus === PaymentStatus.PAID && (
-                                <div className="flex items-center justify-center gap-1 py-1.5 bg-green-50/50 rounded-lg text-green-700 text-xs font-bold border border-green-100">
-                                  <Clock size={13} className="animate-pulse" /> Payout Soon
-                                </div>
-                              )}
-                            </div>
-                          )}
+                  {/* Slideable & Scrollable Container */}
+                  <div 
+                    className="overflow-hidden transition-all duration-300"
+                    style={{ 
+                      maxHeight: servicesHeight === 0 ? '0px' : servicesHeight === 100 ? '1200px' : `${Math.max(60, servicesHeight * 4.2)}px`,
+                      opacity: servicesHeight === 0 ? 0 : 1,
+                      overflowY: servicesHeight === 100 ? 'visible' : 'auto',
+                      paddingTop: servicesHeight === 0 ? '0px' : '4px'
+                    }}
+                  >
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 pb-2">
+                      {DETAILED_SERVICES.map((section, idx) => (
+                        <div key={idx} className="bg-slate-50 p-4 rounded-xl border border-gray-100 transition-all hover:bg-white hover:shadow-sm">
+                          <h4 className="font-bold text-gray-800 mb-2 flex items-center gap-1.5 text-xs pb-1 border-b border-gray-200">
+                            <span className="w-1.5 h-1.5 bg-orange-500 rounded-full"></span>
+                            {section.category.replace(' Services', '')}
+                          </h4>
+                          <ul className="space-y-1 pl-1">
+                            {section.items.map((item, i) => (
+                              <li key={i} className="text-[10px] text-gray-500 flex items-start gap-1">
+                                <span className="text-orange-500">•</span>
+                                <span className="leading-snug">{item}</span>
+                              </li>
+                            ))}
+                          </ul>
                         </div>
                       ))}
-                      {filteredProjects.length === 0 && (
-                        <div className="p-8 text-center text-gray-400 text-sm">
-                          No projects found matching "{searchQuery}"
-                        </div>
-                      )}
                     </div>
                   </div>
-                </>
+                </div>
               )}
 
-              {/* GLOBAL OUR SERVICES SLIDER (FIXED-HEIGHT HORIZONTAL SLIDER + POP-UP FULL CATALOG) */}
-              <div className="bg-white p-5 sm:p-6 rounded-2xl border border-gray-150 shadow-sm transition-all">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-gray-100">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-center text-orange-600 shrink-0">
-                      <Hammer size={18} />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-extrabold text-gray-900 text-base">
-                          Our Services Directory
-                        </h3>
-                        <span className="hidden sm:inline-flex text-[10px] font-black text-orange-700 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-full uppercase tracking-wider">
-                          15 Verticals · 85+ Services
-                        </span>
-                      </div>
-                      <p className="text-xs text-gray-500">
-                        Slide horizontally across verticals or pop-up the complete catalog without stretching page length.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 self-end sm:self-auto">
-                    {/* Horizontal slider control buttons */}
-                    <div className="flex items-center bg-gray-50 border border-gray-200 rounded-xl p-0.5">
-                      <button
-                        onClick={() => servicesCarouselRef.current?.scrollBy({ left: -320, behavior: 'smooth' })}
-                        className="p-1.5 hover:bg-white text-gray-600 hover:text-orange-600 rounded-lg transition-all shadow-2xs"
-                        title="Slide Left"
-                      >
-                        <ChevronLeft size={16} />
-                      </button>
-                      <button
-                        onClick={() => servicesCarouselRef.current?.scrollBy({ left: 320, behavior: 'smooth' })}
-                        className="p-1.5 hover:bg-white text-gray-600 hover:text-orange-600 rounded-lg transition-all shadow-2xs"
-                        title="Slide Right"
-                      >
-                        <ChevronRight size={16} />
-                      </button>
-                    </div>
-
-                    {/* Pop-up Full Catalog Button */}
-                    <button
-                      onClick={() => setShowServicesPopupModal(true)}
-                      className="px-3.5 py-1.5 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white rounded-xl text-xs font-black transition-all shadow-sm shadow-orange-200 flex items-center gap-1.5 active:scale-95"
-                    >
-                      <Sparkles size={14} className="animate-pulse" />
-                      <span>Pop-Up Catalog</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Fixed-Height Horizontal Slider */}
-                <div 
-                  ref={servicesCarouselRef}
-                  className="flex gap-4 overflow-x-auto scroll-smooth py-1 px-0.5 custom-scrollbar snap-x snap-mandatory"
-                  style={{ maxHeight: '250px' }}
-                >
-                  {DETAILED_SERVICES.map((section, idx) => (
-                    <div 
-                      key={idx} 
-                      className="min-w-[270px] sm:min-w-[300px] max-w-[300px] snap-start bg-slate-50/80 hover:bg-white border border-gray-200 hover:border-orange-300 rounded-2xl p-4 flex flex-col justify-between transition-all shadow-2xs hover:shadow-md group h-[230px]"
-                    >
-                      <div className="overflow-hidden">
-                        <div className="flex items-center justify-between gap-1 mb-2 pb-1.5 border-b border-gray-200/80">
-                          <h4 className="font-extrabold text-gray-900 text-xs truncate group-hover:text-orange-600 transition-colors flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
-                            <span className="truncate">{section.category.replace(' Services', '')}</span>
-                          </h4>
-                          <span className="text-[9px] font-bold text-gray-500 bg-white border border-gray-200 px-1.5 py-0.5 rounded-md shrink-0">
-                            {section.items.length} items
-                          </span>
-                        </div>
-                        <ul className="space-y-1 pl-1">
-                          {section.items.slice(0, 5).map((item, i) => (
-                            <li key={i} className="text-[11px] text-gray-600 flex items-start gap-1.5 truncate">
-                              <CheckCircle2 size={11} className="text-orange-500 shrink-0 mt-0.5" />
-                              <span className="truncate">{item}</span>
-                            </li>
-                          ))}
-                          {section.items.length > 5 && (
-                            <li className="text-[10px] text-orange-600 font-bold pl-4">
-                              +{section.items.length - 5} more specialized services...
-                            </li>
-                          )}
-                        </ul>
-                      </div>
-
-                      <button
-                        onClick={() => {
-                          setSelectedServiceCategoryTab(section.category);
-                          setShowServicesPopupModal(true);
-                        }}
-                        className="mt-2 pt-2 border-t border-gray-150 text-[11px] font-black text-orange-600 group-hover:text-orange-700 flex items-center justify-between w-full"
-                      >
-                        <span>View full list in pop-up</span>
-                        <ArrowRight size={12} className="group-hover:translate-x-0.5 transition-transform" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              
+              {/* Specialized Service Pages Section */}
+              <SpecializedServicePagesSection currentRole={effectiveRole} className="mt-8" />
             </div>
           )}
         </main>
@@ -4065,7 +3392,7 @@ const App: React.FC = () => {
                 >
                   📦 Materials Needed
                 </button>
-                {currentRole === UserRole.JOB && (
+                {effectiveRole === UserRole.JOB && (
                   <button
                     type="button"
                     onClick={() => setSelectedReqCategory('Staff')}
@@ -4157,20 +3484,31 @@ const App: React.FC = () => {
                         {biddingReqId !== req.id ? (
                           <button
                             onClick={() => {
+                              if (!auth.user) {
+                                setShowClientRequiresModal(false);
+                                openLogin('login', effectiveRole || undefined);
+                                return;
+                              }
                               setBiddingReqId(req.id);
                               setBidPrice('');
                               setBidMessage('');
                             }}
-                            className="w-full py-2 bg-slate-900 hover:bg-black text-white rounded-lg text-xs font-black transition-colors"
+                            className="w-full py-2 bg-slate-900 hover:bg-black text-white rounded-lg text-xs font-black transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                           >
-                            Submit Direct Estimate / Bid
+                            {!auth.user && <Lock size={12} />}
+                            {auth.user ? 'Submit Direct Estimate / Bid' : 'Login to Submit Estimate & View Contact'}
                           </button>
                         ) : (
                           <form 
                             onSubmit={(e) => {
                               e.preventDefault();
+                              if (!auth.user) {
+                                setShowClientRequiresModal(false);
+                                openLogin('login', effectiveRole || undefined);
+                                return;
+                              }
                               if (!bidPrice) {
-                                alert('Please input your price quotation.');
+                                setActionFeedback('Please input your price quotation.');
                                 return;
                               }
                               // Update requirement status
@@ -4200,8 +3538,7 @@ const App: React.FC = () => {
                               setMessages(prev => [...prev, bidMsg]);
                               
                               setBiddingReqId(null);
-                              // Alert confirmation message
-                              alert(`Successfully submitted direct quotation of ₹${bidPrice} to ${req.client}! They will respond within 24 hours.`);
+                              setActionFeedback(`Submitted direct quotation of ₹${bidPrice} to ${req.client}.`);
                             }}
                             className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-3 mt-2 animate-in slide-in-from-top duration-200"
                           >
@@ -4275,55 +3612,7 @@ const App: React.FC = () => {
       )}
 
       {showNewProjectModal && (
-        <PostRequestModal
-          onClose={() => setShowNewProjectModal(false)}
-          initialTab="project"
-          initialCategory={newProjectCategory}
-          onPosted={(req) => {
-            if (req.kind === 'project') {
-              const reqCatMap: Record<string, 'Labours' | 'Materials' | 'Staff'> = {
-                Material: 'Materials',
-                Labour: 'Labours',
-                Engineer: 'Staff',
-                PMC: 'Staff',
-                Consultant: 'Staff',
-                Architect: 'Staff',
-                Freelancer: 'Staff',
-                Vendor: 'Labours',
-                'Property Agents': 'Staff',
-              };
-              const serviceTypeMap: Record<string, ServiceType> = {
-                Material: ServiceType.CONSTRUCTION,
-                Labour: ServiceType.CONSTRUCTION,
-                Engineer: ServiceType.CONSTRUCTION,
-                PMC: ServiceType.CONSTRUCTION,
-                Consultant: ServiceType.CONSTRUCTION,
-                Architect: ServiceType.INTERIOR,
-                Freelancer: ServiceType.INTERIOR,
-                Vendor: ServiceType.CONSTRUCTION,
-                'Property Agents': ServiceType.HOME,
-              };
-              const reqCat = req.requirementCategory || 'Vendor';
-              setClientReqs((prev) => [
-                {
-                  id: req.id,
-                  title: req.title || `${reqCat} Requirement`,
-                  category: serviceTypeMap[reqCat] || ServiceType.CONSTRUCTION,
-                  reqCategory: reqCatMap[reqCat] || 'Labours',
-                  requesterType: currentRole === UserRole.VENDOR ? 'Contractor' : 'Client',
-                  budget: req.paymentPerDay || 'As per quote',
-                  location: req.location || 'Mumbai',
-                  urgency: 'Immediate',
-                  postedTime: 'Just now',
-                  description: req.description || 'Direct requirement posted on Construction Mart SHK.',
-                  client: req.userName || 'Verified Member',
-                  status: 'Open',
-                },
-                ...prev,
-              ]);
-            }
-          }}
-        />
+        <PostRequestModal onClose={() => setShowNewProjectModal(false)} initialTab="project" />
       )}
 
       {selectedProjectForPayment && (
@@ -4395,21 +3684,56 @@ const App: React.FC = () => {
                       <p className="text-xs text-gray-500">Founder & Chief Director</p>
                     </div>
                   </div>
+                  {auth.user ? (
+                    <a
+                      href="https://wa.me/9326294480"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-green-500 hover:bg-green-650 text-white rounded-lg text-xs font-bold transition-all shadow-sm"
+                    >
+                      <MessageSquare size={14} /> WhatsApp
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowSupportModal(false);
+                        openLogin('login', effectiveRole || undefined);
+                      }}
+                      className="flex items-center gap-1 px-3 py-1.5 bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 rounded-lg text-xs font-bold transition-all cursor-pointer"
+                    >
+                      <Lock size={12} /> Login
+                    </button>
+                  )}
                 </div>
 
-                <div className="border-t border-gray-100 pt-3 space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-gray-500 font-medium">Support Helpdesk:</span>
-                    <span className="font-bold text-gray-800">24/7 Verified In-App Support</span>
+                <div className="border-t border-gray-100 pt-3 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs text-gray-400">Direct Contact Number</p>
+                    <p className="text-sm font-mono font-bold text-gray-800 flex items-center gap-1.5 mt-0.5">
+                      <Phone size={14} className="text-orange-500" />
+                      {auth.user ? '9326294480' : maskPhone('9326294480')}
+                    </p>
                   </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-gray-500 font-medium">Official Helpdesk:</span>
-                    <span className="font-mono font-bold text-orange-600">support@constructionmartshk.com</span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-gray-500 font-medium">Headquarters:</span>
-                    <span className="font-medium text-gray-700">Mumbai Central, India</span>
-                  </div>
+                  {auth.user ? (
+                    <a 
+                      href="tel:9326294480"
+                      className="flex items-center gap-1 px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-xs font-bold transition-all shadow-sm"
+                    >
+                      Call Now
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowSupportModal(false);
+                        openLogin('login', effectiveRole || undefined);
+                      }}
+                      className="flex items-center gap-1 px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-xs font-bold transition-all shadow-sm cursor-pointer"
+                    >
+                      <Lock size={12} /> Login to View Contact
+                    </button>
+                  )}
                 </div>
               </div>
 

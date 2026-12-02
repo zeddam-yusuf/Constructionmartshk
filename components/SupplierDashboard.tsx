@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { fetchAllBookings, saveBooking } from '../services/supabase';
+import { useAuth, requestLoginPrompt } from '../services/auth';
 import { 
   Package, 
   TrendingUp, 
@@ -17,7 +18,8 @@ import {
   Zap,
   Calendar,
   Users,
-  ShieldCheck
+  ShieldCheck,
+  Lock
 } from 'lucide-react';
 
 interface MaterialItem {
@@ -30,6 +32,7 @@ interface MaterialItem {
 }
 
 export default function SupplierDashboard() {
+  const { user: authUser } = useAuth();
   const [materials, setMaterials] = useState<MaterialItem[]>([
     { id: 'mat-1', name: 'UltraTech OPC Cement 53 Grade', unit: 'Bag (50kg)', price: 410, availableStock: '1,200 Bags', category: 'Cement' },
     { id: 'mat-2', name: 'Tata Tiscon Fe 550D TMT Steel', unit: 'Metric Ton (MT)', price: 68000, availableStock: '45 Tons', category: 'Steel' },
@@ -111,6 +114,10 @@ export default function SupplierDashboard() {
   const selectedLabour = initialLabourers.find(l => l.id === selectedLabourId);
 
   const handleBookLabour = () => {
+    if (!authUser) {
+      requestLoginPrompt('MATERIAL_SUPPLIER', 'login');
+      return;
+    }
     const chosen = initialLabourers.find(l => l.id === selectedLabourId);
     if (!chosen) return;
     
@@ -135,6 +142,10 @@ export default function SupplierDashboard() {
 
   const handleAddItem = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!authUser) {
+      requestLoginPrompt('MATERIAL_SUPPLIER', 'login');
+      return;
+    }
     if (!newItemName.trim()) return;
 
     const newItem: MaterialItem = {
@@ -153,16 +164,38 @@ export default function SupplierDashboard() {
   };
 
   const handleRemoveItem = (id: string) => {
+    if (!authUser) {
+      requestLoginPrompt('MATERIAL_SUPPLIER', 'login');
+      return;
+    }
     setMaterials(materials.filter(m => m.id !== id));
   };
 
   const handleAcceptOrder = (id: string) => {
+    if (!authUser) {
+      requestLoginPrompt('MATERIAL_SUPPLIER', 'login');
+      return;
+    }
     setOrders(orders.map(o => o.id === id ? { ...o, status: 'Quote Submitted', value: '₹' + (o.qty.includes('Bags') ? '1,64,000' : '2,15,000') } : o));
-    alert('Material quote offer sent directly to developer via ConSmart material desk.');
   };
 
   return (
     <div className="space-y-6">
+      {!authUser && (
+        <div className="bg-orange-50 border border-orange-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 text-xs text-orange-950 font-semibold">
+            <Lock size={15} className="text-orange-600 shrink-0" />
+            <span>Browsing wholesale material rates, stock availability, and yard loader schedules. Log in to contact suppliers, book loaders, or submit quotes.</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => requestLoginPrompt('MATERIAL_SUPPLIER', 'login')}
+            className="shrink-0 px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-black transition-colors"
+          >
+            Login to Connect
+          </button>
+        </div>
+      )}
       {/* Overview stats cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="bg-white p-5 rounded-2xl border border-gray-150 shadow-sm flex items-center justify-between">
@@ -451,7 +484,13 @@ export default function SupplierDashboard() {
                 <p className="text-xs text-gray-500 mt-0.5">Control wholesale prices visible to ConSmart construction managers.</p>
               </div>
               <button 
-                onClick={() => setShowAddForm(!showAddForm)}
+                onClick={() => {
+                  if (!authUser) {
+                    requestLoginPrompt('MATERIAL_SUPPLIER', 'login');
+                    return;
+                  }
+                  setShowAddForm(!showAddForm);
+                }}
                 className="text-xs font-bold bg-orange-600 hover:bg-orange-700 text-white px-3 py-1.5 rounded-lg flex items-center gap-1 transition-colors"
               >
                 <Plus size={14} /> Add Product
