@@ -20,6 +20,8 @@ import SupplierDashboard from './components/SupplierDashboard';
 import { fetchAllBookings, saveBooking, saveSubmission, fetchAllSubmissions } from './services/supabase';
 import { listLocalWorkRequests, WorkRequest } from './components/RequestsBoard';
 import { useAuth, isNoPasswordRole, requestLoginPrompt, maskPhone, maskEmail } from './services/auth';
+import { openContactPopup } from './services/contactLogs';
+import { ContactRevealModal } from './components/ContactRevealModal';
 import { AuthScreen } from './components/AuthScreen';
 import { SuperAdminPanel } from './components/SuperAdminPanel';
 import developerSymbolImg from './src/assets/images/developer_builder_card_1796574408889.jpg';
@@ -2174,6 +2176,7 @@ const App: React.FC = () => {
         />
         {rateExplorerDrawer}
         {loginModal}
+        <ContactRevealModal />
       </>
     );
   }
@@ -2304,7 +2307,7 @@ const App: React.FC = () => {
                   className="w-full flex items-center gap-3 px-4 py-2.5 text-xs font-bold rounded-lg bg-slate-100 text-slate-800 hover:bg-slate-200 transition-colors cursor-pointer mb-2"
                 >
                   <ChevronLeft size={16} />
-                  All 23 Categories
+                  All {HOMEPAGE_ROLE_ORDER.length} Categories
                 </button>
               )}
 
@@ -2431,16 +2434,27 @@ const App: React.FC = () => {
               </button>
             </nav>
 
-            {/* Bottom section: Sign Out / Logout button - sticky bottom (position: sticky, bottom: 0, background: white) */}
+            {/* Bottom section: Sign Out when logged in, Sign In when browsing as guest */}
             <div className="sticky bottom-0 z-20 bg-white border-t border-gray-150 p-4 shrink-0 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
-               <button 
-                onClick={() => { setSidebarOpen(false); handleLogout(); }}
-                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 text-sm text-red-600 font-bold hover:bg-red-50 active:bg-red-100 rounded-xl transition-all border border-red-200 bg-red-50/50 cursor-pointer shadow-xs"
-                title="Sign Out / Logout"
-               >
-                 <LogOut size={17} />
-                 <span>Sign Out</span>
-               </button>
+              {auth.user ? (
+                <button 
+                  onClick={() => { setSidebarOpen(false); handleLogout(); }}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 text-sm text-red-600 font-bold hover:bg-red-50 active:bg-red-100 rounded-xl transition-all border border-red-200 bg-red-50/50 cursor-pointer shadow-xs"
+                  title="Sign Out / Logout"
+                >
+                  <LogOut size={17} />
+                  <span>Sign Out</span>
+                </button>
+              ) : (
+                <button 
+                  onClick={() => { setSidebarOpen(false); openLogin('login', effectiveRole || undefined); }}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 text-sm text-white font-bold bg-orange-600 hover:bg-orange-700 active:bg-orange-800 rounded-xl transition-all cursor-pointer shadow-xs"
+                  title="Sign In to Unlock Contacts"
+                >
+                  <LogIn size={17} />
+                  <span>Sign In</span>
+                </button>
+              )}
             </div>
           </div>
         </aside>
@@ -2800,25 +2814,47 @@ const App: React.FC = () => {
                                 {req.location && (
                                   <p className="text-[11px] text-gray-400 mt-0.5 truncate">
                                     📍 {req.location} · by {req.userName}
-                                    {req.userPhone ? ` · ${auth.user ? req.userPhone : maskPhone(req.userPhone)}` : ''}
+                                    {req.userPhone ? ` · ${maskPhone(req.userPhone)}` : ''}
                                   </p>
                                 )}
                               </div>
-                              <button 
-                                onClick={() => {
-                                  if (!auth.user) {
-                                    openLogin('login', UserRole.LABOUR);
-                                    return;
-                                  }
-                                  setApplyReq(req);
-                                  setApplyProfession(req.workers?.[0]?.profession || 'Mason');
-                                  setApplyStartDate(new Date().toISOString().split('T')[0]);
-                                }}
-                                className="text-xs font-bold px-4 py-2 bg-slate-900 hover:bg-black text-white rounded-lg transition-colors shrink-0 flex items-center gap-1 cursor-pointer"
-                              >
-                                {!auth.user && <Lock size={11} />}
-                                {auth.user ? 'Apply' : 'Login to Apply'}
-                              </button>
+                              <div className="flex items-center gap-2 shrink-0">
+                                {req.userPhone && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      openContactPopup({
+                                        targetId: req.userId || req.id,
+                                        targetName: req.userName || 'Requester',
+                                        targetRole: req.userRole || 'CLIENT',
+                                        targetPhone: req.userPhone,
+                                        city: req.location,
+                                        context: `Instant Labour Request: ${req.title || req.workers?.[0]?.profession || 'Labour Required'}`,
+                                        fallbackLoginRole: UserRole.LABOUR,
+                                      })
+                                    }
+                                    className="text-xs font-bold px-3 py-2 bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+                                  >
+                                    {auth.user ? <Phone size={12} /> : <Lock size={11} />}
+                                    <span>{auth.user ? 'View Contact' : 'Contact'}</span>
+                                  </button>
+                                )}
+                                <button 
+                                  onClick={() => {
+                                    if (!auth.user) {
+                                      openLogin('login', UserRole.LABOUR);
+                                      return;
+                                    }
+                                    setApplyReq(req);
+                                    setApplyProfession(req.workers?.[0]?.profession || 'Mason');
+                                    setApplyStartDate(new Date().toISOString().split('T')[0]);
+                                  }}
+                                  className="text-xs font-bold px-4 py-2 bg-slate-900 hover:bg-black text-white rounded-lg transition-colors shrink-0 flex items-center gap-1 cursor-pointer"
+                                >
+                                  {!auth.user && <Lock size={11} />}
+                                  {auth.user ? 'Apply' : 'Login to Apply'}
+                                </button>
+                              </div>
                             </div>
                           );
                         })}
@@ -3102,20 +3138,37 @@ const App: React.FC = () => {
                               </span>
                             </div>
                             <p className="text-xs text-gray-500 mt-1">Experience: {partner.experience}</p>
-                            <p className="text-xs text-gray-600 mt-2">
-                              {auth.user
-                                ? `${partner.phone} · ${partner.email}`
-                                : `${maskPhone(partner.phone)} · ${maskEmail(partner.email)}`}
+                            <p className="text-xs text-gray-500 mt-2 font-mono">
+                              {`${maskPhone(partner.phone)} · ${maskEmail(partner.email)}`}
                             </p>
                           </div>
                           {auth.user ? (
-                            <button
-                              type="button"
-                              onClick={() => setActionFeedback(`Referral mandate request sent to ${partner.name}.`)}
-                              className="w-full py-2 bg-slate-900 hover:bg-black text-white rounded-lg text-xs font-bold cursor-pointer"
-                            >
-                              Connect Partner
-                            </button>
+                            <div className="grid grid-cols-2 gap-2">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  openContactPopup({
+                                    targetId: partner.id,
+                                    targetName: partner.name,
+                                    targetRole: 'CHANNEL_PARTNER',
+                                    targetPhone: partner.phone,
+                                    targetEmail: partner.email,
+                                    context: 'Channel Partner Mandate Network',
+                                    fallbackLoginRole: UserRole.CHANNEL_PARTNER,
+                                  })
+                                }
+                                className="py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"
+                              >
+                                <Phone size={12} /> View Contact
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setActionFeedback(`Referral mandate request sent to ${partner.name}.`)}
+                                className="py-2 bg-slate-900 hover:bg-black text-white rounded-lg text-xs font-bold cursor-pointer"
+                              >
+                                Connect
+                              </button>
+                            </div>
                           ) : (
                             <button
                               type="button"
@@ -3657,14 +3710,22 @@ const App: React.FC = () => {
                     </div>
                   </div>
                   {auth.user ? (
-                    <a
-                      href="https://wa.me/9326294480"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex items-center gap-1.5 px-3 py-1.5 bg-green-500 hover:bg-green-650 text-white rounded-lg text-xs font-bold transition-all shadow-sm"
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openContactPopup({
+                          targetId: 'founder-support-1',
+                          targetName: 'SADDAM HUSAIN KHAN',
+                          targetRole: 'Founder & Chief Director',
+                          targetPhone: '9326294480',
+                          context: 'Customer Support Desk',
+                          fallbackLoginRole: effectiveRole || undefined,
+                        })
+                      }
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-xs font-bold transition-all shadow-sm cursor-pointer"
                     >
-                      <MessageSquare size={14} /> WhatsApp
-                    </a>
+                      <Phone size={13} /> View Contact
+                    </button>
                   ) : (
                     <button
                       type="button"
@@ -3684,16 +3745,26 @@ const App: React.FC = () => {
                     <p className="text-xs text-gray-400">Direct Contact Number</p>
                     <p className="text-sm font-mono font-bold text-gray-800 flex items-center gap-1.5 mt-0.5">
                       <Phone size={14} className="text-orange-500" />
-                      {auth.user ? '9326294480' : maskPhone('9326294480')}
+                      {maskPhone('9326294480')}
                     </p>
                   </div>
                   {auth.user ? (
-                    <a 
-                      href="tel:9326294480"
-                      className="flex items-center gap-1 px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-xs font-bold transition-all shadow-sm"
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openContactPopup({
+                          targetId: 'founder-support-1',
+                          targetName: 'SADDAM HUSAIN KHAN',
+                          targetRole: 'Founder & Chief Director',
+                          targetPhone: '9326294480',
+                          context: 'Customer Support Desk',
+                          fallbackLoginRole: effectiveRole || undefined,
+                        })
+                      }
+                      className="flex items-center gap-1 px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-xs font-bold transition-all shadow-sm cursor-pointer"
                     >
-                      Call Now
-                    </a>
+                      View Support Contact
+                    </button>
                   ) : (
                     <button
                       type="button"
@@ -3730,6 +3801,7 @@ const App: React.FC = () => {
       {/* Rate Explorer drawer + login modal (shared with the guest home view) */}
       {rateExplorerDrawer}
       {loginModal}
+      <ContactRevealModal />
     </>
   );
 };

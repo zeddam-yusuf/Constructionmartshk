@@ -4,6 +4,7 @@ import { listLocalWorkRequests, WorkRequest, ROLE_LABELS, timeAgo } from './Requ
 import { fetchAllSubmissions } from '../services/supabase';
 import { ClipboardList, MapPin, CalendarDays, Users, Briefcase, HardHat, Phone, X, Search, IndianRupee, Clock, Eye, Plus, Lock } from 'lucide-react';
 import { PostRequestModal } from './PostRequestModal';
+import { openContactPopup } from '../services/contactLogs';
 
 interface Application {
   id: string;
@@ -212,11 +213,19 @@ export const MyPosting = () => {
                         <td className="px-3 py-2.5 text-xs font-semibold text-gray-700">{a.startDate ? new Date(a.startDate).toLocaleDateString() : '-'}</td>
                         <td className="px-3 py-2.5">
                           {a.applicantPhone ? (
-                            user ? (
-                              <a href={`https://wa.me/${String(a.applicantPhone).replace(/[^0-9]/g, '')}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-green-700 bg-green-50 border border-green-200 px-2 py-1 rounded-lg hover:bg-green-100"><Phone size={11} />{a.applicantPhone}</a>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 text-xs font-bold text-orange-700 bg-orange-50 border border-orange-200 px-2 py-1 rounded-lg"><Lock size={11} />{maskPhone(a.applicantPhone)}</span>
-                            )
+                            <button
+                              type="button"
+                              onClick={() => openContactPopup({
+                                targetId: a.applicantId || a.id,
+                                targetName: a.applicantName,
+                                targetRole: ROLE_LABELS[a.applicantRole || ''] || a.applicantRole || a.profession || 'Applicant',
+                                targetPhone: a.applicantPhone,
+                                context: `Posting Applicant · ${selected.title || a.profession}`,
+                              })}
+                              className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-700 bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-lg hover:bg-orange-100 transition-colors"
+                            >
+                              <Phone size={11} /> {maskPhone(a.applicantPhone)} · View Contact
+                            </button>
                           ) : <span className="text-xs text-gray-400">-</span>}
                         </td>
                         <td className="px-3 py-2.5 text-[11px] text-gray-400">{a.created_at ? new Date(a.created_at).toLocaleDateString() : timeAgo(a.created_at)}</td>

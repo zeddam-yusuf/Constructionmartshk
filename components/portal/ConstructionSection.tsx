@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { UserRole } from '../../types';
 import { useAuth, requestLoginPrompt } from '../../services/auth';
+import { openContactPopup } from '../../services/contactLogs';
 
 interface ConstructionSectionProps {
   currentRole?: UserRole | null;
@@ -550,13 +551,25 @@ export const ConstructionSection: React.FC<ConstructionSectionProps> = ({
                                 Book Now
                               </button>
                               {user ? (
-                                <a 
-                                  href={`tel:${eng.phone ? eng.phone.replace(/\s+/g, '') : '+919876543210'}`} 
-                                  className="p-2 border border-gray-200 hover:bg-gray-100 rounded-xl text-gray-600 hover:text-orange-600 transition-colors"
-                                  title="Call Engineer"
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    openContactPopup({
+                                      targetId: eng.id,
+                                      targetName: eng.name,
+                                      targetRole: 'Civil Engineer',
+                                      targetPhone: eng.phone || '+91 98765 43210',
+                                      city: eng.location,
+                                      context: `Construction Portal · Engineers (${eng.specialty})`,
+                                      fallbackLoginRole: currentRole,
+                                    })
+                                  }
+                                  className="px-2.5 py-2 border border-gray-200 hover:bg-orange-50 rounded-xl text-gray-700 hover:text-orange-700 text-[10px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                                  title="View Engineer Contact"
                                 >
-                                  <Phone size={14} />
-                                </a>
+                                  <Phone size={12} />
+                                  <span>Contact</span>
+                                </button>
                               ) : (
                                 <button
                                   type="button"
@@ -626,9 +639,24 @@ export const ConstructionSection: React.FC<ConstructionSectionProps> = ({
                                 Book Crew
                               </button>
                               {user ? (
-                                <a href="tel:+919876543210" className="p-2 border border-gray-200 hover:bg-gray-100 rounded-xl text-gray-600">
-                                  <Phone size={14} />
-                                </a>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    openContactPopup({
+                                      targetId: lab.id,
+                                      targetName: lab.name,
+                                      targetRole: 'Labour Crew',
+                                      targetPhone: lab.phone || '+91 98765 43210',
+                                      context: `Construction Portal · Labour (${lab.specialty})`,
+                                      fallbackLoginRole: currentRole,
+                                    })
+                                  }
+                                  className="px-2.5 py-2 border border-gray-200 hover:bg-teal-50 rounded-xl text-gray-700 hover:text-teal-700 text-[10px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                                  title="View Crew Contact"
+                                >
+                                  <Phone size={12} />
+                                  <span>Contact</span>
+                                </button>
                               ) : (
                                 <button
                                   type="button"
@@ -693,9 +721,25 @@ export const ConstructionSection: React.FC<ConstructionSectionProps> = ({
                                 Request Structural Bid
                               </button>
                               {user ? (
-                                <a href="tel:+919876543210" className="p-2 border border-gray-200 hover:bg-gray-100 rounded-xl text-gray-600">
-                                  <Phone size={14} />
-                                </a>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    openContactPopup({
+                                      targetId: v.id,
+                                      targetName: v.name,
+                                      targetRole: 'Contractor / Vendor',
+                                      targetPhone: v.phone || '+91 98765 43210',
+                                      city: v.location,
+                                      context: `Construction Portal · Contractors (${v.specialist})`,
+                                      fallbackLoginRole: currentRole,
+                                    })
+                                  }
+                                  className="px-2.5 py-2 border border-gray-200 hover:bg-sky-50 rounded-xl text-gray-700 hover:text-sky-700 text-[10px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                                  title="View Contractor Contact"
+                                >
+                                  <Phone size={12} />
+                                  <span>Contact</span>
+                                </button>
                               ) : (
                                 <button
                                   type="button"

@@ -12,10 +12,11 @@ import {
 } from '../services/admin';
 import Logo from './Logo';
 import { fetchAllSubmissions } from '../services/supabase';
+import { ContactViewLog, deleteContactViewLog, fetchContactViewLogs } from '../services/contactLogs';
 import {
   Users, Briefcase, LayoutDashboard, LogOut, Search, ShieldAlert, ShieldCheck,
   Trash2, Ban, CheckCircle2, Loader2, RefreshCw, UserCog, Plus, X, ClipboardList, Send, Eye,
-  FileText, HardHat,
+  FileText, HardHat, Phone, ArrowRight,
 } from 'lucide-react';
 
 const ROLE_OPTIONS = [
@@ -45,7 +46,7 @@ const btn =
   'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all active:scale-95';
 
 export const SuperAdminPanel = ({ onLogout }: { onLogout: () => void }) => {
-  const [tab, setTab] = useState<'overview' | 'users' | 'jobs' | 'postings' | 'applications'>('overview');
+  const [tab, setTab] = useState<'overview' | 'users' | 'jobs' | 'postings' | 'applications' | 'contactViews'>('overview');
 
   // Users
   const [users, setUsers] = useState<AuthUser[]>([]);
@@ -63,6 +64,11 @@ export const SuperAdminPanel = ({ onLogout }: { onLogout: () => void }) => {
   const [postingsBusy, setPostingsBusy] = useState(false);
   const [selectedPostingId, setSelectedPostingId] = useState<string | null>(null);
   const [postingsSearch, setPostingsSearch] = useState('');
+
+  // Contact View Audit Logs
+  const [contactViews, setContactViews] = useState<ContactViewLog[]>([]);
+  const [contactViewsBusy, setContactViewsBusy] = useState(false);
+  const [contactViewsSearch, setContactViewsSearch] = useState('');
 
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
@@ -243,10 +249,29 @@ export const SuperAdminPanel = ({ onLogout }: { onLogout: () => void }) => {
     loadApplications();
   };
 
+  const loadContactViews = useCallback(async () => {
+    setContactViewsBusy(true);
+    try {
+      setContactViews(await fetchContactViewLogs());
+    } catch {
+      setContactViews([]);
+    } finally {
+      setContactViewsBusy(false);
+    }
+  }, []);
+
+  const deleteContactView = async (id: string) => {
+    if (!window.confirm('Remove this contact view log entry?')) return;
+    await deleteContactViewLog(id);
+    flash('Contact view log deleted.');
+    loadContactViews();
+  };
+
   useEffect(() => { loadUsers(); }, [loadUsers]);
   useEffect(() => { loadJobs(); }, [loadJobs]);
   useEffect(() => { loadPostings(); }, [loadPostings]);
   useEffect(() => { loadApplications(); }, [loadApplications]);
+  useEffect(() => { loadContactViews(); }, [loadContactViews]);
 
   const flash = (msg: string) => {
     setToast(msg);
@@ -292,10 +317,11 @@ export const SuperAdminPanel = ({ onLogout }: { onLogout: () => void }) => {
     const totalPostings = postings.length;
     const openPostings = postings.filter((p: any) => p.status === 'Open').length;
     const totalApplications = applications.length;
+    const totalContactViews = contactViews.length;
     const byRole: Record<string, number> = {};
     users.forEach(u => { byRole[u.role] = (byRole[u.role] || 0) + 1; });
-    return { total, blocked, openJobs, totalPostings, openPostings, totalApplications, byRole };
-  }, [users, jobs, postings, applications]);
+    return { total, blocked, openJobs, totalPostings, openPostings, totalApplications, totalContactViews, byRole };
+  }, [users, jobs, postings, applications, contactViews]);
 
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col">
@@ -324,6 +350,7 @@ export const SuperAdminPanel = ({ onLogout }: { onLogout: () => void }) => {
             { key: 'jobs', label: 'Job Listings', icon: Briefcase },
             { key: 'postings', label: 'Postings', icon: ClipboardList },
             { key: 'applications', label: 'Applications', icon: Send },
+            { key: 'contactViews', label: 'Contact Views', icon: Eye },
           ] as const).map(({ key, label, icon: Icon }) => (
             <button
               key={key}
@@ -337,6 +364,7 @@ export const SuperAdminPanel = ({ onLogout }: { onLogout: () => void }) => {
               {key === 'jobs' && <span className="bg-black/10 px-1.5 rounded text-xs">{jobs.length}</span>}
               {key === 'postings' && <span className="bg-black/10 px-1.5 rounded text-xs">{postings.length}</span>}
               {key === 'applications' && <span className="bg-black/10 px-1.5 rounded text-xs">{applications.length}</span>}
+              {key === 'contactViews' && <span className="bg-black/10 px-1.5 rounded text-xs">{contactViews.length}</span>}
             </button>
           ))}
         </div>
@@ -407,6 +435,19 @@ export const SuperAdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                 </div>
               </div>
             </div>
+            <button
+              type="button"
+              onClick={() => setTab('contactViews')}
+              className="bg-white rounded-2xl p-5 border border-gray-200 hover:border-orange-300 text-left transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 bg-amber-100 text-amber-700 rounded-xl flex items-center justify-center"><Phone size={22} /></div>
+                <div>
+                  <div className="text-2xl font-black text-gray-900">{stats.totalContactViews}</div>
+                  <div className="text-xs text-gray-500 font-semibold">Contact views logged</div>
+                </div>
+              </div>
+            </button>
 
             <div className="sm:col-span-3 bg-white rounded-2xl p-5 border border-gray-200">
               <h3 className="text-sm font-black text-gray-900 mb-3">Users by role</h3>
@@ -717,6 +758,130 @@ export const SuperAdminPanel = ({ onLogout }: { onLogout: () => void }) => {
                       </tr>
                     );
                   })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+        {/* Contact Views Audit Log */}
+        {tab === 'contactViews' && (
+          <div className="mt-6 bg-white rounded-2xl border border-gray-200 overflow-hidden">
+            <div className="p-4 border-b border-gray-100 flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
+              <div>
+                <h3 className="text-sm font-black text-gray-900 flex items-center gap-2">
+                  <Eye size={16} className="text-orange-600" />
+                  Contact Access Log — Who Viewed Whose Contact
+                </h3>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Every contact popup reveal is recorded with viewer identity, viewed contact details, and listing source.
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <div className="relative">
+                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <input
+                    value={contactViewsSearch}
+                    onChange={e => setContactViewsSearch(e.target.value)}
+                    placeholder="Search viewer, target, phone, context..."
+                    className="pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-orange-500"
+                  />
+                </div>
+                <button
+                  onClick={loadContactViews}
+                  className={`${btn} bg-orange-600 text-white hover:bg-orange-700`}
+                >
+                  {contactViewsBusy ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} Refresh
+                </button>
+              </div>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-xs text-gray-500 uppercase border-b border-gray-100">
+                    <th className="px-4 py-3 font-black">Viewed At</th>
+                    <th className="px-4 py-3 font-black">Viewer (Who Saw)</th>
+                    <th className="px-4 py-3 font-black text-center w-8"></th>
+                    <th className="px-4 py-3 font-black">Target Contact (Whose Contact)</th>
+                    <th className="px-4 py-3 font-black">Source / Listing Context</th>
+                    <th className="px-4 py-3 font-black text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(() => {
+                    const q = contactViewsSearch.trim().toLowerCase();
+                    const filtered = contactViews.filter(cv => {
+                      if (!q) return true;
+                      return (
+                        cv.viewerName.toLowerCase().includes(q) ||
+                        cv.viewerPhone.toLowerCase().includes(q) ||
+                        cv.viewerRole.toLowerCase().includes(q) ||
+                        cv.targetName.toLowerCase().includes(q) ||
+                        cv.targetPhone.toLowerCase().includes(q) ||
+                        (cv.targetEmail || '').toLowerCase().includes(q) ||
+                        cv.targetRole.toLowerCase().includes(q) ||
+                        cv.context.toLowerCase().includes(q) ||
+                        (cv.city || '').toLowerCase().includes(q)
+                      );
+                    });
+                    if (filtered.length === 0) {
+                      return (
+                        <tr>
+                          <td colSpan={6} className="px-4 py-10 text-center text-gray-400 text-sm font-semibold">
+                            {contactViewsBusy ? 'Loading contact view logs...' : 'No contact views logged yet.'}
+                          </td>
+                        </tr>
+                      );
+                    }
+                    return filtered.map(cv => (
+                      <tr key={cv.id} className="border-b border-gray-50 hover:bg-slate-50">
+                        <td className="px-4 py-3 text-xs text-gray-600 whitespace-nowrap">
+                          <div className="font-semibold text-gray-800">
+                            {new Date(cv.viewedAt).toLocaleDateString()}
+                          </div>
+                          <div className="text-[11px] text-gray-400">
+                            {new Date(cv.viewedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="font-bold text-gray-900 text-xs">{cv.viewerName}</div>
+                          <div className="text-[11px] text-gray-600 font-mono">{cv.viewerPhone}</div>
+                          <span className={`inline-block mt-1 text-[10px] font-black px-2 py-0.5 rounded ${ROLE_COLORS[cv.viewerRole] || 'bg-slate-100 text-slate-700'}`}>
+                            {cv.viewerRole.replace(/_/g, ' ')}
+                          </span>
+                        </td>
+                        <td className="px-2 py-3 text-center text-orange-500">
+                          <ArrowRight size={15} className="inline" />
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="font-bold text-gray-900 text-xs">{cv.targetName}</div>
+                          <div className="text-[11px] text-emerald-700 font-mono font-bold">{cv.targetPhone}</div>
+                          {cv.targetEmail && (
+                            <div className="text-[11px] text-gray-500">{cv.targetEmail}</div>
+                          )}
+                          <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                            <span className={`inline-block text-[10px] font-black px-2 py-0.5 rounded ${ROLE_COLORS[cv.targetRole] || 'bg-orange-50 text-orange-700'}`}>
+                              {cv.targetRole.replace(/_/g, ' ')}
+                            </span>
+                            {cv.city && (
+                              <span className="text-[10px] text-gray-500">{cv.city}</span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 max-w-[240px]">
+                          <div className="text-xs font-semibold text-gray-800 break-words">{cv.context}</div>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <button
+                            onClick={() => deleteContactView(cv.id)}
+                            className={`${btn} bg-red-50 text-red-600 hover:bg-red-100`}
+                            title="Delete log entry"
+                          >
+                            <Trash2 size={12} />
+                          </button>
+                        </td>
+                      </tr>
+                    ));
+                  })()}
                 </tbody>
               </table>
             </div>

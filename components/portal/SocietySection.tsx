@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { UserRole } from '../../types';
 import { useAuth, requestLoginPrompt } from '../../services/auth';
+import { openContactPopup } from '../../services/contactLogs';
 
 interface SocietySectionProps {
   currentRole?: UserRole | null;
@@ -502,13 +503,25 @@ export const SocietySection: React.FC<SocietySectionProps> = ({
                                 <span>Book Audit / Consultant</span>
                               </button>
                               {user ? (
-                                <a
-                                  href={`tel:${eng.phone || '+919840122334'}`}
-                                  className="p-2.5 bg-gray-100 hover:bg-blue-50 text-gray-700 hover:text-blue-700 rounded-xl border border-gray-200 transition-all flex items-center justify-center"
-                                  title="Call Auditor"
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    openContactPopup({
+                                      targetId: eng.id,
+                                      targetName: eng.name,
+                                      targetRole: 'Society Structural Auditor',
+                                      targetPhone: eng.phone || '+91 98401 22334',
+                                      city: eng.location,
+                                      context: `Society Portal · Auditors (${eng.specialty})`,
+                                      fallbackLoginRole: currentRole,
+                                    })
+                                  }
+                                  className="px-2.5 py-2.5 bg-gray-100 hover:bg-blue-50 text-gray-700 hover:text-blue-700 rounded-xl border border-gray-200 text-[10px] font-bold flex items-center gap-1 transition-all cursor-pointer"
+                                  title="View Auditor Contact"
                                 >
-                                  <Phone size={15} />
-                                </a>
+                                  <Phone size={13} />
+                                  <span>Contact</span>
+                                </button>
                               ) : (
                                 <button
                                   type="button"
@@ -595,13 +608,24 @@ export const SocietySection: React.FC<SocietySectionProps> = ({
                               Book / Request Quote
                             </button>
                             {user ? (
-                              <a
-                                href={`tel:${lab.phone || '+919866111001'}`}
-                                className="p-2.5 bg-gray-100 hover:bg-teal-50 text-gray-700 hover:text-teal-700 rounded-xl border border-gray-200 transition-all flex items-center justify-center"
-                                title="Call Technician"
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  openContactPopup({
+                                    targetId: lab.id,
+                                    targetName: lab.name,
+                                    targetRole: 'Society Maintenance Technician',
+                                    targetPhone: lab.phone || '+91 98661 11001',
+                                    context: `Society Portal · Specialists (${lab.specialty})`,
+                                    fallbackLoginRole: currentRole,
+                                  })
+                                }
+                                className="px-2.5 py-2.5 bg-gray-100 hover:bg-teal-50 text-gray-700 hover:text-teal-700 rounded-xl border border-gray-200 text-[10px] font-bold flex items-center gap-1 transition-all cursor-pointer"
+                                title="View Technician Contact"
                               >
-                                <Phone size={15} />
-                              </a>
+                                <Phone size={13} />
+                                <span>Contact</span>
+                              </button>
                             ) : (
                               <button
                                 type="button"
@@ -673,13 +697,25 @@ export const SocietySection: React.FC<SocietySectionProps> = ({
                               Request Society Quote / Tender
                             </button>
                             {user ? (
-                              <a
-                                href={`tel:${v.phone || '+919855512001'}`}
-                                className="p-2.5 bg-gray-100 hover:bg-blue-50 text-gray-700 hover:text-blue-700 rounded-xl border border-gray-200 transition-all flex items-center justify-center"
-                                title="Call Vendor"
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  openContactPopup({
+                                    targetId: v.id,
+                                    targetName: v.name,
+                                    targetRole: 'Society Maintenance Agency',
+                                    targetPhone: v.phone || '+91 98555 12001',
+                                    city: v.location,
+                                    context: `Society Portal · Agencies (${v.specialist})`,
+                                    fallbackLoginRole: currentRole,
+                                  })
+                                }
+                                className="px-2.5 py-2.5 bg-gray-100 hover:bg-blue-50 text-gray-700 hover:text-blue-700 rounded-xl border border-gray-200 text-[10px] font-bold flex items-center gap-1 transition-all cursor-pointer"
+                                title="View Agency Contact"
                               >
-                                <Phone size={15} />
-                              </a>
+                                <Phone size={13} />
+                                <span>Contact</span>
+                              </button>
                             ) : (
                               <button
                                 type="button"
@@ -870,13 +906,25 @@ export const SocietySection: React.FC<SocietySectionProps> = ({
                                 Book Dispatch
                               </button>
                               {user ? (
-                                <a
-                                  href={`tel:${veh.phone || '+919877733001'}`}
-                                  className="p-2 bg-gray-100 hover:bg-rose-50 text-gray-700 hover:text-rose-700 rounded-xl border border-gray-200 transition-all flex items-center justify-center"
-                                  title="Call Emergency Dispatch"
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    openContactPopup({
+                                      targetId: veh.id,
+                                      targetName: veh.name,
+                                      targetRole: 'Society Emergency Vehicle Dispatch',
+                                      targetPhone: veh.phone || '+91 98777 33001',
+                                      city: veh.location || 'Mumbai & Thane',
+                                      context: `Society Portal · Vehicles (${veh.availability})`,
+                                      fallbackLoginRole: currentRole,
+                                    })
+                                  }
+                                  className="px-2 py-2 bg-gray-100 hover:bg-rose-50 text-gray-700 hover:text-rose-700 rounded-xl border border-gray-200 text-[10px] font-bold flex items-center gap-1 transition-all cursor-pointer"
+                                  title="View Emergency Dispatch Contact"
                                 >
-                                  <Phone size={14} />
-                                </a>
+                                  <Phone size={12} />
+                                  <span>Contact</span>
+                                </button>
                               ) : (
                                 <button
                                   type="button"

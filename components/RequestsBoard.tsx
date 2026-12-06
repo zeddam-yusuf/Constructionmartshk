@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth, maskPhone, requestLoginPrompt } from '../services/auth';
+import { openContactPopup } from '../services/contactLogs';
 
 // ---------- Data model ----------
 
@@ -484,19 +485,27 @@ const RequestCard = ({ req, isAuthenticated }: { req: WorkRequest; isAuthenticat
           <p className="text-xs font-bold text-gray-800 truncate">{req.userName}</p>
           <p className="text-[10px] text-gray-400">
             {ROLE_LABELS[req.userRole] || req.userRole}
-            {req.userPhone ? ` · ${isAuthenticated ? req.userPhone : maskPhone(req.userPhone)}` : ''}
+            {req.userPhone ? ` · ${maskPhone(req.userPhone)}` : ''}
           </p>
         </div>
         {req.userPhone && (
           isAuthenticated ? (
-            <a
-              href={`https://wa.me/${String(req.userPhone).replace(/[^0-9]/g, '')}`}
-              target="_blank"
-              rel="noreferrer"
-              className="shrink-0 flex items-center gap-1.5 bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors"
+            <button
+              type="button"
+              onClick={() =>
+                openContactPopup({
+                  targetId: req.userId || req.id,
+                  targetName: req.userName,
+                  targetRole: ROLE_LABELS[req.userRole] || req.userRole,
+                  targetPhone: req.userPhone,
+                  city: req.location,
+                  context: `Requests Board: ${req.title || req.requirementCategory || 'Requirement'}`,
+                })
+              }
+              className="shrink-0 flex items-center gap-1.5 bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer"
             >
-              <Phone size={12} /> Contact
-            </a>
+              <Phone size={12} /> View Contact
+            </button>
           ) : (
             <button
               type="button"

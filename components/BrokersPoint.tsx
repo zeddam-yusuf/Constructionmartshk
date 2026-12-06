@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { saveSubmission } from '../services/supabase';
-import { useAuth, requestLoginPrompt } from '../services/auth';
+import { useAuth, maskPhone, requestLoginPrompt } from '../services/auth';
+import { openContactPopup } from '../services/contactLogs';
 import { 
   Building2, 
   MapPin, 
@@ -836,13 +837,24 @@ export const BrokersPoint: React.FC = () => {
                     <div className="border-t border-gray-150 pt-4 space-y-2">
                       <p className="text-[10px] text-gray-400 text-center font-bold uppercase tracking-wider">Immediate Agent Hotline</p>
                       {user ? (
-                        <a 
-                          href="tel:+919876543210" 
-                          className="flex items-center justify-center gap-2 w-full py-2 border border-gray-200 hover:bg-gray-50 text-xs font-black text-slate-700 rounded-xl transition-all"
+                        <button
+                          type="button"
+                          onClick={() =>
+                            openContactPopup({
+                              targetId: `broker-${selectedProperty.id}`,
+                              targetName: `${selectedProperty.developer} · Head Broker Desk`,
+                              targetRole: 'BROKER',
+                              targetPhone: '+91 98765 43210',
+                              city: selectedProperty.location,
+                              context: `Brokers Point: ${selectedProperty.title}`,
+                              fallbackLoginRole: 'BROKER',
+                            })
+                          }
+                          className="flex items-center justify-center gap-2 w-full py-2 border border-gray-200 hover:bg-gray-50 text-xs font-black text-slate-700 rounded-xl transition-all cursor-pointer"
                         >
                           <Phone size={14} className="text-orange-600" />
-                          Call Head Broker: +91 98765 43210
-                        </a>
+                          <span>{maskPhone('+91 98765 43210')} · View Head Broker Contact</span>
+                        </button>
                       ) : (
                         <button
                           type="button"

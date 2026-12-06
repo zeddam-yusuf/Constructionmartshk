@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { UserRole } from '../../types';
 import { useAuth, requestLoginPrompt } from '../../services/auth';
+import { openContactPopup } from '../../services/contactLogs';
 
 interface InteriorSectionProps {
   currentRole?: UserRole | null;
@@ -501,13 +502,25 @@ export const InteriorSection: React.FC<InteriorSectionProps> = ({
                                 <span>Book Consultant / Hire</span>
                               </button>
                               {user ? (
-                                <a
-                                  href={`tel:${eng.phone || '+919820112345'}`}
-                                  className="p-2.5 bg-gray-100 hover:bg-amber-50 text-gray-700 hover:text-amber-700 rounded-xl border border-gray-200 transition-all flex items-center justify-center"
-                                  title="Call Engineer"
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    openContactPopup({
+                                      targetId: eng.id,
+                                      targetName: eng.name,
+                                      targetRole: 'Interior Designer / Engineer',
+                                      targetPhone: eng.phone || '+91 98201 12345',
+                                      city: eng.location,
+                                      context: `Interior Portal · Designers (${eng.specialty})`,
+                                      fallbackLoginRole: currentRole,
+                                    })
+                                  }
+                                  className="px-2.5 py-2.5 bg-gray-100 hover:bg-amber-50 text-gray-700 hover:text-amber-700 rounded-xl border border-gray-200 text-[10px] font-bold flex items-center gap-1 transition-all cursor-pointer"
+                                  title="View Contact"
                                 >
-                                  <Phone size={15} />
-                                </a>
+                                  <Phone size={13} />
+                                  <span>Contact</span>
+                                </button>
                               ) : (
                                 <button
                                   type="button"
@@ -595,13 +608,24 @@ export const InteriorSection: React.FC<InteriorSectionProps> = ({
                               Book / Request Quote
                             </button>
                             {user ? (
-                              <a
-                                href={`tel:${lab.phone || '+919811100001'}`}
-                                className="p-2.5 bg-gray-100 hover:bg-teal-50 text-gray-700 hover:text-teal-700 rounded-xl border border-gray-200 transition-all flex items-center justify-center"
-                                title="Call Crew Lead"
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  openContactPopup({
+                                    targetId: lab.id,
+                                    targetName: lab.name,
+                                    targetRole: 'Interior Artisan Crew',
+                                    targetPhone: lab.phone || '+91 98111 00001',
+                                    context: `Interior Portal · Artisans (${lab.specialty})`,
+                                    fallbackLoginRole: currentRole,
+                                  })
+                                }
+                                className="px-2.5 py-2.5 bg-gray-100 hover:bg-teal-50 text-gray-700 hover:text-teal-700 rounded-xl border border-gray-200 text-[10px] font-bold flex items-center gap-1 transition-all cursor-pointer"
+                                title="View Crew Contact"
                               >
-                                <Phone size={15} />
-                              </a>
+                                <Phone size={13} />
+                                <span>Contact</span>
+                              </button>
                             ) : (
                               <button
                                 type="button"
@@ -682,13 +706,25 @@ export const InteriorSection: React.FC<InteriorSectionProps> = ({
                               Request Interior Quote
                             </button>
                             {user ? (
-                              <a
-                                href={`tel:${v.phone || '+919822211101'}`}
-                                className="p-2.5 bg-gray-100 hover:bg-sky-50 text-gray-700 hover:text-sky-700 rounded-xl border border-gray-200 transition-all flex items-center justify-center"
-                                title="Call Vendor"
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  openContactPopup({
+                                    targetId: v.id,
+                                    targetName: v.name,
+                                    targetRole: 'Interior Studio / Vendor',
+                                    targetPhone: v.phone || '+91 98222 11101',
+                                    city: v.location,
+                                    context: `Interior Portal · Studios (${v.specialist})`,
+                                    fallbackLoginRole: currentRole,
+                                  })
+                                }
+                                className="px-2.5 py-2.5 bg-gray-100 hover:bg-sky-50 text-gray-700 hover:text-sky-700 rounded-xl border border-gray-200 text-[10px] font-bold flex items-center gap-1 transition-all cursor-pointer"
+                                title="View Vendor Contact"
                               >
-                                <Phone size={15} />
-                              </a>
+                                <Phone size={13} />
+                                <span>Contact</span>
+                              </button>
                             ) : (
                               <button
                                 type="button"
@@ -879,13 +915,25 @@ export const InteriorSection: React.FC<InteriorSectionProps> = ({
                                 Book Dispatch
                               </button>
                               {user ? (
-                                <a
-                                  href={`tel:${veh.phone || '+919930110001'}`}
-                                  className="p-2 bg-gray-100 hover:bg-rose-50 text-gray-700 hover:text-rose-700 rounded-xl border border-gray-200 transition-all flex items-center justify-center"
-                                  title="Call Logistics Hub"
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    openContactPopup({
+                                      targetId: veh.id,
+                                      targetName: veh.name,
+                                      targetRole: 'Interior Logistics Dispatch',
+                                      targetPhone: veh.phone || '+91 99301 10001',
+                                      city: veh.location || 'Mumbai West',
+                                      context: `Interior Portal · Vehicles (${veh.availability})`,
+                                      fallbackLoginRole: currentRole,
+                                    })
+                                  }
+                                  className="px-2 py-2 bg-gray-100 hover:bg-rose-50 text-gray-700 hover:text-rose-700 rounded-xl border border-gray-200 text-[10px] font-bold flex items-center gap-1 transition-all cursor-pointer"
+                                  title="View Logistics Contact"
                                 >
-                                  <Phone size={14} />
-                                </a>
+                                  <Phone size={12} />
+                                  <span>Contact</span>
+                                </button>
                               ) : (
                                 <button
                                   type="button"

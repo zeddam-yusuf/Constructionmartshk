@@ -147,7 +147,8 @@ export const saveSubmission = async (type: string, data: any) => {
       type === 'property' ? 'properties' :
       type === 'job' ? 'jobs' :
       type === 'application' ? 'applications' :
-      type === 'service_request' ? 'service_requests' : null;
+      type === 'service_request' ? 'service_requests' :
+      type === 'contact_view' ? 'contact_views' : null;
 
     if (specificTable) {
       try {

@@ -23,6 +23,7 @@ import {
 import { UserRole } from '../types';
 import { fetchAllBookings, saveBooking, removeBooking } from '../services/supabase';
 import { useAuth, maskPhone, requestLoginPrompt } from '../services/auth';
+import { openContactPopup } from '../services/contactLogs';
 
 interface HourlyBooking {
   id: string;
@@ -535,10 +536,25 @@ export const InstantLaboursSection: React.FC<InstantLaboursSectionProps> = ({ cu
                                 </p>
                                 {bk.status === 'finalized' && bk.phone && (
                                   authUser ? (
-                                    <p className="text-xs text-green-700 font-extrabold flex items-center gap-1.5 mt-1">
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        openContactPopup({
+                                          targetId: bk.id,
+                                          targetName: bk.labourWhoConfirmed || 'Confirmed Crew',
+                                          targetRole: 'LABOUR',
+                                          targetPhone: bk.phone,
+                                          city: bk.location,
+                                          context: `Instant Labour Dispatch: ${bk.laborType}`,
+                                          fallbackLoginRole: currentRole,
+                                        });
+                                      }}
+                                      className="text-xs text-green-800 bg-green-50 border border-green-200 hover:bg-green-100 px-2.5 py-1 rounded-lg font-extrabold flex items-center gap-1.5 mt-1.5 transition-colors cursor-pointer"
+                                    >
                                       <PhoneCall size={12} />
-                                      Contact Representative: {bk.phone}
-                                    </p>
+                                      Contact: {maskPhone(bk.phone)} · View Contact
+                                    </button>
                                   ) : (
                                     <button
                                       type="button"

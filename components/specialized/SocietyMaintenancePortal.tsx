@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { saveSubmission } from '../../services/supabase';
 import { useAuth, maskPhone, requestLoginPrompt } from '../../services/auth';
+import { openContactPopup } from '../../services/contactLogs';
 import { 
   Wrench, 
   ShieldCheck, 
@@ -237,23 +238,23 @@ export const SocietyMaintenancePortal: React.FC = () => {
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {authUser ? (
-            <>
-              <a
-                href="tel:9326294480"
-                className="px-4 py-2 bg-white text-rose-700 hover:bg-rose-50 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 shadow-md active:scale-95"
-              >
-                <Phone size={14} />
-                <span>Call 9326294480 SOS</span>
-              </a>
-              <a
-                href="https://wa.me/9326294480?text=Urgent%20Society%20Breakdown%20Assistance%20Required"
-                target="_blank"
-                rel="noreferrer"
-                className="px-4 py-2 bg-black/30 hover:bg-black/50 text-white rounded-xl text-xs font-bold transition-all"
-              >
-                WhatsApp SOS
-              </a>
-            </>
+            <button
+              type="button"
+              onClick={() =>
+                openContactPopup({
+                  targetId: 'society-sos-helpdesk',
+                  targetName: '24/7 Society Emergency Breakdown Helpdesk',
+                  targetRole: 'SOCIETY_MAINTENANCE',
+                  targetPhone: '9326294480',
+                  context: 'Society Maintenance · Emergency SOS Desk',
+                  fallbackLoginRole: 'SOCIETY_MAINTENANCE',
+                })
+              }
+              className="px-4 py-2 bg-white text-rose-700 hover:bg-rose-50 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 shadow-md active:scale-95 cursor-pointer"
+            >
+              <Phone size={14} />
+              <span>{maskPhone('9326294480')} · View SOS Contact</span>
+            </button>
           ) : (
             <button
               type="button"

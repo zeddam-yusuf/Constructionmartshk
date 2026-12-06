@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { saveSubmission } from '../services/supabase';
 import { useProfile, ProfilePrompt } from '../services/profile';
 import { useAuth, maskPhone, requestLoginPrompt } from '../services/auth';
+import { openContactPopup } from '../services/contactLogs';
 import pmcSymbolImg from '../src/assets/images/consultant_sym_1791229107643.jpg';
 import { 
   User, 
@@ -665,9 +666,25 @@ export function PMCProfile() {
             <div className="flex items-center justify-between gap-2">
               <span>Hotline Consultation:</span>
               {authUser ? (
-                <a href="tel:+919820511980" className="text-white hover:text-orange-300 font-bold underline">
-                  +91 98205 11980
-                </a>
+                <button
+                  type="button"
+                  onClick={() =>
+                    openContactPopup({
+                      targetId: 'pmc-hotline-1',
+                      targetName: companyName || leadConsultant || 'PMC Consultation Desk',
+                      targetRole: 'PMC',
+                      targetPhone: phone || '+91 98205 11980',
+                      targetEmail: email || undefined,
+                      city: location,
+                      context: 'PMC Consultation Hotline',
+                      fallbackLoginRole: 'PMC',
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-600/20 border border-orange-500/40 text-orange-300 hover:bg-orange-600/30 font-bold transition-colors cursor-pointer"
+                >
+                  <Phone size={11} />
+                  <span>{maskPhone(phone || '+919820511980')} · View Contact</span>
+                </button>
               ) : (
                 <button
                   type="button"

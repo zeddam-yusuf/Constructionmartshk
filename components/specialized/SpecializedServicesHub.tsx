@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { saveSubmission } from '../../services/supabase';
 import { useAuth, requestLoginPrompt } from '../../services/auth';
+import { openContactPopup } from '../../services/contactLogs';
 import { 
   Zap, 
   Wrench, 
@@ -952,12 +953,21 @@ export const BuildingAuditServicePortal: React.FC = () => {
                     requestLoginPrompt('BUILDING_AUDIT', 'login');
                     return;
                   }
-                  setAuditActionMsg(`Audit Report / Quotation requested from ${item.name}. Contact unlocked.`);
+                  openContactPopup({
+                    targetId: item.id,
+                    targetName: item.name,
+                    targetRole: 'Building Audit & Testing Lab',
+                    targetPhone: '+91 98204 55110',
+                    city: item.location,
+                    context: `Building Audit Portal: ${item.title}`,
+                    fallbackLoginRole: 'BUILDING_AUDIT',
+                  });
+                  setAuditActionMsg(`Audit Report / Quotation requested from ${item.name}.`);
                 }}
-                className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-gray-800 text-xs font-black rounded-xl transition-all text-center flex items-center justify-center gap-1"
+                className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-gray-800 text-xs font-black rounded-xl transition-all text-center flex items-center justify-center gap-1 cursor-pointer"
               >
-                {!authUser && <Lock size={11} />}
-                <span>{authUser ? 'Request Audit Report' : 'Login for Contact'}</span>
+                {authUser ? <Phone size={11} /> : <Lock size={11} />}
+                <span>{authUser ? 'View Contact' : 'Login for Contact'}</span>
               </button>
               <button
                 type="button"
@@ -1513,12 +1523,21 @@ export const LegalLiaisonServicePortal: React.FC = () => {
                     requestLoginPrompt('LEGAL_LIAISON', 'login');
                     return;
                   }
-                  setLegalActionMsg(`Legal Opinion request sent to ${consultant.name}. Chamber contact details unlocked.`);
+                  openContactPopup({
+                    targetId: consultant.id,
+                    targetName: consultant.name,
+                    targetRole: consultant.type === 'legal' ? 'Legal Advocate' : 'Liaison Consultant',
+                    targetPhone: '+91 98330 42190',
+                    city: consultant.location,
+                    context: `Legal & Liaison Portal: ${consultant.title}`,
+                    fallbackLoginRole: 'LEGAL_LIAISON',
+                  });
+                  setLegalActionMsg(`Legal Opinion request sent to ${consultant.name}.`);
                 }}
                 className="py-2.5 px-3 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer active:scale-95"
               >
-                {authUser ? <FileText size={14} /> : <Lock size={14} />}
-                <span>{authUser ? 'Request Opinion' : 'Login for Contact'}</span>
+                {authUser ? <Phone size={14} /> : <Lock size={14} />}
+                <span>{authUser ? 'View Contact' : 'Login for Contact'}</span>
               </button>
               <button
                 type="button"
@@ -2306,23 +2325,32 @@ export const PropertyBazarServicePortal: React.FC = () => {
                   return;
                 }
                 setInquirySentId(item.id);
+                openContactPopup({
+                  targetId: item.id,
+                  targetName: `${item.category} Owner / Advisor`,
+                  targetRole: 'PROPERTY_BAZAR',
+                  targetPhone: '+91 98198 71203',
+                  city: item.location,
+                  context: `Property Bazar: ${item.title}`,
+                  fallbackLoginRole: 'PROPERTY_BAZAR',
+                });
               }}
               className="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
             >
               {inquirySentId === item.id ? (
                 <>
                   <CheckCircle2 size={14} />
-                  Callback Requested — Owner / Advisor Notified
+                  View Owner Contact Again
                 </>
               ) : authUser ? (
                 <>
                   <Phone size={13} />
-                  Request Site Visit & Floor Plan
+                  View Owner Contact &amp; Book Visit
                 </>
               ) : (
                 <>
                   <Lock size={13} />
-                  Login to Unlock Owner Contact & Book Visit
+                  Login to Unlock Owner Contact &amp; Book Visit
                 </>
               )}
             </button>

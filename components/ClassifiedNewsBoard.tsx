@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { dbListUsers, StoredUser } from '../services/store';
 import { saveSubmission, fetchAllSubmissions } from '../services/supabase';
+import { openContactPopup } from '../services/contactLogs';
 import { listLocalWorkRequests } from './RequestsBoard';
 
 export type ClassifiedGroup =
@@ -454,7 +455,7 @@ export const ClassifiedNewsBoard: React.FC<ClassifiedNewsBoardProps> = ({
             Browse full details of companies, landowners, material suppliers, civil engineers, contractors, and properties.{' '}
             {isAuthenticated ? (
               <span className="font-semibold text-emerald-800">
-                Your profile is active — all direct phone numbers and emails are unlocked below.
+                Your profile is active — click View Contact on any listing to reveal verified phone &amp; email details.
               </span>
             ) : (
               <span className="font-semibold text-orange-800">
@@ -585,48 +586,43 @@ export const ClassifiedNewsBoard: React.FC<ClassifiedNewsBoardProps> = ({
                   </p>
                 </div>
 
-                {/* Contact Desk — Profile Gated for Guests */}
+                {/* Contact Desk — Masked in Card, Revealed via Popup & Logged */}
                 <div className="mt-4 pt-3.5 border-t border-stone-200">
-                  {isAuthenticated ? (
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="font-mono-tab font-bold text-stone-900 flex items-center gap-1.5">
-                          <Phone size={13} className="text-emerald-700 shrink-0" />
-                          {item.phone}
-                        </span>
-                        <span className="text-stone-500 truncate flex items-center gap-1">
-                          <Mail size={12} className="shrink-0" />
-                          <span className="truncate">{item.email}</span>
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <a
-                          href={`tel:${digitsOnly}`}
-                          className="py-2 px-3 bg-stone-900 hover:bg-stone-800 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
-                        >
-                          <Phone size={13} />
-                          <span>Call Direct</span>
-                        </a>
-                        <a
-                          href={`https://wa.me/${waNumber}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="py-2 px-3 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
-                        >
-                          <MessageSquare size={13} />
-                          <span>WhatsApp</span>
-                        </a>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between gap-2 text-xs text-stone-500">
-                        <span className="font-mono-tab flex items-center gap-1.5">
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 text-xs text-stone-500">
+                      <span className="font-mono-tab flex items-center gap-1.5">
+                        {isAuthenticated ? (
+                          <Phone size={12} className="text-emerald-700 shrink-0" />
+                        ) : (
                           <Lock size={12} className="text-orange-700 shrink-0" />
-                          {maskPhone(item.phone)}
-                        </span>
+                        )}
+                        {maskPhone(item.phone)}
+                      </span>
+                      <span className="truncate flex items-center gap-1">
+                        <Mail size={12} className="shrink-0" />
                         <span className="truncate">{maskEmail(item.email)}</span>
-                      </div>
+                      </span>
+                    </div>
+                    {isAuthenticated ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openContactPopup({
+                            targetId: item.id,
+                            targetName: item.companyOrPerson,
+                            targetRole: item.entityType,
+                            targetPhone: item.phone,
+                            targetEmail: item.email,
+                            city: item.city,
+                            context: `Classifieds: ${item.headline}`,
+                          })
+                        }
+                        className="w-full py-2 px-3 bg-stone-900 hover:bg-stone-800 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <Phone size={13} />
+                        <span>View Contact Details</span>
+                      </button>
+                    ) : (
                       <button
                         type="button"
                         onClick={onRequireProfile}
@@ -635,8 +631,8 @@ export const ClassifiedNewsBoard: React.FC<ClassifiedNewsBoardProps> = ({
                         <UserPlus size={14} />
                         <span>Create Profile to View Contact</span>
                       </button>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
               </article>
             );

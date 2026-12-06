@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Quotation, QuotationItem, ActivityRate, MaterialRate, Vendor, Project } from '../types';
-import { Plus, Trash2, Printer, Send, Calculator, MapPin, FileText, Search, Lock } from 'lucide-react';
+import { Plus, Trash2, Printer, Send, Calculator, MapPin, FileText, Search, Lock, Phone } from 'lucide-react';
 import Logo from './Logo';
 import { useAuth, maskPhone, maskEmail, requestLoginPrompt } from '../services/auth';
+import { openContactPopup } from '../services/contactLogs';
 
 interface QuotationGeneratorProps {
   vendor: Vendor;
@@ -166,7 +167,24 @@ const QuotationGenerator: React.FC<QuotationGeneratorProps> = ({
                      <h2 className="text-2xl font-black text-gray-900 mb-1">{vendor.name}</h2>
                      <p className="text-sm text-gray-500">{vendor.specialty} Specialist</p>
                      {authUser ? (
-                       <p className="text-xs text-gray-400 mt-1">{vendor.phone} • {vendor.email}</p>
+                       <button
+                         type="button"
+                         onClick={() =>
+                           openContactPopup({
+                             targetId: vendor.id,
+                             targetName: vendor.name,
+                             targetRole: 'VENDOR',
+                             targetPhone: vendor.phone,
+                             targetEmail: vendor.email,
+                             city: vendor.region,
+                             context: `Quotation Preview (${vendor.specialty})`,
+                           })
+                         }
+                         className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 px-2.5 py-1 rounded-lg mt-1.5 hover:bg-slate-100 transition-colors cursor-pointer"
+                       >
+                         <Phone size={11} className="text-orange-600" />
+                         <span>{maskPhone(vendor.phone)} • {maskEmail(vendor.email)} · View Contact</span>
+                       </button>
                      ) : (
                        <button
                          type="button"

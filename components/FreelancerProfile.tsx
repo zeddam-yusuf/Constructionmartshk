@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { saveSubmission } from '../services/supabase';
 import { useProfile, ProfilePrompt } from '../services/profile';
 import { useAuth, maskPhone, maskEmail, requestLoginPrompt } from '../services/auth';
+import { openContactPopup } from '../services/contactLogs';
 import freelancerSymbolImg from '../src/assets/images/architect_symbol_1790965373365.jpg';
 import { 
   User, 
@@ -554,27 +555,36 @@ export function FreelancerProfile() {
             )}
 
             <div className="mt-6 pt-4 border-t border-zinc-800 space-y-2 text-[11px] text-zinc-400">
-              {authUser ? (
-                <>
-                  <p className="flex items-center gap-2">
-                    <Phone size={13} className="text-amber-400" />
-                    <span>Direct Contact: {phone || 'Not shared yet'}</span>
-                  </p>
-                  <p className="flex items-center gap-2">
-                    <Mail size={13} className="text-amber-400" />
-                    <span>Email: {email || 'Not shared yet'}</span>
-                  </p>
-                </>
-              ) : (
-                <div className="space-y-2">
-                  <p className="flex items-center gap-2">
-                    <Phone size={13} className="text-amber-400" />
-                    <span>Direct Contact: {maskPhone(phone || '+91 98220 11220')}</span>
-                  </p>
-                  <p className="flex items-center gap-2">
-                    <Mail size={13} className="text-amber-400" />
-                    <span>Email: {maskEmail(email || 'consultant@consmart.in')}</span>
-                  </p>
+              <div className="space-y-2">
+                <p className="flex items-center gap-2">
+                  <Phone size={13} className="text-amber-400" />
+                  <span>Direct Contact: {maskPhone(phone || '+91 98220 11220')}</span>
+                </p>
+                <p className="flex items-center gap-2">
+                  <Mail size={13} className="text-amber-400" />
+                  <span>Email: {maskEmail(email || 'consultant@consmart.in')}</span>
+                </p>
+                {authUser ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openContactPopup({
+                        targetId: 'freelancer-consultant-1',
+                        targetName: name || 'Freelance Consultant',
+                        targetRole: 'FREELANCER',
+                        targetPhone: phone || '+91 98220 11220',
+                        targetEmail: email || 'consultant@consmart.in',
+                        city: location,
+                        context: 'Freelancer Consultant Desk',
+                        fallbackLoginRole: 'FREELANCER',
+                      })
+                    }
+                    className="w-full mt-1 py-2 px-3 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 hover:bg-amber-500/30 font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Phone size={12} />
+                    <span>View Direct Contact</span>
+                  </button>
+                ) : (
                   <button
                     type="button"
                     onClick={() => requestLoginPrompt('FREELANCER', 'login')}
@@ -583,8 +593,8 @@ export function FreelancerProfile() {
                     <Lock size={12} />
                     <span>Login to View Direct Contact</span>
                   </button>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </div>
         </div>
