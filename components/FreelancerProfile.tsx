@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { saveSubmission } from '../services/supabase';
 import { useProfile, ProfilePrompt } from '../services/profile';
 import { useAuth, maskPhone, maskEmail, requestLoginPrompt } from '../services/auth';
-import freelancerSymbolImg from '../src/assets/images/freelancer_symbol_1785171686295.jpg';
+import freelancerSymbolImg from '../src/assets/images/architect_symbol_1790965373365.jpg';
 import { 
   User, 
   MapPin, 

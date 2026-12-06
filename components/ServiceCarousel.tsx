@@ -1,5 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
+import homeInteriorsImg from '../src/assets/images/home_interiors_sym_1796238128000.jpg';
+import developerBuilderImg from '../src/assets/images/developer_builder_card_1796574408889.jpg';
+import redevelopmentImg from '../src/assets/images/redevelopment_card_1796574406455.jpg';
+import contractorVendorImg from '../src/assets/images/contractor_vendor_card_1796574408278.jpg';
+import labourTeamImg from '../src/assets/images/labour_team_card_1796574408493.jpg';
+import architectDraftImg from '../src/assets/images/architect.jpg';
 
 export interface CarouselItem {
   id: number;
@@ -15,7 +21,7 @@ const DEFAULT_ITEMS: CarouselItem[] = [
     id: 1,
     title: "Luxury Villa Renovation",
     category: "Interior & Renovation",
-    image: "/src/assets/images/interior.jpg",
+    image: homeInteriorsImg,
     rating: 5,
     description: "Complete interior overhaul including smart home integration and marble flooring."
   },
@@ -23,7 +29,7 @@ const DEFAULT_ITEMS: CarouselItem[] = [
     id: 2,
     title: "Skyline Corporate Tower",
     category: "Construction Services",
-    image: "/src/assets/images/builder.jpg",
+    image: developerBuilderImg,
     rating: 5,
     description: "Structural framework and glass facade installation for a 20-story complex."
   },
@@ -31,7 +37,7 @@ const DEFAULT_ITEMS: CarouselItem[] = [
     id: 3,
     title: "Building Repair & Structural Restoration",
     category: "Building Society Services",
-    image: "/src/assets/images/building_repair_1782069406615.jpg",
+    image: redevelopmentImg,
     rating: 5,
     description: "Comprehensive exterior plastering, structural concrete repairs, waterproofing, and high-rise scaffolding."
   },
@@ -39,7 +45,7 @@ const DEFAULT_ITEMS: CarouselItem[] = [
     id: 4,
     title: "Hassle-Free Labour Provision",
     category: "Labor & Placement Services",
-    image: "/src/assets/images/hassle_free_labour_1782069648076.jpg",
+    image: contractorVendorImg,
     rating: 5,
     description: "Reliable and fully vetted contract laborers for major projects, completely managed and supported by Construction Mart SHK."
   },
@@ -47,7 +53,7 @@ const DEFAULT_ITEMS: CarouselItem[] = [
     id: 5,
     title: "Instant Labour (Labour Naka) Provision",
     category: "On-Demand Resource Care",
-    image: "/src/assets/images/instant_labour_ready_1782069663895.jpg",
+    image: labourTeamImg,
     rating: 5,
     description: "Rapid dispatch of skilled masons, civil carpenters, steel fitters, and helpers directly to your active construction sites."
   },
@@ -55,7 +61,7 @@ const DEFAULT_ITEMS: CarouselItem[] = [
     id: 6,
     title: "Architectural Blueprints & Kitchen Planning",
     category: "Home Services",
-    image: "/src/assets/images/architect.jpg",
+    image: architectDraftImg,
     rating: 5,
     description: "Custom cabinetry, modular kitchen layouts, and interior execution with 0% commission direct contacts."
   }

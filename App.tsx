@@ -22,18 +22,20 @@ import { listLocalWorkRequests, WorkRequest } from './components/RequestsBoard';
 import { useAuth, isNoPasswordRole, requestLoginPrompt, maskPhone, maskEmail } from './services/auth';
 import { AuthScreen } from './components/AuthScreen';
 import { SuperAdminPanel } from './components/SuperAdminPanel';
-import developerSymbolImg from './src/assets/images/developer_symbol_1785094433237.jpg';
-import vendorSymbolImg from './src/assets/images/vendor_symbol_1785094447958.jpg';
-import labourSymbolImg from './src/assets/images/labour_symbol_1785094461353.jpg';
-import supplierSymbolImg from './src/assets/images/supplier_symbol_1785094473667.jpg';
-import jobSymbolImg from './src/assets/images/job_symbol_1785094488725.jpg';
-import freelancerSymbolImg from './src/assets/images/freelancer_symbol_1785171686295.jpg';
-import pmcSymbolImg from './src/assets/images/pmc_symbol_1785866168151.jpg';
-import brokerSymbolImg from './src/assets/images/broker_symbol_1785866178809.jpg';
+import developerSymbolImg from './src/assets/images/developer_builder_card_1796574408889.jpg';
+import vendorSymbolImg from './src/assets/images/contractor_vendor_card_1796574408278.jpg';
+import labourSymbolImg from './src/assets/images/labour_team_card_1796574408493.jpg';
+import supplierSymbolImg from './src/assets/images/material_symbol_1790965413299.jpg';
+import jobSymbolImg from './src/assets/images/engineering_staff_card.svg';
+import freelancerSymbolImg from './src/assets/images/architect_symbol_1790965373365.jpg';
+import pmcSymbolImg from './src/assets/images/consultant_sym_1791229107643.jpg';
+import brokerSymbolImg from './src/assets/images/property_bazar_sym_1796058253594.jpg';
+import landOwnerSymbolImg from './src/assets/images/land_owner_card_1796574405391.jpg';
+import channelPartnerSymbolImg from './src/assets/images/channel_partner_card.svg';
 import mepSymbolImg from './src/assets/images/mep_symbol_1791229079402.jpg';
 import architectSymbolImg from './src/assets/images/architect_sym_1791229121013.jpg';
 import rmcSymbolImg from './src/assets/images/rmc_plant_symbol_1791229051080.jpg';
-import consultantSymbolImg from './src/assets/images/consultant_sym_1791229107643.jpg';
+import consultantSymbolImg from './src/assets/images/consultant_symbol_1790965398851.jpg';
 import constructionFactorySymbolImg from './src/assets/images/const_factory_sym_1791229065350.jpg';
 import civilCoachingSymbolImg from './src/assets/images/civil_coach_sym_1791229095620.jpg';
 import exhibitionSymbolImg from './src/assets/images/exhibition_sym_1792495673417.jpg';
@@ -43,8 +45,9 @@ import structuralAuditorSymbolImg from './src/assets/images/structural_auditor_s
 import homeInteriorsSymbolImg from './src/assets/images/home_interiors_sym_1796238128000.jpg';
 import homeServicesSymbolImg from './src/assets/images/home_services_sym_1796058253083.jpg';
 import propertyBazarSymbolImg from './src/assets/images/property_bazar_sym_1796058253594.jpg';
-import builderImg from './src/assets/images/builder.jpg';
-import buildingRepairImg from './src/assets/images/building_repair_1782069406615.jpg';
+import builderImg from './src/assets/images/investor_partner_card_1796574406893.jpg';
+import redevelopmentCardImg from './src/assets/images/redevelopment_card_1796574406455.jpg';
+import buildingRepairImg from './src/assets/images/society_maintenance_card.svg';
 import { SpecializedServicePagesSection } from './components/specialized/SpecializedServicePagesSection';
 import { InvestorFinancePortal } from './components/specialized/InvestorFinancePortal';
 import { SocietyRedevelopmentPortal } from './components/specialized/SocietyRedevelopmentPortal';
@@ -535,7 +538,7 @@ const LANDING_ADS: CarouselItem[] = [
     id: 103,
     title: "Society Maintenance",
     category: "Hassle Free",
-    image: "/src/assets/images/building_repair_1782069406615.jpg",
+    image: buildingRepairImg,
     description: "Comprehensive maintenance packages for building societies. Security, cleaning, and gardening.",
     rating: 4
   }
@@ -546,7 +549,7 @@ const JOB_VACANCIES_SLIDES: CarouselItem[] = [
     id: 501,
     title: "Civil Engineer & Project Consultant",
     category: "Site & Technical Careers",
-    image: "/src/assets/images/job_civil_engineer_1782070226038.jpg",
+    image: jobSymbolImg,
     description: "Seeking experienced Civil Engineers and structural technical consultants to supervise construction, site blueprints, and civil audits.",
     rating: 5
   },
@@ -554,7 +557,7 @@ const JOB_VACANCIES_SLIDES: CarouselItem[] = [
     id: 502,
     title: "Project Manager & MEP Engineer",
     category: "Construction Management",
-    image: "/src/assets/images/job_project_manager_1782070243610.jpg",
+    image: pmcSymbolImg,
     description: "Lead active on-site planning, structural execution, and MEP mechanical-electrical-plumbing coordination for multi-storey systems.",
     rating: 5
   },
@@ -562,7 +565,7 @@ const JOB_VACANCIES_SLIDES: CarouselItem[] = [
     id: 503,
     title: "Safety Officer & HSE Inspector",
     category: "Workplace Health & Safety",
-    image: "/src/assets/images/job_safety_officer_1782070261216.jpg",
+    image: structuralAuditorSymbolImg,
     description: "Enforce site protection procedures, scaffolding load checkmarks, worker gears, and certified civil safety regulations.",
     rating: 5
   },
@@ -570,7 +573,7 @@ const JOB_VACANCIES_SLIDES: CarouselItem[] = [
     id: 504,
     title: "Architect & CAD Draftsman Layouts",
     category: "Design & Architectural Drafts",
-    image: "/src/assets/images/job_architect_drafts_1782070276835.jpg",
+    image: architectSymbolImg,
     description: "Draft structural floor concepts, exterior design elevations, and build layout drafts to materialise master civil blueprints.",
     rating: 5
   }
@@ -781,7 +784,7 @@ export const HOMEPAGE_ROLE_ORDER: UserRole[] = [
 
 export const ROLE_SYMBOLS: Record<UserRole, { img: string; label: string; desc: string; order: number }> = {
   [UserRole.LAND_OWNER]: {
-    img: brokerSymbolImg,
+    img: landOwnerSymbolImg,
     label: 'Land / Plot Owner',
     desc: 'Joint Venture (JV/JD), outright sale, FSI calculation & monetization',
     order: 1
@@ -793,7 +796,7 @@ export const ROLE_SYMBOLS: Record<UserRole, { img: string; label: string; desc: 
     order: 2
   },
   [UserRole.SOCIETY_REDEVELOPMENT]: {
-    img: buildingRepairImg,
+    img: redevelopmentCardImg,
     label: 'Redevelopment projects',
     desc: 'Section 79A tendering, feasibility, PMC & Grade-A builder selection',
     order: 3
@@ -811,7 +814,7 @@ export const ROLE_SYMBOLS: Record<UserRole, { img: string; label: string; desc: 
     order: 5
   },
   [UserRole.CHANNEL_PARTNER]: {
-    img: brokerSymbolImg,
+    img: channelPartnerSymbolImg,
     label: 'Channel Partner',
     desc: 'Refer projects & clients, earn referral commissions',
     order: 6
@@ -1405,7 +1408,7 @@ const RoleSelection = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               {HOMEPAGE_ROLE_ORDER.filter((roleKey) => {
                 const q = visitorSearch.trim().toLowerCase();
                 if (!q) return true;
@@ -1418,88 +1421,56 @@ const RoleSelection = ({
               }).map((roleKey) => {
                 const idx = HOMEPAGE_ROLE_ORDER.indexOf(roleKey);
                 const item = ROLE_SYMBOLS[roleKey];
-                const isNoPass = isNoPasswordRole(roleKey);
                 return (
                   <div
                     key={roleKey}
-                    className="bg-white p-4 sm:p-5 rounded-2xl shadow-xs hover:shadow-xl transition-all duration-300 border border-gray-150 hover:border-orange-400 flex flex-col justify-between group relative overflow-hidden"
+                    className="bg-white rounded-2xl shadow-xs hover:shadow-xl transition-all duration-300 border border-gray-150 hover:border-orange-400 flex flex-col group relative overflow-hidden"
                   >
+                    {/* Top section: Full-width image */}
                     <div
-                      onClick={() => onBrowseRole?.(roleKey as UserRole)}
-                      className="cursor-pointer"
+                      onClick={() => onBrowseRole ? onBrowseRole(roleKey as UserRole) : onSelect(roleKey as UserRole)}
+                      className="w-full h-28 sm:h-40 lg:h-44 overflow-hidden bg-slate-100 relative cursor-pointer shrink-0 border-b border-gray-100"
                     >
-                      <div className="flex items-start gap-3.5 mb-3">
-                        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden shadow-sm ring-2 ring-gray-100 group-hover:ring-orange-500 transition-all shrink-0 relative">
-                          <img 
-                            src={item.img} 
-                            alt={item.label} 
-                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                          />
-                          <div className="absolute top-1 left-1 bg-black/75 backdrop-blur-xs text-white text-[10px] font-black px-1.5 py-0.5 rounded shadow-sm">
-                            #{idx + 1}
-                          </div>
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-baseline gap-1.5 mb-0.5">
-                            <span className="text-[11px] font-extrabold text-orange-600 shrink-0">
-                              {idx + 1})
-                            </span>
-                            <h3 className="text-sm sm:text-base font-extrabold text-gray-900 leading-snug group-hover:text-orange-600 transition-colors">
-                              {item.label}
-                            </h3>
-                          </div>
-                          <p className="text-[11px] text-gray-500 font-medium line-clamp-2 mt-0.5 leading-tight">
-                            {item.desc}
-                          </p>
-                        </div>
+                      <img 
+                        src={item.img} 
+                        alt={item.label} 
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <div className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-black/75 backdrop-blur-xs text-white text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded-lg shadow-sm">
+                        #{idx + 1}
                       </div>
                     </div>
 
-                    {/* Action buttons */}
-                    <div className="space-y-2 pt-3 border-t border-gray-100 mt-2">
+                    {/* Bottom section: Title, description & Browse Resources button */}
+                    <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-3">
+                      <div
+                        onClick={() => onBrowseRole ? onBrowseRole(roleKey as UserRole) : onSelect(roleKey as UserRole)}
+                        className="cursor-pointer space-y-1"
+                      >
+                        <div className="flex items-baseline gap-1">
+                          <span className="text-[11px] sm:text-xs font-extrabold text-orange-600 shrink-0">
+                            {idx + 1})
+                          </span>
+                          <h3 className="text-xs sm:text-sm md:text-base font-extrabold text-gray-900 leading-snug group-hover:text-orange-600 transition-colors line-clamp-2">
+                            {item.label}
+                          </h3>
+                        </div>
+                        <p className="text-[11px] sm:text-xs text-gray-500 font-medium line-clamp-2 leading-relaxed">
+                          {item.desc}
+                        </p>
+                      </div>
+
                       <button
                         type="button"
                         onClick={() => onBrowseRole ? onBrowseRole(roleKey as UserRole) : onSelect(roleKey as UserRole)}
-                        className="w-full py-2 px-3 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-95 cursor-pointer"
+                        className="w-full py-2 px-2.5 sm:px-4 bg-slate-900 hover:bg-orange-600 text-white rounded-xl text-[11px] sm:text-xs font-black transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-95 cursor-pointer"
                         title={`Browse ${item.label} resources without login (contacts hidden until login)`}
                       >
-                        <Search size={12} />
-                        <span>Browse Resources (No Login)</span>
-                        <ArrowRight size={12} />
+                        <Search size={12} className="shrink-0" />
+                        <span className="truncate">Browse Resources</span>
+                        <ArrowRight size={12} className="shrink-0" />
                       </button>
-
-                      {isNoPass ? (
-                        <button
-                          type="button"
-                          onClick={() => onSelect(roleKey as UserRole)}
-                          className="w-full py-1.5 px-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1 cursor-pointer"
-                          title={`${item.label} Login to View Contacts`}
-                        >
-                          <LogIn size={12} />
-                          <span>Login to Unlock Contacts</span>
-                        </button>
-                      ) : (
-                        <div className="grid grid-cols-2 gap-2">
-                          <button
-                            type="button"
-                            onClick={() => onSelect(roleKey as UserRole)}
-                            className="py-1.5 px-2.5 bg-orange-50 hover:bg-orange-600 text-orange-700 hover:text-white border border-orange-200 hover:border-orange-600 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                            title={`${item.label} Login`}
-                          >
-                            <LogIn size={12} />
-                            <span>Login</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleRegister(roleKey as UserRole)}
-                            className="py-1.5 px-2.5 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
-                            title={`${item.label} Registration`}
-                          >
-                            <UserPlus size={12} />
-                            <span>Register</span>
-                          </button>
-                        </div>
-                      )}
                     </div>
                   </div>
                 );

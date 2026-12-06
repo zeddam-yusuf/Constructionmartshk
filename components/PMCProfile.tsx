@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { saveSubmission } from '../services/supabase';
 import { useProfile, ProfilePrompt } from '../services/profile';
 import { useAuth, maskPhone, requestLoginPrompt } from '../services/auth';
-import pmcSymbolImg from '../src/assets/images/pmc_symbol_1785866168151.jpg';
+import pmcSymbolImg from '../src/assets/images/consultant_sym_1791229107643.jpg';
 import { 
   User, 
   MapPin, 

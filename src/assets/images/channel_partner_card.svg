@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <linearGradient id="cp-bg" x1="0" y1="0" x2="1280" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B192C"/>
+      <stop offset="55%" stop-color="#1E3A5F"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="cp-accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FB923C"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#cp-bg)"/>
+  <g opacity="0.14" stroke="#93C5FD" stroke-width="1.5">
+    <path d="M0 120H1280M0 240H1280M0 360H1280M0 480H1280M0 600H1280"/>
+    <path d="M160 0V720M320 0V720M480 0V720M640 0V720M800 0V720M960 0V720M1120 0V720"/>
+  </g>
+  <circle cx="960" cy="180" r="220" fill="#F97316" opacity="0.12"/>
+  <circle cx="300" cy="540" r="240" fill="#38BDF8" opacity="0.1"/>
+  <!-- Skyline Silhouette -->
+  <g fill="#162A45" stroke="#3B82F6" stroke-opacity="0.3" stroke-width="2">
+    <rect x="80" y="340" width="120" height="380" rx="6"/>
+    <rect x="220" y="250" width="150" height="470" rx="6"/>
+    <rect x="920" y="230" width="160" height="490" rx="6"/>
+    <rect x="1100" y="310" width="120" height="410" rx="6"/>
+  </g>
+  <!-- Network Links -->
+  <path d="M295 310 C420 220, 520 220, 640 340 C760 220, 860 220, 1000 290" stroke="url(#cp-accent)" stroke-width="6" stroke-dasharray="14 10" stroke-linecap="round"/>
+  <path d="M295 430 C440 500, 840 500, 1000 410" stroke="#38BDF8" stroke-width="4" stroke-opacity="0.7" stroke-dasharray="10 10" stroke-linecap="round"/>
+  <!-- Left Node Card: Developer / Client -->
+  <rect x="215" y="260" width="160" height="190" rx="20" fill="#0F2744" stroke="#60A5FA" stroke-width="3"/>
+  <circle cx="295" cy="322" r="28" fill="#1D4ED8"/>
+  <rect x="255" y="366" width="80" height="14" rx="7" fill="#93C5FD"/>
+  <rect x="268" y="392" width="54" height="12" rx="6" fill="#60A5FA" opacity="0.7"/>
+  <!-- Right Node Card: Mandate / Project -->
+  <rect x="920" y="245" width="160" height="190" rx="20" fill="#0F2744" stroke="#FB923C" stroke-width="3"/>
+  <rect x="962" y="285" width="76" height="64" rx="8" fill="#EA580C"/>
+  <rect x="976" y="300" width="16" height="16" rx="2" fill="#FFF7ED"/>
+  <rect x="1008" y="300" width="16" height="16" rx="2" fill="#FFF7ED"/>
+  <rect x="976" y="324" width="16" height="16" rx="2" fill="#FFF7ED"/>
+  <rect x="1008" y="324" width="16" height="16" rx="2" fill="#FFF7ED"/>
+  <rect x="955" y="368" width="90" height="14" rx="7" fill="#FED7AA"/>
+  <rect x="972" y="394" width="56" height="12" rx="6" fill="#FB923C" opacity="0.8"/>
+  <!-- Center Hub Badge -->
+  <circle cx="640" cy="350" r="108" fill="#1E293B" stroke="url(#cp-accent)" stroke-width="8"/>
+  <circle cx="640" cy="350" r="82" fill="url(#cp-accent)"/>
+  <path d="M598 352L628 380L686 322" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Floating Partner Accent Dots -->
+  <circle cx="465" cy="248" r="14" fill="#FB923C"/>
+  <circle cx="815" cy="248" r="14" fill="#FB923C"/>
+  <circle cx="640" cy="482" r="12" fill="#38BDF8"/>
+</svg>

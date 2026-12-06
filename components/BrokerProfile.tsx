@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { saveSubmission } from '../services/supabase';
 import { useProfile, ProfilePrompt } from '../services/profile';
 import { useAuth } from '../services/auth';
-import brokerSymbolImg from '../src/assets/images/broker_symbol_1785866178809.jpg';
+import brokerSymbolImg from '../src/assets/images/property_bazar_sym_1796058253594.jpg';
 import { BrokersPoint } from './BrokersPoint';
 import { 
   Building2, 

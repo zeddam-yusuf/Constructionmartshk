@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
+  <defs>
+    <linearGradient id="sm-bg" x1="0" y1="0" x2="1280" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0C4A6E"/>
+      <stop offset="55%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="sm-bldg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sm-bg)"/>
+  <circle cx="980" cy="170" r="200" fill="#38BDF8" opacity="0.14"/>
+  <circle cx="280" cy="530" r="220" fill="#10B981" opacity="0.12"/>
+  <!-- Housing Society Twin Towers -->
+  <rect x="360" y="190" width="240" height="420" rx="14" fill="url(#sm-bldg)"/>
+  <rect x="640" y="140" width="280" height="470" rx="14" fill="url(#sm-bldg)"/>
+  <!-- Rooftop Solar Panels -->
+  <polygon points="380,190 420,152 570,152 530,190" fill="#0284C7" stroke="#E0F2FE" stroke-width="3"/>
+  <polygon points="665,140 705,102 895,102 855,140" fill="#0284C7" stroke="#E0F2FE" stroke-width="3"/>
+  <!-- Windows Grid -->
+  <g fill="#0F294A" opacity="0.82">
+    <rect x="396" y="230" width="44" height="36" rx="4"/><rect x="458" y="230" width="44" height="36" rx="4"/><rect x="520" y="230" width="44" height="36" rx="4"/>
+    <rect x="396" y="290" width="44" height="36" rx="4"/><rect x="458" y="290" width="44" height="36" rx="4"/><rect x="520" y="290" width="44" height="36" rx="4"/>
+    <rect x="396" y="350" width="44" height="36" rx="4"/><rect x="458" y="350" width="44" height="36" rx="4"/><rect x="520" y="350" width="44" height="36" rx="4"/>
+    <rect x="396" y="410" width="44" height="36" rx="4"/><rect x="458" y="410" width="44" height="36" rx="4"/><rect x="520" y="410" width="44" height="36" rx="4"/>
+    <rect x="682" y="182" width="52" height="40" rx="4"/><rect x="754" y="182" width="52" height="40" rx="4"/><rect x="826" y="182" width="52" height="40" rx="4"/>
+    <rect x="682" y="246" width="52" height="40" rx="4"/><rect x="754" y="246" width="52" height="40" rx="4"/><rect x="826" y="246" width="52" height="40" rx="4"/>
+    <rect x="682" y="310" width="52" height="40" rx="4"/><rect x="754" y="310" width="52" height="40" rx="4"/><rect x="826" y="310" width="52" height="40" rx="4"/>
+    <rect x="682" y="374" width="52" height="40" rx="4"/><rect x="754" y="374" width="52" height="40" rx="4"/><rect x="826" y="374" width="52" height="40" rx="4"/>
+  </g>
+  <!-- Left Card Badge: Elevator & AMC Gear -->
+  <circle cx="245" cy="360" r="95" fill="#0F172A" stroke="#38BDF8" stroke-width="6"/>
+  <path d="M245 305L290 326V368C290 398 270 422 245 432C220 422 200 398 200 368V326L245 305Z" fill="#0284C7"/>
+  <path d="M227 368L240 381L266 353" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Right Card Badge: Fire Safety / Solar -->
+  <circle cx="1035" cy="360" r="95" fill="#0F172A" stroke="#FB923C" stroke-width="6"/>
+  <path d="M1035 302C1056 330 1072 348 1072 374C1072 396 1055 414 1035 414C1015 414 998 396 998 374C998 354 1012 338 1022 325C1026 338 1034 344 1035 302Z" fill="#F97316"/>
+  <!-- Ground Podium -->
+  <rect x="260" y="600" width="760" height="22" rx="11" fill="#10B981"/>
+</svg>

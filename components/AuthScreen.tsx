@@ -3,22 +3,25 @@ import { UserRole } from '../types';
 import { useAuth, RegisterPayload, isNoPasswordRole } from '../services/auth';
 import Logo from './Logo';
 import { Phone, Lock, User, Building2, MapPin, Users, ShieldCheck, ArrowLeft, Loader2, X, Sparkles, ArrowRight, CheckCircle2 } from 'lucide-react';
-import developerSymbolImg from '../src/assets/images/developer_symbol_1785094433237.jpg';
-import vendorSymbolImg from '../src/assets/images/vendor_symbol_1785094447958.jpg';
-import labourSymbolImg from '../src/assets/images/labour_symbol_1785094461353.jpg';
-import supplierSymbolImg from '../src/assets/images/supplier_symbol_1785094473667.jpg';
-import jobSymbolImg from '../src/assets/images/job_symbol_1785094488725.jpg';
-import freelancerSymbolImg from '../src/assets/images/freelancer_symbol_1785171686295.jpg';
-import pmcSymbolImg from '../src/assets/images/pmc_symbol_1785866168151.jpg';
-import brokerSymbolImg from '../src/assets/images/broker_symbol_1785866178809.jpg';
+import developerSymbolImg from '../src/assets/images/developer_builder_card_1796574408889.jpg';
+import vendorSymbolImg from '../src/assets/images/contractor_vendor_card_1796574408278.jpg';
+import labourSymbolImg from '../src/assets/images/labour_team_card_1796574408493.jpg';
+import supplierSymbolImg from '../src/assets/images/material_symbol_1790965413299.jpg';
+import jobSymbolImg from '../src/assets/images/engineering_staff_card.svg';
+import freelancerSymbolImg from '../src/assets/images/architect_symbol_1790965373365.jpg';
+import pmcSymbolImg from '../src/assets/images/consultant_sym_1791229107643.jpg';
+import brokerSymbolImg from '../src/assets/images/property_bazar_sym_1796058253594.jpg';
+import landOwnerSymbolImg from '../src/assets/images/land_owner_card_1796574405391.jpg';
+import channelPartnerSymbolImg from '../src/assets/images/channel_partner_card.svg';
 import mepSymbolImg from '../src/assets/images/mep_symbol_1791229079402.jpg';
 import architectSymbolImg from '../src/assets/images/architect_sym_1791229121013.jpg';
 import rmcSymbolImg from '../src/assets/images/rmc_plant_symbol_1791229051080.jpg';
-import consultantSymbolImg from '../src/assets/images/consultant_sym_1791229107643.jpg';
+import consultantSymbolImg from '../src/assets/images/consultant_symbol_1790965398851.jpg';
 import constructionFactorySymbolImg from '../src/assets/images/const_factory_sym_1791229065350.jpg';
 import civilCoachingSymbolImg from '../src/assets/images/civil_coach_sym_1791229095620.jpg';
-import builderImg from '../src/assets/images/builder.jpg';
-import buildingRepairImg from '../src/assets/images/building_repair_1782069406615.jpg';
+import builderImg from '../src/assets/images/investor_partner_card_1796574406893.jpg';
+import redevelopmentCardImg from '../src/assets/images/redevelopment_card_1796574406455.jpg';
+import buildingRepairImg from '../src/assets/images/society_maintenance_card.svg';
 import exhibitionSymbolImg from '../src/assets/images/exhibition_sym_1792495673417.jpg';
 import buildingAuditSymbolImg from '../src/assets/images/building_audit_symbol_1792503380613.jpg';
 import legalLiaisonSymbolImg from '../src/assets/images/legal_liaison_symbol_1792520026544.jpg';
@@ -35,12 +38,12 @@ export interface RoleCardItem {
 }
 
 export const ROLE_CARDS: RoleCardItem[] = [
-  { role: UserRole.LAND_OWNER, label: 'Land / Plot Owner', desc: 'Joint Venture (JV/JD), outright sale & monetization', img: brokerSymbolImg },
+  { role: UserRole.LAND_OWNER, label: 'Land / Plot Owner', desc: 'Joint Venture (JV/JD), outright sale & monetization', img: landOwnerSymbolImg },
   { role: UserRole.INVESTOR, label: 'Investor and Finance Partner', desc: 'Project funding, debt syndication & mezzanine capital', img: builderImg },
-  { role: UserRole.SOCIETY_REDEVELOPMENT, label: 'Redevelopment projects', desc: 'Section 79A tendering, feasibility & builder selection', img: buildingRepairImg },
+  { role: UserRole.SOCIETY_REDEVELOPMENT, label: 'Redevelopment projects', desc: 'Section 79A tendering, feasibility & builder selection', img: redevelopmentCardImg },
   { role: UserRole.CLIENT, label: 'Developer/Builder', desc: 'Hire services & post civil projects', img: developerSymbolImg },
   { role: UserRole.LEGAL_LIAISON, label: 'Legal & Liaison Consultants', desc: 'Law, Documentation and Government Approval Experts (Title Search, JDA, RERA, BMC/MCGM Approvals, IOD, CC, OC & NOCs)', img: legalLiaisonSymbolImg },
-  { role: UserRole.CHANNEL_PARTNER, label: 'Channel Partner', desc: 'Refer civil tenders & connect partners directly (0% commission)', img: brokerSymbolImg },
+  { role: UserRole.CHANNEL_PARTNER, label: 'Channel Partner', desc: 'Refer civil tenders & connect partners directly (0% commission)', img: channelPartnerSymbolImg },
   { role: UserRole.ARCHITECT, label: 'Architect', desc: 'Architectural planning, 3D layouts & elevations', img: architectSymbolImg },
   { role: UserRole.CONSULTANT, label: 'Consultant', desc: 'Structural engineering, geotech & civil advisory', img: consultantSymbolImg },
   { role: UserRole.PMC, label: 'PMC', desc: 'Project management & quality audits', img: pmcSymbolImg },

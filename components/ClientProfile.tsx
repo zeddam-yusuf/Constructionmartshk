@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { saveSubmission } from '../services/supabase';
 import { useProfile, ProfilePrompt } from '../services/profile';
-import developerSymbolImg from '../src/assets/images/developer_symbol_1785094433237.jpg';
+import developerSymbolImg from '../src/assets/images/developer_builder_card_1796574408889.jpg';
 import { 
   User, 
   MapPin, 
