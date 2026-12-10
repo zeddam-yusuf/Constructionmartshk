@@ -49,6 +49,20 @@ export const openContactPopup = (target: ContactTarget): boolean => {
   return true;
 };
 
+const notifyContactViewEmail = async (record: ContactViewLog): Promise<void> => {
+  if (typeof fetch === 'undefined') return;
+  try {
+    await fetch('/api/contact-view-notify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(record),
+      keepalive: true,
+    });
+  } catch {
+    // Do not disrupt UX or DB audit logging if email transport is temporarily unavailable
+  }
+};
+
 export const logContactView = async (
   viewer: AuthUser,
   target: ContactTarget
@@ -70,6 +84,8 @@ export const logContactView = async (
     context: target.context || 'Directory Listing',
     viewedAt: now,
   };
+
+  void notifyContactViewEmail(record);
 
   await saveSubmission('contact_view', {
     ...record,
