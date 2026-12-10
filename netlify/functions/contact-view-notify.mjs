@@ -159,16 +159,16 @@ export const handler = async (event) => {
     html: htmlBody,
   };
 
-  const trySend = async (port, secure) => {
+  const trySend = async (port, secure, timeoutMs = 4500) => {
     const transporter = nodemailer.createTransport({
       host,
       port,
       secure,
       requireTLS: !secure,
       auth: { user, pass },
-      connectionTimeout: 12000,
-      greetingTimeout: 10000,
-      socketTimeout: 15000,
+      connectionTimeout: timeoutMs,
+      greetingTimeout: timeoutMs,
+      socketTimeout: 6000,
     });
     return transporter.sendMail(mailOptions);
   };
@@ -179,7 +179,7 @@ export const handler = async (event) => {
       : configuredPort === 465;
 
   try {
-    const info = await trySend(configuredPort, primarySecure);
+    const info = await trySend(configuredPort, primarySecure, configuredPort === 465 ? 3500 : 5000);
     return {
       statusCode: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -188,7 +188,7 @@ export const handler = async (event) => {
   } catch (err) {
     if (configuredPort === 465 && !isAuthError(err)) {
       try {
-        const info = await trySend(587, false);
+        const info = await trySend(587, false, 5000);
         return {
           statusCode: 200,
           headers: { 'Content-Type': 'application/json' },

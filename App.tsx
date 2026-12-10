@@ -107,8 +107,104 @@ import {
   Briefcase,
   Loader2,
   Sparkles,
-  Lock
+  Lock,
+  SlidersHorizontal
 } from 'lucide-react';
+
+interface SiteVacancyItem {
+  id: string;
+  title: string;
+  postCategory: string;
+  company: string;
+  location: string;
+  stipend: string;
+  salaryMin: number;
+  salaryMax: number;
+  experience: string;
+  minExp: number;
+  maxExp: number;
+}
+
+const OPEN_SITE_VACANCIES: SiteVacancyItem[] = [
+  {
+    id: 'vac-1',
+    title: 'Assistant Site Civil Engineer',
+    postCategory: 'Site Civil Engineer',
+    company: 'Apex Builders Private Ltd',
+    location: 'Kalyan (Mumbai)',
+    stipend: '₹22,000 - ₹28,000 / month',
+    salaryMin: 22000,
+    salaryMax: 28000,
+    experience: '1-3 Years req.',
+    minExp: 1,
+    maxExp: 3,
+  },
+  {
+    id: 'vac-2',
+    title: 'Senior Estimation Planner',
+    postCategory: 'Estimation & Billing',
+    company: 'BestBuild Contracting Corp',
+    location: 'Navi Mumbai',
+    stipend: '₹45,000 - ₹55,000 / month',
+    salaryMin: 45000,
+    salaryMax: 55000,
+    experience: '5+ Years req.',
+    minExp: 5,
+    maxExp: 15,
+  },
+  {
+    id: 'vac-3',
+    title: 'Construction Safety Manager',
+    postCategory: 'Safety Officer / HSE',
+    company: 'Core Foundations Ltd',
+    location: 'Thane West',
+    stipend: '₹30,000 - ₹38,000 / month',
+    salaryMin: 30000,
+    salaryMax: 38000,
+    experience: '2+ Years req.',
+    minExp: 2,
+    maxExp: 5,
+  },
+  {
+    id: 'vac-4',
+    title: 'Junior Site Supervisor',
+    postCategory: 'Site Supervisor',
+    company: 'Shreeji Infra Projects',
+    location: 'Mira Road / Vasai',
+    stipend: '₹16,000 - ₹20,000 / month',
+    salaryMin: 16000,
+    salaryMax: 20000,
+    experience: '0-1 Years req.',
+    minExp: 0,
+    maxExp: 1,
+  },
+  {
+    id: 'vac-5',
+    title: 'MEP & Quality Control Engineer',
+    postCategory: 'MEP / QA-QC Engineer',
+    company: 'MetroLink Engineering Co.',
+    location: 'Andheri East (Mumbai)',
+    stipend: '₹35,000 - ₹45,000 / month',
+    salaryMin: 35000,
+    salaryMax: 45000,
+    experience: '3-5 Years req.',
+    minExp: 3,
+    maxExp: 5,
+  },
+  {
+    id: 'vac-6',
+    title: 'Structural Project Manager',
+    postCategory: 'Project Manager',
+    company: 'Skyline Urban Developers',
+    location: 'Bandra-Kurla Complex',
+    stipend: '₹65,000 - ₹85,000 / month',
+    salaryMin: 65000,
+    salaryMax: 85000,
+    experience: '7+ Years req.',
+    minExp: 7,
+    maxExp: 20,
+  },
+];
 
 // --- MOCK DATA ---
 const WHATSAPP_DIRECTORY: WhatsappContact[] = [
@@ -1942,6 +2038,36 @@ const App: React.FC = () => {
   // Payment State
   const [selectedProjectForPayment, setSelectedProjectForPayment] = useState<Project | null>(null);
 
+  // Open Site Vacancies filters (Construction & Engineering Staff)
+  const [vacancyPostFilter, setVacancyPostFilter] = useState<string>('ALL');
+  const [vacancyExpFilter, setVacancyExpFilter] = useState<string>('ALL');
+  const [vacancySalaryFilter, setVacancySalaryFilter] = useState<string>('ALL');
+
+  const vacancyPostOptions = Array.from(new Set(OPEN_SITE_VACANCIES.map((v) => v.postCategory)));
+  const filteredVacancies = OPEN_SITE_VACANCIES.filter((job) => {
+    if (vacancyPostFilter !== 'ALL' && job.postCategory !== vacancyPostFilter) {
+      return false;
+    }
+    if (vacancyExpFilter !== 'ALL') {
+      if (vacancyExpFilter === '0-1' && job.minExp > 1) return false;
+      if (vacancyExpFilter === '1-3' && (job.maxExp < 1 || job.minExp > 3)) return false;
+      if (vacancyExpFilter === '3-5' && (job.maxExp < 3 || job.minExp > 5)) return false;
+      if (vacancyExpFilter === '5+' && job.maxExp < 5) return false;
+    }
+    if (vacancySalaryFilter !== 'ALL') {
+      if (vacancySalaryFilter === '0-25000' && job.salaryMin > 25000) return false;
+      if (vacancySalaryFilter === '25000-40000' && (job.salaryMax < 25000 || job.salaryMin > 40000)) return false;
+      if (vacancySalaryFilter === '40000-60000' && (job.salaryMax < 40000 || job.salaryMin > 60000)) return false;
+      if (vacancySalaryFilter === '60000+' && job.salaryMax < 60000) return false;
+    }
+    const q = searchQuery.trim().toLowerCase();
+    if (q) {
+      const hay = `${job.title} ${job.postCategory} ${job.company} ${job.location} ${job.experience}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
   // Filter projects based on search query
   const filteredProjects = projects.filter(project => 
     project.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
@@ -3024,39 +3150,141 @@ const App: React.FC = () => {
                 <div className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm col-span-2">
-                      <h3 className="text-base font-bold text-gray-800 mb-4 flex items-center gap-2">
-                        💼 Open Site Vacancies & Placement Careers
-                      </h3>
-                      <div className="space-y-3">
-                        {[
-                          { title: 'Assistant Site Civil Engineer', company: 'Apex Builders Private Ltd', location: 'Kalyan (Mumbai)', stipend: '₹22,000 - ₹28,000 / month', experience: '1-3 Years req.' },
-                          { title: 'Senior Estimation Planner', company: 'BestBuild Contracting Corp', location: 'Navi Mumbai', stipend: '₹45,000 - ₹55,000 / month', experience: '5+ Years req.' },
-                          { title: 'Construction Safety Manager', company: 'Core Foundations Ltd', location: 'Thane West', stipend: '₹30,000 - ₹38,000 / month', experience: '2+ Years req.' }
-                        ].map((job, idx) => (
-                          <div key={idx} className="bg-gray-50 p-4 rounded-xl border border-gray-150 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                            <div>
-                              <h4 className="text-sm font-black text-gray-800">{job.title}</h4>
-                              <p className="text-xs text-orange-600 bg-orange-50 px-2 py-0.5 rounded mt-1.5 inline-block font-semibold">{job.company}</p>
-                              <div className="text-xs text-gray-400 mt-2 space-y-0.5">
-                                <p>Location: {job.location} | Experience: {job.experience}</p>
-                                <p className="font-mono text-gray-700 font-bold">Salary: {job.stipend}</p>
-                              </div>
-                            </div>
-                            <button 
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <h3 className="text-base font-bold text-gray-800 flex items-center gap-2">
+                          💼 Open Site Vacancies & Placement Careers
+                        </h3>
+                        <span className="text-xs font-bold text-gray-500">
+                          Showing {filteredVacancies.length} of {OPEN_SITE_VACANCIES.length} openings
+                        </span>
+                      </div>
+
+                      {/* Filters: Post, Experience, Salary Range */}
+                      <div className="bg-slate-50 border border-gray-200 rounded-xl p-3.5 mb-4">
+                        <div className="flex items-center justify-between gap-2 mb-2.5">
+                          <span className="text-[11px] font-black uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
+                            <SlidersHorizontal size={13} className="text-orange-600" />
+                            Filter Vacancies
+                          </span>
+                          {(vacancyPostFilter !== 'ALL' || vacancyExpFilter !== 'ALL' || vacancySalaryFilter !== 'ALL') && (
+                            <button
+                              type="button"
                               onClick={() => {
-                                if (!auth.user) {
-                                  openLogin('login', UserRole.JOB);
-                                  return;
-                                }
-                                setActionFeedback(`Application for ${job.title} at ${job.company} submitted! Hiring supervisors will connect with you.`);
+                                setVacancyPostFilter('ALL');
+                                setVacancyExpFilter('ALL');
+                                setVacancySalaryFilter('ALL');
                               }}
-                              className="text-xs font-bold px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer"
+                              className="text-[11px] font-bold text-orange-600 hover:text-orange-700 hover:underline cursor-pointer"
                             >
-                              {!auth.user && <Lock size={12} />}
-                              {auth.user ? 'Apply Now' : 'Login to Apply'}
+                              Reset Filters
+                            </button>
+                          )}
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                          <div>
+                            <label htmlFor="vacancy-post-filter" className="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1">
+                              Post
+                            </label>
+                            <select
+                              id="vacancy-post-filter"
+                              value={vacancyPostFilter}
+                              onChange={(e) => setVacancyPostFilter(e.target.value)}
+                              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                            >
+                              <option value="ALL">All Posts</option>
+                              {vacancyPostOptions.map((post) => (
+                                <option key={post} value={post}>
+                                  {post}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <div>
+                            <label htmlFor="vacancy-exp-filter" className="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1">
+                              Experience
+                            </label>
+                            <select
+                              id="vacancy-exp-filter"
+                              value={vacancyExpFilter}
+                              onChange={(e) => setVacancyExpFilter(e.target.value)}
+                              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                            >
+                              <option value="ALL">Any Experience</option>
+                              <option value="0-1">Fresher / 0–1 Years</option>
+                              <option value="1-3">1–3 Years</option>
+                              <option value="3-5">3–5 Years</option>
+                              <option value="5+">5+ Years</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label htmlFor="vacancy-salary-filter" className="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1">
+                              Salary Range
+                            </label>
+                            <select
+                              id="vacancy-salary-filter"
+                              value={vacancySalaryFilter}
+                              onChange={(e) => setVacancySalaryFilter(e.target.value)}
+                              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                            >
+                              <option value="ALL">Any Salary Range</option>
+                              <option value="0-25000">Up to ₹25,000 / month</option>
+                              <option value="25000-40000">₹25,000 – ₹40,000 / month</option>
+                              <option value="40000-60000">₹40,000 – ₹60,000 / month</option>
+                              <option value="60000+">₹60,000+ / month</option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        {filteredVacancies.length === 0 ? (
+                          <div className="bg-gray-50 border border-dashed border-gray-200 rounded-xl p-6 text-center space-y-2">
+                            <p className="text-sm font-bold text-gray-700">No vacancies match your selected filters.</p>
+                            <p className="text-xs text-gray-400">Try adjusting the Post, Experience, or Salary Range filter.</p>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setVacancyPostFilter('ALL');
+                                setVacancyExpFilter('ALL');
+                                setVacancySalaryFilter('ALL');
+                              }}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                            >
+                              Clear Filters
                             </button>
                           </div>
-                        ))}
+                        ) : (
+                          filteredVacancies.map((job) => (
+                            <div key={job.id} className="bg-gray-50 p-4 rounded-xl border border-gray-150 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                              <div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <h4 className="text-sm font-black text-gray-800">{job.title}</h4>
+                                  <span className="text-[10px] font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded">
+                                    {job.postCategory}
+                                  </span>
+                                </div>
+                                <p className="text-xs text-orange-600 bg-orange-50 px-2 py-0.5 rounded mt-1.5 inline-block font-semibold">{job.company}</p>
+                                <div className="text-xs text-gray-400 mt-2 space-y-0.5">
+                                  <p>Location: {job.location} | Experience: {job.experience}</p>
+                                  <p className="font-mono text-gray-700 font-bold">Salary: {job.stipend}</p>
+                                </div>
+                              </div>
+                              <button 
+                                onClick={() => {
+                                  if (!auth.user) {
+                                    openLogin('login', UserRole.JOB);
+                                    return;
+                                  }
+                                  setActionFeedback(`Application for ${job.title} at ${job.company} submitted! Hiring supervisors will connect with you.`);
+                                }}
+                                className="text-xs font-bold px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer"
+                              >
+                                {!auth.user && <Lock size={12} />}
+                                {auth.user ? 'Apply Now' : 'Login to Apply'}
+                              </button>
+                            </div>
+                          ))
+                        )}
                       </div>
                     </div>
 

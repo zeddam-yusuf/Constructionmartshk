@@ -160,16 +160,16 @@ async function sendContactViewEmail(payload: ContactViewNotificationPayload) {
     html: htmlBody,
   };
 
-  const trySend = async (port: number, secure: boolean) => {
+  const trySend = async (port: number, secure: boolean, timeoutMs = 5000) => {
     const transporter = nodemailer.createTransport({
       host,
       port,
       secure,
       requireTLS: !secure,
       auth: { user, pass },
-      connectionTimeout: 12000,
-      greetingTimeout: 10000,
-      socketTimeout: 15000,
+      connectionTimeout: timeoutMs,
+      greetingTimeout: timeoutMs,
+      socketTimeout: 8000,
     });
     return transporter.sendMail(mailOptions);
   };
@@ -180,11 +180,11 @@ async function sendContactViewEmail(payload: ContactViewNotificationPayload) {
       : configuredPort === 465;
 
   try {
-    const info = await trySend(configuredPort, primarySecure);
+    const info = await trySend(configuredPort, primarySecure, configuredPort === 465 ? 3500 : 6000);
     return { messageId: info.messageId, from: fromEmail, to: toEmail, port: configuredPort };
   } catch (primaryErr) {
     if (configuredPort === 465 && !isAuthError(primaryErr)) {
-      const info = await trySend(587, false);
+      const info = await trySend(587, false, 6000);
       return { messageId: info.messageId, from: fromEmail, to: toEmail, port: 587 };
     }
     throw primaryErr;
