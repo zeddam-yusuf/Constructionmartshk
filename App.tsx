@@ -24,6 +24,7 @@ import { openContactPopup } from './services/contactLogs';
 import { ContactRevealModal } from './components/ContactRevealModal';
 import { AuthScreen } from './components/AuthScreen';
 import { SuperAdminPanel } from './components/SuperAdminPanel';
+import { LaborRegisterPage } from './components/LaborRegisterPage';
 import developerSymbolImg from './src/assets/images/developer_builder_card_1796574408889.jpg';
 import vendorSymbolImg from './src/assets/images/contractor_vendor_card_1796574408278.jpg';
 import labourSymbolImg from './src/assets/images/labour_team_card_1796574408493.jpg';
@@ -98,7 +99,6 @@ import {
   MapPin,
   Percent,
   Coins,
-  Bell,
   LogOut,
   LogIn,
   ClipboardList,
@@ -351,198 +351,6 @@ const INITIAL_MATERIAL_RATES: MaterialRate[] = [
   { id: 'vh7', vendorId: 'v1', region: 'Mumbai', material: 'Tata 10-Wheeler Dumper (Rental)', unit: 'day', rate: 4500 },
   { id: 'vh8', vendorId: 'v1', region: 'Delhi', material: 'Tata 10-Wheeler Dumper (Rental)', unit: 'day', rate: 4200 },
   { id: 'vh9', vendorId: 'v1', region: 'Bangalore', material: 'Tata 10-Wheeler Dumper (Rental)', unit: 'day', rate: 4750 }
-];
-
-interface ClientRequirement {
-  id: string;
-  title: string;
-  description: string;
-  category: ServiceType;
-  budget: string;
-  client: string;
-  location: string;
-  urgency: 'Urgently Needed' | 'Immediate' | 'Next 7 Days';
-  status: 'Open' | 'Bid Submitted';
-  requesterType?: 'Client' | 'Contractor';
-  reqCategory?: 'Labours' | 'Materials' | 'Staff';
-}
-
-const INITIAL_CLIENT_REQUIREMENTS: ClientRequirement[] = [
-  // Client - Materials
-  {
-    id: 'req-1',
-    title: 'Urgent: Cement Supply for Noida Highrise Site',
-    description: 'Require immediate delivery of 500 bags of Grade 53 OPC Cement. Direct unloading assistance required at site.',
-    category: ServiceType.CONSTRUCTION,
-    budget: '₹2,10,000',
-    client: 'Noida Infra Developers',
-    location: 'Sector 150, Noida',
-    urgency: 'Urgently Needed',
-    status: 'Open',
-    requesterType: 'Client',
-    reqCategory: 'Materials'
-  },
-  {
-    id: 'req-1b',
-    title: 'Tata Tiscon TMT Steel Reinforcement Supply (15 Tons)',
-    description: 'Need urgent dispatch of Fe 550D TMT reinforcement bars of sizes 8mm, 12mm, and 16mm.',
-    category: ServiceType.CONSTRUCTION,
-    budget: '₹10,50,000',
-    client: 'L&T Subcontractor Group',
-    location: 'Ghatkopar, Mumbai',
-    urgency: 'Immediate',
-    status: 'Open',
-    requesterType: 'Client',
-    reqCategory: 'Materials'
-  },
-  // Client - Labours
-  {
-    id: 'req-2',
-    title: 'Complete Plumbing Contractor for 3-Story Commercial Complex',
-    description: 'Looking for a certified contracting firm to lay sewage lines, supply premium CP fittings, and install restroom assets for 12 washrooms.',
-    category: ServiceType.CONSTRUCTION,
-    budget: '₹4,80,000',
-    client: 'Summit Heights Projects',
-    location: 'Whitefield, Bangalore',
-    urgency: 'Immediate',
-    status: 'Open',
-    requesterType: 'Client',
-    reqCategory: 'Labours'
-  },
-  {
-    id: 'req-3',
-    title: 'Premium False Ceiling & Modern Wallpaper Installation',
-    description: 'Need elegant gypsum ceiling with integrated warm LED profiles and acoustic board panels for a high-end duplex lounge.',
-    category: ServiceType.INTERIOR,
-    budget: '₹1,50,000',
-    client: 'Mehra Luxury Villas',
-    location: 'GK-2, Delhi',
-    urgency: 'Next 7 Days',
-    status: 'Open',
-    requesterType: 'Client',
-    reqCategory: 'Labours'
-  },
-  {
-    id: 'req-4',
-    title: 'Instant Labor Squad for Concrete Casting Slab',
-    description: 'Require 12 skilled masons and 6 helper boys for casting 3500 sqft residential floor slab on Friday night. Meal and safety gear provided.',
-    category: ServiceType.CONSTRUCTION,
-    budget: '₹22,000',
-    client: 'Agarwal & Sons Construction',
-    location: 'Ghatkopar, Mumbai',
-    urgency: 'Urgently Needed',
-    status: 'Open',
-    requesterType: 'Client',
-    reqCategory: 'Labours'
-  },
-  // Contractor - Labours
-  {
-    id: 'req-5',
-    title: 'Civil Contractor: Experienced Brickwork & Plastering Gang',
-    description: 'Looking for subcontractor gang with 15+ masons and helpers for bricklaying and internal plastering of highrise residential floors.',
-    category: ServiceType.CONSTRUCTION,
-    budget: '₹1,80,000',
-    client: 'K Raheja Corp Sub-Contractor',
-    location: 'Bandra West, Mumbai',
-    urgency: 'Urgently Needed',
-    status: 'Open',
-    requesterType: 'Contractor',
-    reqCategory: 'Labours'
-  },
-  {
-    id: 'req-6',
-    title: 'Slab Shuttering & Centering Carpenters Needed',
-    description: 'Urgent requirement of 8 shuttering carpenters for setting plywood formwork and steel props for a commercial building slab casting.',
-    category: ServiceType.CONSTRUCTION,
-    budget: '₹85,000',
-    client: 'Techno Buildcon Solutions',
-    location: 'Whitefield, Bangalore',
-    urgency: 'Immediate',
-    status: 'Open',
-    requesterType: 'Contractor',
-    reqCategory: 'Labours'
-  },
-  // Contractor - Materials
-  {
-    id: 'req-7',
-    title: 'Contractor Require: 45 Cubic Meters of RMC Concrete M25 Grade',
-    description: 'Requires supply of ready-mix concrete of grade M25 with standard transit mixers. Pouring pump required on site.',
-    category: ServiceType.CONSTRUCTION,
-    budget: '₹1,95,000',
-    client: 'Rishabh Foundations',
-    location: 'Noida Sector 62',
-    urgency: 'Urgently Needed',
-    status: 'Open',
-    requesterType: 'Contractor',
-    reqCategory: 'Materials'
-  },
-  {
-    id: 'req-8',
-    title: 'Ready Stock Red Clay Bricks (30,000 Pcs)',
-    description: 'Contractor needs immediate site delivery of first-class double-burnt red bricks for partition walls.',
-    category: ServiceType.CONSTRUCTION,
-    budget: '₹2,40,000',
-    client: 'Om Sai Developers',
-    location: 'Thane West, Mumbai',
-    urgency: 'Immediate',
-    status: 'Open',
-    requesterType: 'Contractor',
-    reqCategory: 'Materials'
-  },
-  // Client - Staff Needed
-  {
-    id: 'req-9',
-    title: 'Developer Require: Senior Resident Site Engineer (Structural)',
-    description: 'Looking for a certified Structural B.Tech Civil Engineer with 5+ years experience in highrise RCC casting supervision and billing coordination.',
-    category: ServiceType.CONSTRUCTION,
-    budget: '₹45,000 / month',
-    client: 'Noida Infra Developers',
-    location: 'Sector 150, Noida',
-    urgency: 'Urgently Needed',
-    status: 'Open',
-    requesterType: 'Client',
-    reqCategory: 'Staff'
-  },
-  {
-    id: 'req-10',
-    title: 'Developer Require: Electrical MEP Project Engineer',
-    description: 'Developer seeks Electrical/MEP consultant to oversee installation of transformers, DG sets, and low voltage routing layout.',
-    category: ServiceType.CONSTRUCTION,
-    budget: '₹50,000 / month',
-    client: 'Summit Heights Projects',
-    location: 'Whitefield, Bangalore',
-    urgency: 'Next 7 Days',
-    status: 'Open',
-    requesterType: 'Client',
-    reqCategory: 'Staff'
-  },
-  // Contractor - Staff Needed
-  {
-    id: 'req-11',
-    title: 'Contractor Require: Junior Quantity Surveyor & AutoCad Draftsman',
-    description: 'Contracting firm requires quantity estimation specialist to draft material BBS charts and coordinate site measurements.',
-    category: ServiceType.CONSTRUCTION,
-    budget: '₹28,000 / month',
-    client: 'K Raheja Corp Sub-Contractor',
-    location: 'Bandra West, Mumbai',
-    urgency: 'Immediate',
-    status: 'Open',
-    requesterType: 'Contractor',
-    reqCategory: 'Staff'
-  },
-  {
-    id: 'req-12',
-    title: 'Contractor Require: HSE Safety Officer',
-    description: 'Requires certified safety specialist for daily briefing, labor hazard audit, and equipment safety check of commercial plaza foundation work.',
-    category: ServiceType.CONSTRUCTION,
-    budget: '₹35,000 / month',
-    client: 'Rishabh Foundations',
-    location: 'Noida Sector 62',
-    urgency: 'Urgently Needed',
-    status: 'Open',
-    requesterType: 'Contractor',
-    reqCategory: 'Staff'
-  }
 ];
 
 const MOCK_CLIENTS: Client[] = [
@@ -1182,6 +990,7 @@ const RoleSelection = ({
   onBackToHome,
   onBrowseRole,
   onSearchExplore,
+  onOpenLaborRegister,
 }: { 
   onSelect: (role: UserRole) => void;
   activityRates: ActivityRate[];
@@ -1191,6 +1000,7 @@ const RoleSelection = ({
   onBackToHome?: () => void;
   onBrowseRole?: (role: UserRole) => void;
   onSearchExplore?: (query: string) => void;
+  onOpenLaborRegister?: () => void;
 }) => {
   const [showRegister, setShowRegister] = useState(false);
   const [regRole, setRegRole] = useState<UserRole | null>(null);
@@ -1390,11 +1200,26 @@ const RoleSelection = ({
     <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
         {/* Header */}
-        <div className="flex items-center justify-between mb-6 pb-2 border-b border-slate-200">
+        <div className="flex items-center justify-between gap-3 mb-6 pb-2 border-b border-slate-200">
           <Logo size="lg" />
-          <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200">
-            India's Leading Construction & Interior Marketplace
-          </span>
+          <div className="flex items-center gap-2.5">
+            {onOpenLaborRegister && (
+              <a
+                href="/labor-register"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onOpenLaborRegister();
+                }}
+                className="inline-flex items-center gap-1.5 text-xs font-black px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white shadow-sm transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <HardHat size={14} />
+                <span>Join kare (मज़दूर पंजीकरण)</span>
+              </a>
+            )}
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200">
+              India's Leading Construction & Interior Marketplace
+            </span>
+          </div>
         </div>
 
         {/* Ads Carousel */}
@@ -1748,9 +1573,36 @@ const App: React.FC = () => {
   const [actionFeedback, setActionFeedback] = useState<string | null>(null);
   const [showLogin, setShowLogin] = useState(false);
   const [loginInitialMode, setLoginInitialMode] = useState<'login' | 'register'>('login');
-  const [showSplash, setShowSplash] = useState(true);
+  const [routePath, setRoutePath] = useState<string>(() =>
+    typeof window !== 'undefined' ? (window.location.pathname.replace(/\/+$/, '') || '/') : '/'
+  );
+  const [showSplash, setShowSplash] = useState(() =>
+    typeof window !== 'undefined' ? window.location.pathname.replace(/\/+$/, '') !== '/labor-register' : true
+  );
   const [splashSecondsLeft, setSplashSecondsLeft] = useState(5);
   const prevUserIdRef = React.useRef<string | null>(auth.user?.id || null);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setRoutePath(window.location.pathname.replace(/\/+$/, '') || '/');
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigateTo = (nextPath: string) => {
+    const normalized = nextPath.replace(/\/+$/, '') || '/';
+    if (typeof window !== 'undefined') {
+      if (window.location.pathname !== normalized) {
+        window.history.pushState({}, '', normalized);
+      }
+      setRoutePath(normalized);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    if (normalized === '/labor-register') {
+      setShowSplash(false);
+    }
+  };
 
   const triggerSplash = () => {
     setSplashSecondsLeft(5);
@@ -2024,17 +1876,6 @@ const App: React.FC = () => {
   const [showAboutModal, setShowAboutModal] = useState(false);
   const [showSupportModal, setShowSupportModal] = useState(false);
 
-  // Client Requires (Vendor page) state
-  const [showClientRequiresModal, setShowClientRequiresModal] = useState(false);
-  const [selectedRequesterType, setSelectedRequesterType] = useState<'Client' | 'Contractor'>('Client');
-  const [selectedReqCategory, setSelectedReqCategory] = useState<'Labours' | 'Materials' | 'Staff'>('Labours');
-  const [showClientRequiresDropdown, setShowClientRequiresDropdown] = useState(false);
-  const [showContractorRequiresDropdown, setShowContractorRequiresDropdown] = useState(false);
-  const [clientReqs, setClientReqs] = useState<ClientRequirement[]>(INITIAL_CLIENT_REQUIREMENTS);
-  const [biddingReqId, setBiddingReqId] = useState<string | null>(null);
-  const [bidPrice, setBidPrice] = useState('');
-  const [bidMessage, setBidMessage] = useState('');
-
   // Payment State
   const [selectedProjectForPayment, setSelectedProjectForPayment] = useState<Project | null>(null);
 
@@ -2073,13 +1914,6 @@ const App: React.FC = () => {
     project.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
     project.description.toLowerCase().includes(searchQuery.toLowerCase())
   );
-
-  // Filter requirements based on selectedRequesterType and selectedReqCategory
-  const filteredReqs = clientReqs.filter(req => {
-    const reqType = req.requesterType || 'Client';
-    const reqCat = req.reqCategory || (req.title.toLowerCase().includes('cement') || req.title.toLowerCase().includes('brick') || req.title.toLowerCase().includes('steel') || req.title.toLowerCase().includes('concrete') ? 'Materials' : (req.title.toLowerCase().includes('engineer') || req.title.toLowerCase().includes('safety') || req.title.toLowerCase().includes('surveyor') || req.title.toLowerCase().includes('staff') ? 'Staff' : 'Labours'));
-    return reqType === selectedRequesterType && reqCat === selectedReqCategory;
-  });
 
   // Derive the active dashboard role from the logged-in user and preserve guest context on in-place login
   useEffect(() => {
@@ -2172,6 +2006,10 @@ const App: React.FC = () => {
     setMessages(prev => [...prev, newMsg]);
     saveSubmission('chat_message', newMsg).catch(() => {});
   };
+
+  if (routePath === '/labor-register') {
+    return <LaborRegisterPage onBackHome={() => navigateTo('/')} />;
+  }
 
   // 10-second intro splash screen before showing the home screen
   if (showSplash) {
@@ -2299,6 +2137,7 @@ const App: React.FC = () => {
           onOpenRateExplorer={() => setIsRateExplorerOpen(true)}
           onRegister={(role) => openLogin('register', role)}
           onBackToHome={triggerSplash}
+          onOpenLaborRegister={() => navigateTo('/labor-register')}
         />
         {rateExplorerDrawer}
         {loginModal}
@@ -2726,154 +2565,6 @@ const App: React.FC = () => {
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                  {/* Style block for animations */}
-                  <style>{`
-                    @keyframes custom-buzz {
-                      0%, 100% { transform: rotate(0deg) scale(1); }
-                      12%, 36%, 60%, 84% { transform: rotate(-3deg) scale(1.03); }
-                      24%, 48%, 72%, 96% { transform: rotate(3deg) scale(1.03); }
-                    }
-                    .animate-custom-buzz {
-                      animation: custom-buzz 1.5s ease-in-out infinite;
-                    }
-                  `}</style>
-
-                  {/* Buzzing Client Requires Button */}
-                  {(effectiveRole === UserRole.VENDOR || 
-                    effectiveRole === UserRole.LABOUR || 
-                    effectiveRole === UserRole.MATERIAL_SUPPLIER || 
-                    effectiveRole === UserRole.JOB ||
-                    effectiveRole === UserRole.FREELANCER) && (
-                    <div className="relative">
-                      <button 
-                        onClick={() => {
-                          setShowClientRequiresDropdown(!showClientRequiresDropdown);
-                          setShowContractorRequiresDropdown(false);
-                        }}
-                        className="flex items-center justify-center gap-2 bg-gradient-to-r from-rose-500 via-orange-500 to-rose-600 text-white px-5 py-2.5 rounded-lg hover:from-rose-600 hover:to-orange-600 transition-all font-black shadow-md shadow-rose-200 animate-custom-buzz relative"
-                      >
-                        <Bell className="animate-bounce" size={18} />
-                        Developer Requires
-                        <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-5 w-5 bg-red-600 text-[10px] font-black text-white items-center justify-center border border-white">
-                            {clientReqs.filter(r => (r.requesterType || 'Client') === 'Client' && r.status === 'Open').length}
-                          </span>
-                        </span>
-                      </button>
-
-                      {showClientRequiresDropdown && (
-                        <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-150 rounded-xl shadow-xl z-50 animate-in fade-in slide-in-from-top-2 duration-150 overflow-hidden">
-                          <div className="p-2 bg-rose-50 border-b border-rose-100 text-[10px] font-black text-rose-800 uppercase tracking-wider text-center">
-                            Select Option
-                          </div>
-                          <button
-                            onClick={() => {
-                              setSelectedRequesterType('Client');
-                              setSelectedReqCategory('Labours');
-                              setShowClientRequiresModal(true);
-                              setShowClientRequiresDropdown(false);
-                            }}
-                            className="w-full text-left px-4 py-2.5 text-xs font-black text-gray-800 hover:bg-rose-50 hover:text-rose-700 flex items-center gap-2 transition-colors"
-                          >
-                            👷 1) Labours Needed
-                          </button>
-                          <button
-                            onClick={() => {
-                              setSelectedRequesterType('Client');
-                              setSelectedReqCategory('Materials');
-                              setShowClientRequiresModal(true);
-                              setShowClientRequiresDropdown(false);
-                            }}
-                            className="w-full text-left px-4 py-2.5 text-xs font-black text-gray-800 hover:bg-rose-50 hover:text-rose-700 flex items-center gap-2 transition-colors border-t border-gray-100"
-                          >
-                            📦 2) Materials Needed
-                          </button>
-                          {effectiveRole === UserRole.JOB && (
-                            <button
-                              onClick={() => {
-                                setSelectedRequesterType('Client');
-                                setSelectedReqCategory('Staff');
-                                setShowClientRequiresModal(true);
-                                setShowClientRequiresDropdown(false);
-                              }}
-                              className="w-full text-left px-4 py-2.5 text-xs font-black text-gray-800 hover:bg-rose-50 hover:text-rose-700 flex items-center gap-2 transition-colors border-t border-gray-100"
-                            >
-                              📐 3) Staff Needed
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Buzzing Contractor Requires Button */}
-                  {(effectiveRole === UserRole.LABOUR || 
-                    effectiveRole === UserRole.MATERIAL_SUPPLIER || 
-                    effectiveRole === UserRole.JOB) && (
-                    <div className="relative">
-                      <button 
-                        onClick={() => {
-                          setShowContractorRequiresDropdown(!showContractorRequiresDropdown);
-                          setShowClientRequiresDropdown(false);
-                        }}
-                        className="flex items-center justify-center gap-2 bg-gradient-to-r from-blue-500 via-indigo-500 to-indigo-600 text-white px-5 py-2.5 rounded-lg hover:from-blue-600 hover:to-indigo-600 transition-all font-black shadow-md shadow-blue-200 animate-custom-buzz relative"
-                      >
-                        <Bell className="animate-bounce" size={18} />
-                        Contractor Requires
-                        <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-5 w-5 bg-blue-600 text-[10px] font-black text-white items-center justify-center border border-white">
-                            {clientReqs.filter(r => r.requesterType === 'Contractor' && r.status === 'Open').length}
-                          </span>
-                        </span>
-                      </button>
-
-                      {showContractorRequiresDropdown && (
-                        <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-150 rounded-xl shadow-xl z-50 animate-in fade-in slide-in-from-top-2 duration-150 overflow-hidden">
-                          <div className="p-2 bg-blue-50 border-b border-blue-100 text-[10px] font-black text-blue-800 uppercase tracking-wider text-center">
-                            Select Option
-                          </div>
-                          <button
-                            onClick={() => {
-                              setSelectedRequesterType('Contractor');
-                              setSelectedReqCategory('Labours');
-                              setShowClientRequiresModal(true);
-                              setShowContractorRequiresDropdown(false);
-                            }}
-                            className="w-full text-left px-4 py-2.5 text-xs font-black text-gray-800 hover:bg-blue-50 hover:text-blue-700 flex items-center gap-2 transition-colors"
-                          >
-                            👷 1) Labours Needed
-                          </button>
-                          <button
-                            onClick={() => {
-                              setSelectedRequesterType('Contractor');
-                              setSelectedReqCategory('Materials');
-                              setShowClientRequiresModal(true);
-                              setShowContractorRequiresDropdown(false);
-                            }}
-                            className="w-full text-left px-4 py-2.5 text-xs font-black text-gray-800 hover:bg-blue-50 hover:text-blue-700 flex items-center gap-2 transition-colors border-t border-gray-100"
-                          >
-                            📦 2) Materials Needed
-                          </button>
-                          {effectiveRole === UserRole.JOB && (
-                            <button
-                              onClick={() => {
-                                setSelectedRequesterType('Contractor');
-                                setSelectedReqCategory('Staff');
-                                setShowClientRequiresModal(true);
-                                setShowContractorRequiresDropdown(false);
-                              }}
-                              className="w-full text-left px-4 py-2.5 text-xs font-black text-gray-800 hover:bg-blue-50 hover:text-blue-700 flex items-center gap-2 transition-colors border-t border-gray-100"
-                            >
-                              📐 3) Staff Needed
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
                   {/* Post New Request Button */}
                   {(effectiveRole === UserRole.CLIENT || 
                     effectiveRole === UserRole.VENDOR || 
@@ -3596,274 +3287,6 @@ const App: React.FC = () => {
       <Footer />
 
       {/* Modals */}
-      {showClientRequiresModal && (
-        <div className="fixed inset-0 bg-black/65 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 animate-in fade-in zoom-in-95 max-h-[85vh] flex flex-col">
-            <div className="flex justify-between items-center mb-4 border-b border-gray-150 pb-3 shrink-0">
-              <div className="flex items-center gap-2">
-                <div className="p-2 bg-rose-100 text-rose-700 rounded-lg animate-pulse">
-                  <Bell size={20} />
-                </div>
-                <div>
-                  <h3 className="text-lg font-black text-gray-900 tracking-tight">🎯 Live {selectedRequesterType === 'Client' ? 'Developer' : selectedRequesterType} Requirements: {selectedReqCategory === 'Staff' ? 'Staff Needed' : selectedReqCategory}</h3>
-                  <p className="text-xs text-gray-500 font-medium mt-0.5">Urgent {selectedReqCategory === 'Staff' ? 'staff' : selectedReqCategory.toLowerCase()} required by verified {selectedRequesterType === 'Client' ? 'developer' : selectedRequesterType.toLowerCase()}s.</p>
-                </div>
-              </div>
-              <button 
-                onClick={() => {
-                  setShowClientRequiresModal(false);
-                  setBiddingReqId(null);
-                }} 
-                className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-gray-600 transition-colors"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            {/* Category Selector Tabs inside Modal */}
-            <div className="mb-4 shrink-0">
-              <div className="flex bg-gray-100 p-1 rounded-xl w-full">
-                <button
-                  type="button"
-                  onClick={() => setSelectedReqCategory('Labours')}
-                  className={`flex-1 py-2 text-xs font-black rounded-lg transition-all ${
-                    selectedReqCategory === 'Labours' 
-                      ? 'bg-white text-gray-900 shadow-sm' 
-                      : 'text-gray-500 hover:text-gray-900'
-                  }`}
-                >
-                  🔨 Labours Needed
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedReqCategory('Materials')}
-                  className={`flex-1 py-2 text-xs font-black rounded-lg transition-all ${
-                    selectedReqCategory === 'Materials' 
-                      ? 'bg-white text-gray-900 shadow-sm' 
-                      : 'text-gray-500 hover:text-gray-900'
-                  }`}
-                >
-                  📦 Materials Needed
-                </button>
-                {effectiveRole === UserRole.JOB && (
-                  <button
-                    type="button"
-                    onClick={() => setSelectedReqCategory('Staff')}
-                    className={`flex-1 py-2 text-xs font-black rounded-lg transition-all ${
-                      selectedReqCategory === 'Staff' 
-                        ? 'bg-white text-gray-900 shadow-sm' 
-                        : 'text-gray-500 hover:text-gray-900'
-                    }`}
-                  >
-                    📐 Staff Needed
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <div className="flex-1 overflow-y-auto space-y-4 pr-1">
-              <div className="bg-gradient-to-r from-orange-50 to-amber-50 rounded-xl p-3 border border-orange-100 text-xs text-orange-800 leading-normal font-medium mb-2">
-                📢 <strong>{selectedRequesterType === 'Client' ? 'Developer' : selectedRequesterType} Note:</strong> These are verified demands posted directly by premium construction {selectedRequesterType === 'Client' ? 'developer' : selectedRequesterType.toLowerCase()}s. Bidding is 100% direct and carries <strong>0% commission</strong> for registered platform partners.
-              </div>
-
-              {filteredReqs.length === 0 ? (
-                <div className="text-center py-12 text-gray-400">
-                  <Bell size={32} className="mx-auto mb-2 text-gray-300" />
-                  <p className="font-bold text-sm">No active requirements matching these filters at the moment.</p>
-                </div>
-              ) : (
-                filteredReqs.map((req) => (
-                  <div 
-                    key={req.id} 
-                    className={`border rounded-xl p-4 transition-all ${
-                      req.status === 'Bid Submitted' 
-                        ? 'bg-slate-50 border-slate-200' 
-                        : 'bg-white border-gray-200 hover:border-orange-300 hover:shadow-sm'
-                    }`}
-                  >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
-                          req.urgency === 'Urgently Needed' 
-                            ? 'bg-red-100 text-red-800' 
-                            : req.urgency === 'Immediate' 
-                            ? 'bg-amber-100 text-amber-800' 
-                            : 'bg-blue-100 text-blue-800'
-                        }`}>
-                          🔥 {req.urgency}
-                        </span>
-                        <span className="text-[10px] bg-slate-100 text-slate-700 font-bold px-2 py-0.5 rounded">
-                          {req.category}
-                        </span>
-                      </div>
-
-                      <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded uppercase tracking-wider ${
-                        req.status === 'Bid Submitted'
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-orange-50 text-orange-700'
-                      }`}>
-                        {req.status === 'Bid Submitted' ? '✓ Bid Submitted' : '● Receiving Bids'}
-                      </span>
-                    </div>
-
-                    <h4 className="font-extrabold text-sm text-gray-800 tracking-tight leading-snug">
-                      {req.title}
-                    </h4>
-                    <p className="text-xs text-gray-600 mt-1.5 leading-relaxed font-medium">
-                      {req.description}
-                    </p>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-3 my-3 border-y border-gray-100 text-xs">
-                      <div>
-                        <span className="block text-[10px] text-gray-400 font-bold uppercase">Estimated Budget</span>
-                        <span className="font-black text-gray-800 font-mono">{req.budget}</span>
-                      </div>
-                      <div>
-                        <span className="block text-[10px] text-gray-400 font-bold uppercase">Location</span>
-                        <span className="font-bold text-gray-700">{req.location}</span>
-                      </div>
-                      <div>
-                        <span className="block text-[10px] text-gray-400 font-bold uppercase">{selectedRequesterType === 'Client' ? 'Developer' : 'Contractor'} Entity</span>
-                        <span className="font-bold text-gray-700 line-clamp-1">{req.client}</span>
-                      </div>
-                      <div>
-                        <span className="block text-[10px] text-gray-400 font-bold uppercase">Actions</span>
-                        <span className="font-medium text-emerald-600 font-bold">Direct Contract</span>
-                      </div>
-                    </div>
-
-                    {req.status !== 'Bid Submitted' && (
-                      <div className="pt-1">
-                        {biddingReqId !== req.id ? (
-                          <button
-                            onClick={() => {
-                              if (!auth.user) {
-                                setShowClientRequiresModal(false);
-                                openLogin('login', effectiveRole || undefined);
-                                return;
-                              }
-                              setBiddingReqId(req.id);
-                              setBidPrice('');
-                              setBidMessage('');
-                            }}
-                            className="w-full py-2 bg-slate-900 hover:bg-black text-white rounded-lg text-xs font-black transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                          >
-                            {!auth.user && <Lock size={12} />}
-                            {auth.user ? 'Submit Direct Estimate / Bid' : 'Login to Submit Estimate & View Contact'}
-                          </button>
-                        ) : (
-                          <form 
-                            onSubmit={(e) => {
-                              e.preventDefault();
-                              if (!auth.user) {
-                                setShowClientRequiresModal(false);
-                                openLogin('login', effectiveRole || undefined);
-                                return;
-                              }
-                              if (!bidPrice) {
-                                setActionFeedback('Please input your price quotation.');
-                                return;
-                              }
-                              // Update requirement status
-                              setClientReqs(prev => prev.map(r => r.id === req.id ? { ...r, status: 'Bid Submitted' } : r));
-                              
-                              const bidData = {
-                                booking_type: 'vendor_bid',
-                                requirementId: req.id,
-                                requirementTitle: req.title,
-                                bidPrice,
-                                bidMessage,
-                                client: req.client,
-                                status: 'Pending Approval'
-                              };
-
-                              saveSubmission('booking', bidData);
-
-                              // Add a chat message for the submitted bid/proposal to reflect on the chat window
-                              const bidMsg: ChatMessage = {
-                                id: Date.now().toString(),
-                                senderId: 'vendor-bid',
-                                senderName: 'You (Vendor Partner)',
-                                senderRole: 'Vendor',
-                                text: `💼 ESTIMATE SUBMITTED: We have submitted a quote of ₹${bidPrice} for "${req.title}". Timeline/Terms: ${bidMessage || 'As per specified scope.'}`,
-                                timestamp: new Date().toISOString()
-                              };
-                              setMessages(prev => [...prev, bidMsg]);
-                              
-                              setBiddingReqId(null);
-                              setActionFeedback(`Submitted direct quotation of ₹${bidPrice} to ${req.client}.`);
-                            }}
-                            className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-3 mt-2 animate-in slide-in-from-top duration-200"
-                          >
-                            <div className="flex justify-between items-center pb-1 border-b border-gray-150">
-                              <span className="text-xs font-black text-gray-700">Submit Bid Proposal</span>
-                              <button 
-                                type="button" 
-                                onClick={() => setBiddingReqId(null)} 
-                                className="text-gray-400 hover:text-gray-600 text-xs font-bold"
-                              >
-                                Cancel
-                              </button>
-                            </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                              <div>
-                                <label className="block text-[10px] font-extrabold text-gray-500 uppercase mb-0.5">Your Price Offer (₹) *</label>
-                                <input 
-                                  type="text" 
-                                  required
-                                  value={bidPrice}
-                                  onChange={e => setBidPrice(e.target.value)}
-                                  placeholder="e.g. 1,95,000" 
-                                  className="w-full bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none font-mono"
-                                />
-                              </div>
-                              <div>
-                                <label className="block text-[10px] font-extrabold text-gray-500 uppercase mb-0.5">Work Timeline / Terms</label>
-                                <input 
-                                  type="text" 
-                                  value={bidMessage}
-                                  onChange={e => setBidMessage(e.target.value)}
-                                  placeholder="e.g. Immediate delivery in 2 days" 
-                                  className="w-full bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none"
-                                />
-                              </div>
-                            </div>
-                            <button
-                              type="submit"
-                              className="w-full py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-xs font-black transition-colors"
-                            >
-                              Publish Quote & Submit Proposal
-                            </button>
-                          </form>
-                        )}
-                      </div>
-                    )}
-
-                    {req.status === 'Bid Submitted' && (
-                      <div className="text-xs text-emerald-700 font-bold flex items-center gap-1 bg-emerald-50 p-2.5 rounded-lg border border-emerald-150 mt-1">
-                        ✓ Your price offer has been dispatched directly to the client's partner dashboard. They will contact you shortly via email or direct chat.
-                      </div>
-                    )}
-                  </div>
-                ))
-              )}
-            </div>
-
-            <div className="pt-4 border-t border-gray-150 mt-4 flex justify-end shrink-0">
-              <button 
-                onClick={() => {
-                  setShowClientRequiresModal(false);
-                  setBiddingReqId(null);
-                }} 
-                className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-xl text-xs font-bold transition-colors"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {showNewProjectModal && (
         <PostRequestModal onClose={() => setShowNewProjectModal(false)} initialTab="project" />
       )}
